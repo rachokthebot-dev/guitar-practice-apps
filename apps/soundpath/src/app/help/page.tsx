@@ -84,6 +84,7 @@ export default function Help() {
           wrong place. A take that <strong>clipped</strong>{" "}is refused: turn the level down and play
           it again.
         </p>
+        <TakeExamples />
       </Section>
 
       <Section title="Quick level — check one sound">
@@ -232,6 +233,7 @@ export default function Help() {
           </li>
           <li>Export uncompressed WAV.</li>
         </ul>
+        <DawFileDiagram />
         <p>
           It must find exactly one chord per snapshot, and quiet patches often confuse it — live
           recording is the more reliable path.
@@ -310,15 +312,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Figure({
   label,
   caption,
+  height = 160,
   children,
 }: {
   label: string;
   caption?: string;
+  height?: number;
   children: React.ReactNode;
 }) {
   return (
     <figure className="my-4">
-      <svg viewBox="0 0 720 160" role="img" aria-label={label} className="w-full h-auto">
+      <svg viewBox={`0 0 720 ${height}`} role="img" aria-label={label} className="w-full h-auto">
         {children}
       </svg>
       {caption && (
@@ -479,14 +483,7 @@ function TakeDiagram() {
       <rect x={150} y={26} width={230} height={82} rx={4} className="fill-violet-500/15" />
       <line x1={150} y1={26} x2={150} y2={108} className="stroke-violet-500" strokeWidth={2} />
       <line x1={380} y1={26} x2={380} y2={108} className="stroke-violet-500" strokeWidth={2} />
-      {/* the take itself */}
-      <path
-        d="M10 67 L146 67 L152 30 L158 104 L165 38 L172 96 L180 44 L190 90 L205 50 L225 84
-           L250 55 L280 79 L320 59 L360 74 L400 63 L440 70 L490 65 L540 68 L700 67"
-        className="stroke-current opacity-70"
-        strokeWidth={1.2}
-        fill="none"
-      />
+      <Waveform x={10} y={28} w={690} h={78} hits={[{ at: 136, amp: 0.92, decay: 150 }]} />
       <text x={70} y={128} textAnchor="middle" className="fill-current opacity-60 text-[11px]">
         wait a beat
       </text>
@@ -597,6 +594,160 @@ function ReferenceDiagram() {
       </text>
       <text x={620} y={148} className="fill-current opacity-45 text-[10.5px]">
         louder →
+      </text>
+    </Figure>
+  );
+}
+
+/**
+ * Waveforms, drawn the way the take view draws a recording: one vertical
+ * min–max line per column, mirrored about the centre. They're synthesised
+ * rather than captured — a chord is a fast attack, a short bright transient,
+ * then an exponential ring-out — from a seeded generator, so the page renders
+ * the same on the server and every visit.
+ */
+type Hit = { at: number; amp: number; decay: number };
+
+function Waveform({
+  x,
+  y,
+  w,
+  h,
+  hits,
+  floor = 0.01,
+  clipAt = Infinity,
+  cutAt = Infinity,
+  seed = 7,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Chords, positioned in columns from the left edge of the waveform. */
+  hits: Hit[];
+  /** Background level the recording never drops below (hum, hiss). */
+  floor?: number;
+  /** Full scale: anything louder is flattened, and drawn in red. */
+  clipAt?: number;
+  /** Column where the recording was stopped. */
+  cutAt?: number;
+  seed?: number;
+}) {
+  let r = seed;
+  const rand = () => ((r = (r * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const mid = y + h / 2;
+  let wave = "";
+  let clip = "";
+  for (let c = 0; c < Math.min(w, cutAt); c += 2) {
+    let env = 0;
+    for (const { at, amp, decay } of hits) {
+      if (c < at) continue;
+      const t = c - at;
+      const attack = Math.min(1, t / 3);
+      env += amp * attack * (0.7 + 0.3 * Math.exp(-t / 10)) * Math.exp(-t / decay);
+    }
+    const a = Math.max(env, floor) * (0.55 + 0.45 * rand());
+    const b = Math.max(env, floor) * (0.55 + 0.45 * rand());
+    const hi = Math.min(a, clipAt);
+    const lo = Math.min(b, clipAt);
+    const seg = `M${x + c} ${(mid - hi * (h / 2)).toFixed(1)}V${(mid + lo * (h / 2)).toFixed(1)}`;
+    if (a > clipAt || b > clipAt) clip += seg;
+    else wave += seg;
+  }
+  return (
+    <g strokeWidth={1.4} fill="none">
+      <line x1={x} y1={mid} x2={x + w} y2={mid} className="stroke-current opacity-15" strokeWidth={1} />
+      <path d={wave} className="stroke-current opacity-55" />
+      {clip && <path d={clip} className="stroke-rose-500" />}
+    </g>
+  );
+}
+
+/** What a usable take looks like, next to the three ways a take goes wrong. */
+function TakeExamples() {
+  const W = 330;
+  const cells: Array<{
+    title: string;
+    fix: string;
+    tone: string;
+    wave: Omit<React.ComponentProps<typeof Waveform>, "x" | "y" | "w" | "h">;
+  }> = [
+    {
+      title: "Good",
+      fix: "quiet, one chord, rings out, quiet again",
+      tone: "fill-emerald-500",
+      wave: { hits: [{ at: 60, amp: 0.8, decay: 75 }] },
+    },
+    {
+      title: "Clipped",
+      fix: "flat tops are refused — turn down, play again",
+      tone: "fill-rose-500",
+      wave: { hits: [{ at: 60, amp: 1.7, decay: 90 }], clipAt: 0.95, seed: 3 },
+    },
+    {
+      title: "Never goes quiet",
+      fix: "hum or hiss under everything — no verdict on gain",
+      tone: "fill-amber-500",
+      wave: { hits: [{ at: 60, amp: 0.75, decay: 75 }], floor: 0.2, seed: 11 },
+    },
+    {
+      title: "Stopped too soon",
+      fix: "cut off mid-ring — let it fade before stopping",
+      tone: "fill-amber-500",
+      wave: { hits: [{ at: 60, amp: 0.8, decay: 75 }], cutAt: 150, seed: 5 },
+    },
+  ];
+  return (
+    <Figure
+      label="Four example takes: a good one, a clipped one, one with a constant noise floor, and one stopped before the chord faded"
+      caption="What to look for in the take view after each recording."
+      height={224}
+    >
+      {cells.map((c, i) => {
+        const x = 10 + (i % 2) * (W + 40);
+        const y = 6 + Math.floor(i / 2) * 118;
+        return (
+          <g key={c.title}>
+            <text x={x} y={y + 12} className={`${c.tone} text-[12px] font-semibold`}>
+              {c.title}
+            </text>
+            <Waveform x={x} y={y + 22} w={W} h={52} {...c.wave} />
+            <text x={x} y={y + 92} className="fill-current opacity-60 text-[11px]">
+              {c.fix}
+            </text>
+          </g>
+        );
+      })}
+    </Figure>
+  );
+}
+
+/** One uploaded .wav per preset: a chord per snapshot, with room between them. */
+function DawFileDiagram() {
+  const good = [40, 205, 370, 535].map((at) => ({ at, amp: 0.8, decay: 32 }));
+  const close = [40, 205, 262, 535].map((at) => ({ at, amp: 0.8, decay: 32 }));
+  return (
+    <Figure
+      label="A good DAW file has one chord per snapshot with silence between; when two chords run together the app counts one fewer"
+      caption="Every chord has to fade to silence before the next — that gap is how the file is split into snapshots."
+      height={200}
+    >
+      <text x={10} y={16} className="fill-emerald-500 text-[12px] font-semibold">
+        One file, four snapshots
+      </text>
+      <Waveform x={10} y={24} w={700} h={50} hits={good} seed={13} />
+      {good.map(({ at }, i) => (
+        <text key={at} x={10 + at + 40} y={90} textAnchor="middle" className="fill-current opacity-60 text-[10.5px]">
+          snapshot {i + 1}
+        </text>
+      ))}
+
+      <text x={10} y={124} className="fill-rose-500 text-[12px] font-semibold">
+        Second and third too close together
+      </text>
+      <Waveform x={10} y={132} w={700} h={50} hits={close} seed={13} />
+      <text x={10 + 262} y={196} textAnchor="middle" className="fill-rose-500 text-[10.5px]">
+        &ldquo;Found 3 chords but the preset has 4 snapshots&rdquo;
       </text>
     </Figure>
   );
