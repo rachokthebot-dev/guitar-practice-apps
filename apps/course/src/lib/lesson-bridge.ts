@@ -46,5 +46,50 @@ Storage.prototype.setItem=function(k,v){
 })();</script>`;
 }
 
-/** A pinned way back to the app, since a lesson page has no app shell. */
-export const BACK_LINK = `<a href="/course" style="position:fixed;top:12px;left:12px;z-index:50;font:600 13px/1 system-ui,-apple-system,sans-serif;color:#141413;background:#FFF;border:1.5px solid #D1CFC5;border-radius:999px;padding:9px 14px;text-decoration:none;box-shadow:0 4px 14px rgba(20,20,19,.08)">← Course</a>`;
+export interface LessonContext {
+  /** The day module that opened the lesson, e.g. "/course/week/1/day/3". */
+  from: string | null;
+  /** Which part of the lesson that day asks for: "c3" or "quiz". */
+  part: string | null;
+}
+
+/** Reads ?from= and ?part=, accepting only the shapes the day modules send. */
+export function lessonContext(url: URL): LessonContext {
+  const from = url.searchParams.get("from");
+  const part = url.searchParams.get("part");
+  return {
+    from: from && /^\/course\/week\/\d{1,2}\/day\/[1-7]$/.test(from) ? from : null,
+    part: part && /^(c\d|quiz)$/.test(part) ? part : null,
+  };
+}
+
+/**
+ * The lesson page has no app shell, so this adds the way back: a link at the
+ * start of the progress rail (to the day module that opened the lesson, or
+ * the course home), and — when a day sent you here for one part — a bar at
+ * the bottom saying which part is today's and taking you back after it.
+ * Sections get a scroll margin so a jump to #c3 lands below the sticky rail.
+ */
+export function lessonChrome(ctx: LessonContext): { head: string; tail: string } {
+  const day = ctx.from ? /day\/(\d)$/.exec(ctx.from)![1] : null;
+  const back = ctx.from ? { href: ctx.from, label: `← Day ${day}` } : { href: "/course", label: "← Course" };
+  const partLabel = ctx.part === "quiz" ? "the chapter quiz" : ctx.part ? `chunk ${ctx.part.slice(1)} and its checkpoint` : null;
+  const head = `<style>
+section{scroll-margin-top:72px}
+.course-back{flex:none;font:600 13px/1 system-ui,-apple-system,sans-serif;color:#141413;background:#FFF;border:1.5px solid #D1CFC5;border-radius:999px;padding:7px 12px;text-decoration:none;margin-right:6px}
+.course-back:hover{border-color:#141413}
+.course-today{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#141413;color:#FAF9F5;font:500 14px/1.4 system-ui,-apple-system,sans-serif;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.course-today a{color:#141413;background:#FAF9F5;border-radius:999px;padding:8px 14px;font-weight:600;text-decoration:none;white-space:nowrap}
+body.has-today{padding-bottom:72px}
+</style>`;
+  const bar = ctx.from && partLabel
+    ? `<div class="course-today" role="region" aria-label="Today's part"><span>Today: <strong>${partLabel}</strong> only. Then back to your session.</span><a href="${back.href}">Back to Day ${day} →</a></div>`
+    : "";
+  const tail = `${bar}<script>(function(){
+var rail=document.querySelector('.rail-in');var a=document.createElement('a');
+a.className='course-back';a.href=${JSON.stringify(back.href)};a.textContent=${JSON.stringify(back.label)};
+if(rail)rail.insertBefore(a,rail.firstChild);else{a.style.cssText='position:fixed;top:10px;left:10px;z-index:50';document.body.appendChild(a);}
+${bar ? "document.body.classList.add('has-today');" : ""}
+})();</script>`;
+  return { head, tail };
+}

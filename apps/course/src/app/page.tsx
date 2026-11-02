@@ -46,6 +46,25 @@ export default async function HomePage() {
           </Link>
         )}
 
+        <details open={p.course.complete === 0} className="group p-5 rounded-3xl bg-card border border-border">
+          <summary className="cursor-pointer font-semibold list-none flex items-center justify-between">
+            How it works
+            <span className="text-sm font-normal text-muted-foreground group-open:hidden">show</span>
+          </summary>
+          <ol className="mt-3 grid sm:grid-cols-3 gap-3 text-sm">
+            {[
+              ["Set up once", "Apps, posters, reminders and a baseline test, from the Setup page. About an hour."],
+              ["Open Today, every day", "One module a day, worked top to bottom: recall → a short lesson part → ear → hands → song → close. The lesson is one step inside the day, not a separate task."],
+              ["Review on Sunday", "Day 7 is rest: Anki only, then benchmarks, new prompt cards and next week's song."],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-3">
+                <span className="size-7 shrink-0 rounded-full bg-muted grid place-items-center text-sm font-semibold">{i + 1}</span>
+                <span><span className="font-semibold block">{t}</span><span className="text-muted-foreground">{d}</span></span>
+              </li>
+            ))}
+          </ol>
+        </details>
+
         {p.today && todayWeek && todayDay ? (
           <Link
             href={`/week/${p.today.week}/day/${p.today.day}`}

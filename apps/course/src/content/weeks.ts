@@ -1,6 +1,9 @@
 import type { Block, Day, Week } from "./types";
 
-const LESSON1 = "/course/lesson/ch01-fretboard-scale-degrees.html";
+/** Opens one part of a lesson; the lesson shows that part as today's and links back to the day. */
+const lessonPart = (file: string, week: number, day: number, part: string) =>
+  `/course/lesson/${file}?from=/course/week/${week}/day/${day}&part=${part}#${part}`;
+const L1 = (day: number, part: string) => lessonPart("ch01-fretboard-scale-degrees.html", 1, day, part);
 const degrees = (set: string, keys?: string, timbre?: string) =>
   `/chordcraft/ear-training?mode=degrees&set=${set}${keys ? `&keys=${keys}` : ""}${timbre ? `&timbre=${timbre}` : ""}`;
 const metro = (bpm: number, timerSec: number) => `/metronome?bpm=${bpm}&timer=${timerSec}`;
@@ -75,7 +78,7 @@ const week1Days: Day[] = [
         title: "Lesson: chunk 1",
         minutes: 7,
         steps: ["Read **Seven letters, twelve notes, two half steps** and answer checkpoint 1 from memory.", "Then check your pretest guesses."],
-        links: [{ label: "Week 1 · chunk 1", href: `${LESSON1}#c1` }],
+        links: [{ label: "Week 1 · chunk 1", href: L1(1, "c1") }],
       },
       {
         id: "ear",
@@ -142,7 +145,7 @@ const week1Days: Day[] = [
           "Read **Map the two low strings**. In the model, say each note out loud before reading the readout.",
           "Answer checkpoint 2 from memory.",
         ],
-        links: [{ label: "Week 1 · chunk 2", href: `${LESSON1}#c2` }],
+        links: [{ label: "Week 1 · chunk 2", href: L1(2, "c2") }],
       },
       {
         id: "ear",
@@ -201,7 +204,7 @@ const week1Days: Day[] = [
         title: "Lesson: chunk 3",
         minutes: 7,
         steps: ["Read **The major scale is a step pattern**. Switch on the trap in F and see what breaks.", "Answer checkpoint 3."],
-        links: [{ label: "Week 1 · chunk 3", href: `${LESSON1}#c3` }],
+        links: [{ label: "Week 1 · chunk 3", href: L1(3, "c3") }],
       },
       {
         id: "ear",
@@ -258,7 +261,7 @@ const week1Days: Day[] = [
         title: "Lesson: chunk 4",
         minutes: 7,
         steps: ["Read **Scale degrees: hearing notes as roles**. Use the play button with the same degree in three keys.", "Answer checkpoint 4."],
-        links: [{ label: "Week 1 · chunk 4", href: `${LESSON1}#c4` }],
+        links: [{ label: "Week 1 · chunk 4", href: L1(4, "c4") }],
       },
       {
         id: "ear",
@@ -318,7 +321,7 @@ const week1Days: Day[] = [
         title: "Lesson: chapter quiz",
         minutes: 7,
         steps: ["Take the **chapter quiz** without rereading. The score is saved; anything you miss goes into Anki tonight."],
-        links: [{ label: "Week 1 · quiz", href: `${LESSON1}#quiz` }],
+        links: [{ label: "Week 1 · quiz", href: L1(5, "quiz") }],
       },
       {
         id: "ear",

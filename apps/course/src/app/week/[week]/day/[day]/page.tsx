@@ -65,6 +65,12 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
 
         <SessionStrip blocks={day.blocks} checked={[...p.checked].filter((c) => c.startsWith(id + ":")).map((c) => c.slice(id.length + 1))} />
 
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">Work top to bottom</span> and tick each block as you finish it.
+          {day.blocks.some((b) => b.id === "lesson") && " The lesson block opens just today's part of the lesson, then brings you back here."}
+          {day.blocks.some((b) => b.anytime) && " Anki can be done any time today."}
+        </p>
+
         <ol className="space-y-3">
           {day.blocks.map((b, i) => {
             const bid = blockId(week.week, day.day, b.id);
@@ -107,6 +113,12 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
                           </a>
                         ))}
                       </div>
+                    )}
+
+                    {b.id === "lesson" && (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Read only today&apos;s part. A bar at the bottom of the lesson brings you back to this page.
+                      </p>
                     )}
 
                     {b.journal && (
