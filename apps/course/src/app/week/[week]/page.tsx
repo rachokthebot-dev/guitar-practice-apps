@@ -48,13 +48,13 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
             <a href={`/course/lesson/${week.lesson.file}`} className="p-5 rounded-3xl bg-card border border-border flex items-center gap-4 active:scale-[0.99] transition-transform">
               <Ring value={wp.lesson.mastery} size={56} stroke={6} label={`Lesson mastery ${Math.round(wp.lesson.mastery * 100)}%`} />
               <div className="min-w-0">
-                <h2 className="font-semibold flex items-center gap-2"><BookOpenTextIcon className="size-5" /> This week's lesson</h2>
+                <h2 className="font-semibold flex items-center gap-2"><BookOpenTextIcon className="size-5" /> Whole lesson, for review</h2>
                 <p className="text-sm text-muted-foreground mt-1">
                   Checkpoint mastery {Math.round(wp.lesson.mastery * 100)}% · quiz {wp.lesson.quiz ? `${wp.lesson.quiz.right}/${wp.lesson.quiz.of}` : "not taken"}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   {wp.lesson.resumeAt ? <span className="font-semibold text-foreground">Opens where you left off: {sectionLabel(wp.lesson.resumeAt)}. </span> : null}
-                  One chunk a day on Days 1–4, the quiz on Day 5.
+                  You meet it inside the day modules: one chunk on each of Days 1–4, the quiz on Day 5.
                 </p>
               </div>
             </a>

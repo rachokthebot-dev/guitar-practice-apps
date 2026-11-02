@@ -51,6 +51,8 @@ export interface LessonContext {
   from: string | null;
   /** Which part of the lesson that day asks for: "c3" or "quiz". */
   part: string | null;
+  /** Shown inside the day page: only that part, no page chrome. */
+  embed: boolean;
 }
 
 /** Reads ?from= and ?part=, accepting only the shapes the day modules send. */
@@ -60,6 +62,7 @@ export function lessonContext(url: URL): LessonContext {
   return {
     from: from && /^\/course\/week\/\d{1,2}\/day\/[1-7]$/.test(from) ? from : null,
     part: part && /^(c\d|quiz)$/.test(part) ? part : null,
+    embed: url.searchParams.get("embed") === "1",
   };
 }
 
@@ -74,6 +77,7 @@ export function lessonChrome(
   ctx: LessonContext,
   resume: { key: string; saved: string | null; api: string },
 ): { head: string; tail: string } {
+  if (ctx.embed && ctx.part) return embedChrome(ctx.part);
   const day = ctx.from ? /day\/(\d)$/.exec(ctx.from)![1] : null;
   const back = ctx.from ? { href: ctx.from, label: `← Day ${day}` } : { href: "/course", label: "← Course" };
   const partLabel = ctx.part === "quiz" ? "the chapter quiz" : ctx.part ? `chunk ${ctx.part.slice(1)} and its checkpoint` : null;
@@ -120,5 +124,22 @@ if(!location.hash&&SAVED&&SAVED!=='c1'&&document.getElementById(SAVED)){
   });
 }
 })();</script>`;
+  return { head, tail };
+}
+
+/**
+ * Inside the day page (an iframe): show only today's part — its reading,
+ * model, guitar task and checkpoint — with no rail, header, footer or
+ * "continue reading" link. The day page sizes the frame to fit.
+ */
+function embedChrome(part: string): { head: string; tail: string } {
+  const head = `<style>
+.rail,.masthead,footer,section:not(#${part}),.check a.btn[href^="#"]{display:none!important}
+html,body{background:transparent}
+.wrap{padding-bottom:8px!important}
+section#${part}{margin-top:0!important;padding-top:4px!important;border-top:0!important}
+</style>`;
+  // The day page measures this document itself (same origin), so nothing to send.
+  const tail = "";
   return { head, tail };
 }

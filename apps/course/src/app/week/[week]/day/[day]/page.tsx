@@ -6,6 +6,7 @@ import { Shell } from "@/components/Shell";
 import { Bar, DAY_NAMES, Rich } from "@/components/bits";
 import { CheckToggle } from "@/components/CheckToggle";
 import { JournalForm } from "@/components/JournalForm";
+import { LessonFrame } from "@/components/LessonFrame";
 import { SessionStrip } from "@/components/SessionStrip";
 import { prisma } from "@/lib/prisma";
 import { loadProgress } from "@/lib/progress";
@@ -14,6 +15,12 @@ import { blockId, dayId, weekByNumber } from "@/content/weeks";
 export const dynamic = "force-dynamic";
 
 const KIND_LABEL = { loop: "Practice day", integration: "Integration day", rest: "Rest day + weekly review" } as const;
+
+/** The same lesson link, shown inside the page: today's part only. */
+function embedUrl(href: string) {
+  const [path] = href.split("#");
+  return `${path}${path.includes("?") ? "&" : "?"}embed=1`;
+}
 
 /** The day before this one, across week boundaries. */
 function previousDayId(week: number, day: number) {
@@ -67,7 +74,7 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
 
         <p className="text-sm text-muted-foreground">
           <span className="font-semibold text-foreground">Work top to bottom</span> and tick each block as you finish it.
-          {day.blocks.some((b) => b.id === "lesson") && " The lesson block opens just today's part of the lesson, then brings you back here."}
+          {day.blocks.some((b) => b.id === "lesson") && " Today's part of the lesson is right inside block 3 — read it, do its guitar task, answer its checkpoint, then carry on down."}
           {day.blocks.some((b) => b.anytime) && " Anki can be done any time today."}
         </p>
 
@@ -105,7 +112,16 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
                       ))}
                     </ul>
 
-                    {b.links && b.links.length > 0 && (
+                    {b.id === "lesson" && b.links?.[0] && (
+                      <>
+                        <LessonFrame src={embedUrl(b.links[0].href)} title={b.title} />
+                        <a href={b.links[0].href} className="inline-flex items-center gap-1.5 mt-2 text-xs text-muted-foreground hover:text-foreground">
+                          Open full screen <ArrowSquareOutIcon className="size-3.5" />
+                        </a>
+                      </>
+                    )}
+
+                    {b.id !== "lesson" && b.links && b.links.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-2">
                         {b.links.map((l) => (
                           <a key={l.href} href={l.href} className="h-10 px-4 rounded-full bg-secondary text-secondary-foreground text-sm font-semibold inline-flex items-center gap-2 active:scale-95 transition-transform">
@@ -113,12 +129,6 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
                           </a>
                         ))}
                       </div>
-                    )}
-
-                    {b.id === "lesson" && (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Read only today&apos;s part. A bar at the bottom of the lesson brings you back to this page.
-                      </p>
                     )}
 
                     {b.journal && (

@@ -54,7 +54,7 @@ export default async function HomePage() {
           <ol className="mt-3 grid sm:grid-cols-3 gap-3 text-sm">
             {[
               ["Set up once", "Apps, posters, reminders and a baseline test, from the Setup page. About an hour."],
-              ["Open Today, every day", "One module a day, worked top to bottom: recall → a short lesson part → ear → hands → song → close. The lesson is one step inside the day, not a separate task."],
+              ["Open Today, every day", "Tap Start and work the day page top to bottom: recall → today\u2019s lesson part (it\u2019s inside the page) → ear → hands → song → close. That page is the whole session."],
               ["Review on Sunday", "Day 7 is rest: Anki only, then benchmarks, new prompt cards and next week's song."],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-3">
@@ -102,7 +102,12 @@ export default async function HomePage() {
           <CourseGrid weeks={p.weeks} today={p.today?.id ?? null} />
         </section>
 
-        <section className="grid sm:grid-cols-2 gap-3">
+        <section>
+          <h3 className="text-lg font-semibold tracking-tight">Lessons, for review</h3>
+          <p className="text-sm text-muted-foreground mb-3">
+            You meet each lesson one part a day, inside the day modules. Open a whole chapter only to look something up or review.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-3">
           {p.weeks.filter((w) => w.lesson).map((w) => (
             <a
               key={w.week.week}
@@ -111,7 +116,7 @@ export default async function HomePage() {
             >
               <Ring value={w.lesson!.mastery} label={`Lesson mastery ${Math.round(w.lesson!.mastery * 100)}%`} />
               <div className="min-w-0 flex-1">
-                <div className="text-xs text-muted-foreground flex items-center gap-1.5"><BookOpenTextIcon className="size-4" /> Week {w.week.week} lesson</div>
+                <div className="text-xs text-muted-foreground flex items-center gap-1.5"><BookOpenTextIcon className="size-4" /> Week {w.week.week} · whole chapter</div>
                 <div className="font-semibold truncate">{w.week.title}</div>
                 <div className="text-xs text-muted-foreground">
                   mastery {Math.round(w.lesson!.mastery * 100)}% · quiz {w.lesson!.quiz ? `${w.lesson!.quiz.right}/${w.lesson!.quiz.of}` : "not taken"}
@@ -120,6 +125,7 @@ export default async function HomePage() {
               </div>
             </a>
           ))}
+          </div>
         </section>
       </div>
     </Shell>
