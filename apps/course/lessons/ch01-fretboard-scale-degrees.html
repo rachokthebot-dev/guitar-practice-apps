@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 01 — The fretboard, the major scale and degrees 1-3-5 · Guitar Theory & Ear study guide</title>
+<meta name="description" content="The musical alphabet, the low-string map, the major-scale step pattern and hearing 1, 3 and 5 in a key — three live models, spaced checkpoints and a quiz.">
+<style>
+
+/* guide.css — design language lifted from local-models-blog (ivory/clay, serif
+ * headlines, mono eyebrows, 1.5px bordered paper cards), extended with the
+ * components a study guide needs: chunks, applets, checkpoints, quiz, progress.
+ * Light only, print-like, no dark mode — same as the blog.
+ */
+
+:root {
+  --ivory:  #FAF9F5;
+  --paper:  #FFFFFF;
+  --slate:  #141413;
+  --clay:   #D97757;
+  --clay-d: #B85C3E;
+  --oat:    #E3DACC;
+  --olive:  #788C5D;
+  --olive-d:#5A6B45;
+  --g100:   #F0EEE6;
+  --g200:   #E6E3DA;
+  --g300:   #D1CFC5;
+  --g500:   #87867F;
+  --g700:   #3D3D3A;
+  --serif: ui-serif, Georgia, "Times New Roman", Times, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--ivory); color: var(--slate);
+  font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px 140px; }
+
+/* ── masthead ─────────────────────────── */
+header.masthead { padding: 72px 0 48px; border-bottom: 1.5px solid var(--g300); margin-bottom: 12px; }
+.eyebrow {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--g500); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 12px;
+}
+.eyebrow::before { content: ""; width: 24px; height: 1.5px; background: var(--clay); }
+h1 {
+  font-family: var(--serif); font-weight: 500; font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.06; letter-spacing: -0.018em; margin: 0 0 8px; max-width: 20ch;
+}
+h1 em { font-style: italic; color: var(--clay); }
+.intro { font-size: 16.5px; color: var(--g700); margin: 22px 0 0; max-width: 660px; }
+.intro a, .sec-body a, footer a { color: var(--clay); text-decoration-color: var(--oat); text-underline-offset: 3px; }
+.intro a:hover, .sec-body a:hover { text-decoration-color: var(--clay); }
+.meta {
+  margin-top: 26px; font-family: var(--mono); font-size: 11.5px;
+  letter-spacing: 0.06em; color: var(--g500); text-transform: uppercase;
+}
+.hero-grid { display: grid; grid-template-columns: 1fr 320px; gap: 56px; align-items: end; }
+@media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
+.hero-fig {
+  background: var(--paper); border: 1.5px solid var(--slate); border-radius: 12px;
+  padding: 22px 22px 18px; box-shadow: 0 12px 32px rgba(20,20,19,.08); position: relative;
+}
+.hero-fig .tag {
+  position: absolute; top: -10px; left: 18px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase; background: var(--ivory);
+  padding: 2px 8px; border: 1.5px solid var(--slate); border-radius: 6px; color: var(--slate);
+}
+.hero-fig .fig-h {
+  font-family: var(--mono); font-size: 10.5px; color: var(--g500);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px;
+}
+.hero-fig svg { display: block; width: 100%; height: auto; }
+
+/* ── toc pills ────────────────────────── */
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 26px 0 0; }
+nav.toc a {
+  font-size: 12.5px; padding: 7px 14px; border: 1.5px solid var(--g300); border-radius: 999px;
+  text-decoration: none; color: var(--g700); background: var(--paper);
+  transition: border-color 120ms, color 120ms, background 120ms;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+nav.toc a .n { font-family: var(--mono); font-size: 10px; color: var(--g500); }
+nav.toc a:hover { border-color: var(--slate); color: var(--slate); }
+nav.toc a:hover .n { color: var(--clay); }
+nav.toc a.done { border-color: var(--olive); }
+nav.toc a.done .n { color: var(--olive-d); }
+
+/* ── section / chunk ──────────────────── */
+section { margin-top: 68px; scroll-margin-top: 20px; }
+.sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
+.sec-head .idx { font-family: var(--mono); font-size: 13px; color: var(--clay); font-weight: 600; width: 34px; flex-shrink: 0; }
+.sec-head h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 0; letter-spacing: -0.012em; }
+.sec-head .count {
+  font-family: var(--mono); font-size: 11px; color: var(--g500);
+  background: var(--g100); padding: 2px 8px; border-radius: 999px;
+}
+.sec-intro { font-size: 15px; color: var(--g700); max-width: 700px; margin: 0 0 32px 50px; }
+.sec-body { margin-left: 50px; }
+@media (max-width: 640px) { .sec-intro, .sec-body { margin-left: 0; } }
+
+h3 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 40px 0 14px; letter-spacing: -0.008em; }
+h4 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase; color: var(--g500); margin: 28px 0 10px; }
+p { margin: 0 0 14px; font-size: 15.5px; color: var(--g700); }
+p strong { color: var(--slate); font-weight: 600; }
+ul, ol { padding-left: 22px; margin: 0 0 16px; color: var(--g700); font-size: 15.5px; }
+li { margin-bottom: 6px; }
+li strong { color: var(--slate); }
+code { font-family: var(--mono); font-size: 13px; background: var(--g100); padding: 1.5px 6px; border-radius: 4px; color: var(--slate); }
+
+/* ── card / callout ───────────────────── */
+.card { background: var(--paper); border: 1.5px solid var(--g300); border-radius: 14px; padding: 24px 28px; margin: 18px 0 24px; }
+.card.accent { border-color: var(--slate); }
+.card.trap { border-color: var(--clay); background: linear-gradient(to right, #FCEEE3 0%, var(--paper) 55%); }
+.card .label {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.10em;
+  text-transform: uppercase; color: var(--clay); margin-bottom: 10px;
+}
+.card p:last-child, .card ul:last-child, .card ol:last-child { margin-bottom: 0; }
+
+/* ── tables ───────────────────────────── */
+.tbl-wrap { overflow-x: auto; margin: 8px 0 24px; border-radius: 10px; border: 1.5px solid var(--g200); background: var(--paper); }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.tbl th {
+  text-align: left; padding: 12px 14px; font-family: var(--mono); font-size: 10.5px;
+  font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g500);
+  background: var(--g100); border-bottom: 1.5px solid var(--g200);
+}
+table.tbl td { padding: 12px 14px; border-bottom: 1px solid var(--g100); vertical-align: top; color: var(--g700); }
+table.tbl tbody tr:last-child td { border-bottom: 0; }
+table.tbl tbody tr:hover td { background: var(--ivory); }
+table.tbl td strong { color: var(--slate); }
+table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12.5px; }
+
+/* ── applet ───────────────────────────── */
+.applet {
+  background: var(--paper); border: 1.5px solid var(--slate); border-radius: 14px;
+  padding: 26px 28px 22px; margin: 22px 0 30px; position: relative;
+  box-shadow: 0 12px 32px rgba(20,20,19,.06);
+}
+.applet > .tag {
+  position: absolute; top: -10px; left: 20px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase; background: var(--ivory);
+  padding: 2px 8px; border: 1.5px solid var(--slate); border-radius: 6px; color: var(--slate);
+}
+.applet .ap-title { font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--slate); margin: 2px 0 4px; }
+.applet .ap-sub { font-family: var(--mono); font-size: 10.5px; color: var(--g500); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 20px; }
+.ap-grid { display: grid; grid-template-columns: 1fr 300px; gap: 30px; align-items: start; }
+@media (max-width: 820px) { .ap-grid { grid-template-columns: 1fr; gap: 22px; } }
+.ap-fig svg { display: block; width: 100%; height: auto; }
+
+.ctrl { margin-bottom: 16px; }
+.ctrl .cl {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--g500); margin-bottom: 6px;
+}
+.ctrl .cv { font-size: 12.5px; color: var(--clay-d); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+.ctrl input[type=range] {
+  width: 100%; margin: 0; -webkit-appearance: none; appearance: none;
+  height: 6px; border-radius: 999px; background: var(--g200); cursor: pointer;
+}
+.ctrl input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--clay); border: 2px solid var(--paper); box-shadow: 0 1px 3px rgba(20,20,19,.28);
+  transition: transform 140ms var(--ease);
+}
+.ctrl input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); }
+.ctrl input[type=range]::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 50%; background: var(--clay);
+  border: 2px solid var(--paper); box-shadow: 0 1px 3px rgba(20,20,19,.28);
+}
+.ctrl input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--g200); }
+.ctrl input[type=range]:focus-visible { outline: 2px solid var(--slate); outline-offset: 3px; }
+.ctrl .ch { font-size: 12px; color: var(--g500); margin-top: 5px; line-height: 1.4; }
+.ctrl.toggle { display: flex; align-items: flex-start; gap: 10px; }
+.ctrl.toggle input { accent-color: var(--clay); margin-top: 3px; flex-shrink: 0; }
+.ctrl.toggle label { font-size: 13px; color: var(--g700); }
+
+.ro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 1.5px; background: var(--g200); border: 1.5px solid var(--g200); border-radius: 10px; overflow: hidden; margin-top: 18px; }
+.ro { background: var(--paper); padding: 11px 13px; }
+.ro .rl { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--g500); margin-bottom: 3px; }
+.ro .rv { font-family: var(--mono); font-size: 15px; color: var(--slate); font-variant-numeric: tabular-nums; }
+.ro.hero { background: linear-gradient(to bottom right, #FCEEE3, var(--paper)); }
+.ro.hero .rv { color: var(--clay-d); font-weight: 600; }
+.ro.good .rv { color: var(--olive-d); }
+.ap-note { font-size: 13.5px; color: var(--g700); margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--g200); }
+.ap-note strong { color: var(--slate); }
+
+/* ── checkpoint + quiz ────────────────── */
+.check {
+  background: var(--paper); border: 1.5px solid var(--clay); border-radius: 14px;
+  padding: 24px 28px; margin: 26px 0 30px; position: relative;
+}
+.check > .tag {
+  position: absolute; top: -10px; left: 20px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase; background: var(--ivory);
+  padding: 2px 8px; border: 1.5px solid var(--clay); border-radius: 6px; color: var(--clay-d);
+}
+.check .ck-h { font-family: var(--serif); font-size: 17px; font-weight: 500; margin: 2px 0 2px; }
+.check .ck-s { font-family: var(--mono); font-size: 10.5px; color: var(--g500); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 18px; }
+
+.q { padding: 18px 0; border-top: 1px solid var(--g200); }
+.q:first-of-type { border-top: 0; padding-top: 2px; }
+.q .qn { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g500); margin-bottom: 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.q .qn .pill { background: var(--g100); border-radius: 999px; padding: 2px 8px; color: var(--g700); }
+.q .qn .pill.recall { background: #FCEEE3; color: var(--clay-d); }
+.q .stem { font-size: 15.5px; color: var(--slate); margin-bottom: 14px; }
+.q .stem em { color: var(--clay-d); font-style: italic; }
+.opts { display: flex; flex-direction: column; gap: 7px; }
+.opt {
+  text-align: left; font-family: var(--sans); font-size: 14.5px; color: var(--g700);
+  background: var(--paper); border: 1.5px solid var(--g300); border-radius: 10px;
+  padding: 11px 15px; cursor: pointer; transition: border-color 120ms, background 120ms;
+  display: flex; gap: 11px; align-items: flex-start; line-height: 1.45;
+}
+.opt:hover:not(:disabled) { border-color: var(--slate); }
+.opt .k { font-family: var(--mono); font-size: 11px; color: var(--g500); padding-top: 2px; flex-shrink: 0; }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--olive); background: #F2F5EE; color: var(--slate); }
+.opt.right .k { color: var(--olive-d); }
+.opt.wrong { border-color: var(--clay); background: #FCEEE3; color: var(--slate); }
+.opt.wrong .k { color: var(--clay-d); }
+.opt.muted { opacity: 0.5; }
+
+.numrow { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+.numrow .pre { font-family: var(--mono); font-size: 14px; color: var(--g500); }
+.numrow input {
+  font-family: var(--mono); font-size: 14.5px; padding: 10px 13px; width: 160px;
+  border: 1.5px solid var(--g300); border-radius: 10px; background: var(--paper); color: var(--slate);
+}
+.numrow input:focus { outline: none; border-color: var(--slate); }
+.btn {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 10px 16px; border: 1.5px solid var(--slate); border-radius: 10px;
+  background: var(--slate); color: var(--ivory); cursor: pointer; transition: opacity 120ms;
+}
+.btn:hover { opacity: 0.84; }
+.btn.ghost { background: var(--paper); color: var(--g700); border-color: var(--g300); }
+.btn.ghost:hover { border-color: var(--slate); color: var(--slate); opacity: 1; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+.clsrow { display: grid; grid-template-columns: 1fr 210px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--g100); font-size: 14.5px; color: var(--g700); }
+.clsrow:last-child { border-bottom: 0; }
+@media (max-width: 640px) { .clsrow { grid-template-columns: 1fr; gap: 7px; } }
+.clsrow select {
+  font-family: var(--sans); font-size: 13.5px; padding: 8px 11px; border: 1.5px solid var(--g300);
+  border-radius: 9px; background: var(--paper); color: var(--slate); width: 100%;
+}
+.clsrow select:focus { outline: none; border-color: var(--slate); }
+.clsrow.right select { border-color: var(--olive); background: #F2F5EE; }
+.clsrow.wrong select { border-color: var(--clay); background: #FCEEE3; }
+
+.fb { margin-top: 13px; padding: 13px 16px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+.fb.ok { background: #F2F5EE; border-left: 3px solid var(--olive); color: var(--g700); }
+.fb.no { background: #FCEEE3; border-left: 3px solid var(--clay); color: var(--g700); }
+.fb strong { color: var(--slate); }
+.fb .vk { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 5px; color: var(--g500); }
+.ck-foot { margin-top: 20px; padding-top: 16px; border-top: 1.5px solid var(--g200); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ck-score { font-family: var(--mono); font-size: 12px; color: var(--g700); font-variant-numeric: tabular-nums; }
+.ck-score b { color: var(--slate); }
+
+/* ── progress rail ────────────────────── */
+.rail { position: sticky; top: 0; z-index: 20; background: rgba(250,249,245,.93); backdrop-filter: blur(8px); border-bottom: 1.5px solid var(--g200); padding: 11px 32px; }
+@media (max-width: 640px) { .wrap { padding-left: 18px; padding-right: 18px; } .rail { padding: 10px 18px; } table.tbl { font-size: 12.5px; } table.tbl th, table.tbl td { padding: 9px 8px; } }
+.rail-in { max-width: 1056px; margin: 0 auto; display: flex; align-items: center; gap: 16px; }
+.rail .rt { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g500); white-space: nowrap; }
+.rail .bar { flex: 1; height: 7px; background: var(--g200); border-radius: 999px; overflow: hidden; }
+.rail .bar i { display: block; height: 100%; width: 0; background: var(--clay); border-radius: 999px; transition: width 300ms; }
+.rail .rv { font-family: var(--mono); font-size: 11.5px; color: var(--clay-d); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+/* ── quiz result ──────────────────────── */
+.result { margin-top: 24px; }
+.result .rh { font-family: var(--serif); font-size: 24px; font-weight: 500; margin-bottom: 4px; }
+.chart { background: var(--paper); border: 1.5px solid var(--g200); border-radius: 12px; padding: 22px 26px 16px; margin: 18px 0 24px; }
+.chart .ch-title { font-family: var(--serif); font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+.chart .ch-sub { font-family: var(--mono); font-size: 10.5px; color: var(--g500); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 18px; }
+.chart .ch-row { display: grid; grid-template-columns: 190px 1fr 62px; align-items: center; gap: 16px; padding: 7px 0; font-size: 13.5px; }
+@media (max-width: 640px) { .chart .ch-row { grid-template-columns: 118px 1fr 50px; gap: 10px; font-size: 12.5px; } }
+.chart .ch-label { color: var(--g700); font-weight: 500; }
+.chart .ch-bar-wrap { position: relative; height: 20px; background: var(--g100); border-radius: 4px; overflow: hidden; }
+.chart .ch-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--oat); border-radius: 4px; transition: width 400ms; }
+.chart .ch-row.peak .ch-bar { background: var(--olive); }
+.chart .ch-row.weak .ch-bar { background: var(--clay); }
+.chart .ch-val { font-family: var(--mono); font-size: 12px; color: var(--g700); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── footer ───────────────────────────── */
+footer { margin-top: 90px; border-top: 1.5px solid var(--g300); padding-top: 32px; font-size: 13px; color: var(--g500); }
+footer .k { font-family: var(--serif); font-style: italic; color: var(--g700); font-size: 15px; }
+.foot-grid { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: baseline; }
+.ledger { margin-bottom: 30px; }
+.ledger table.tbl td:first-child { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--clay-d); white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ── motion + completion feedback ──────────
+ * Borrowed from thariqs.github.io/html-effectiveness/07-prototype-animation:
+ * one swappable --ease, a staggered 0/80/120 ms cadence (fill → check → text),
+ * a stroke-drawn checkmark, and collapse-on-settle so a finished checkpoint
+ * stops competing for attention. Clay = needs you, olive = settled.
+ */
+:root {
+  --ease: cubic-bezier(.34, 1.56, .64, 1);   /* spring, slight overshoot */
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* the drawn checkmark */
+.tick { width: 17px; height: 17px; flex-shrink: 0; margin-top: 1px; }
+.tick circle { fill: var(--olive); transform: scale(0); transform-origin: 50% 50%; animation: tickPop 260ms var(--ease) forwards; }
+.tick path { stroke: #fff; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round;
+             stroke-dasharray: 20; stroke-dashoffset: 20; animation: tickDraw 300ms var(--ease-out) 80ms forwards; }
+.tick.no circle { fill: var(--clay); }
+@keyframes tickPop  { to { transform: scale(1); } }
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+
+/* option settling into its answered state */
+.opt { transition: border-color 220ms var(--ease), background 220ms var(--ease), transform 220ms var(--ease), opacity 200ms linear; }
+.opt.right { transform: translateX(2px); }
+.opt.muted { opacity: .45; }
+
+/* feedback arrives after the option has settled (120 ms, their cadence) */
+.fb { animation: fbIn 300ms var(--ease-out) 120ms both; }
+@keyframes fbIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+/* a retired question collapses to a single strikethrough line */
+.q { transition: max-height 420ms var(--ease-out), opacity 300ms linear; overflow: hidden; max-height: 1400px; }
+.q.settled { max-height: 46px; opacity: .55; }
+.q.settled:hover { opacity: 1; }
+.q .qlabel { position: relative; display: none; font-size: 14px; color: var(--g700); align-items: center; gap: 9px; }
+.q.settled .qlabel { display: flex; }
+.q.settled .stem, .q.settled .opts, .q.settled .fb, .q.settled .numrow, .q.settled .clsrow { display: none; }
+.q .qlabel .txt { position: relative; }
+.q .qlabel .txt::after {
+  content: ""; position: absolute; left: 0; top: 52%; height: 1.5px; width: 0;
+  background: var(--g500); transition: width 340ms var(--ease-out) 120ms;
+}
+.q.settled .qlabel .txt::after { width: 100%; }
+.q .qlabel .re { font-family: var(--mono); font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--clay-d); background: #FCEEE3; border-radius: 999px; padding: 2px 7px; margin-left: auto; }
+
+/* ── applet step-through annotator ─────── */
+.steps { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--g200); }
+.steps-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.steps-h .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--g500); }
+.step {
+  display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 9px 12px; border-radius: 10px;
+  font-size: 14px; color: var(--g500); border: 1.5px solid transparent;
+  transition: background 260ms var(--ease-out), color 260ms var(--ease-out), border-color 260ms var(--ease-out), transform 260ms var(--ease);
+}
+.step .sn { font-family: var(--mono); font-size: 11px; color: var(--g300); padding-top: 2px; transition: color 260ms; }
+.step .sv { font-family: var(--mono); font-size: 12.5px; color: var(--clay-d); font-variant-numeric: tabular-nums; display: block; margin-top: 4px; opacity: 0; transition: opacity 300ms var(--ease-out) 90ms; }
+.step.on { background: var(--paper); border-color: var(--clay); color: var(--slate); transform: translateX(3px); }
+.step.on .sn { color: var(--clay); }
+.step.on .sv { opacity: 1; }
+.step.past { color: var(--g700); }
+.step.past .sn { color: var(--olive); }
+.step.past .sv { opacity: .8; color: var(--g500); }
+
+/* readout gets a ring while its step is live */
+.ro { transition: box-shadow 260ms var(--ease-out), background 260ms var(--ease-out); }
+.ro.lit { box-shadow: inset 0 0 0 1.5px var(--clay); background: #FDF6F1; }
+.ro.hero.lit { box-shadow: inset 0 0 0 1.5px var(--clay-d); }
+
+/* figure highlight layer */
+.ap-fig .dim { opacity: .22; transition: opacity 300ms var(--ease-out); }
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="background:#FCEEE3;border-bottom:1.5px solid #D97757;padding:16px 32px;font-family:system-ui,sans-serif;color:#141413">
+    <strong>This page needs JavaScript.</strong> The questions, the quiz and the models are built in the
+    browser — with scripts blocked you will see empty cards. Open it in a normal browser tab.
+  </div>
+</noscript>
+
+<div class="rail">
+  <div class="rail-in">
+    <span class="rt">Week 01 mastery</span>
+    <span class="bar"><i id="railbar"></i></span>
+    <span class="rv" id="railval">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Guitar Theory & Ear · Week 01</div>
+      <h1>Find every note, spell every scale, <em>hear</em> home</h1>
+      <p class="intro">This week builds the map everything else hangs on: where the notes are on the two low strings, how a major scale is built, and what degrees 1, 3 and 5 sound like inside a key. Read a chunk, then answer the checkpoint from memory before scrolling on.</p>
+      <div class="meta">4 chunks · 3 live models · 4 checkpoints · 10-question quiz</div>
+      <nav class="toc"><a href="#c1">Alphabet & steps <span class="n">01</span></a><a href="#c2">Low-string map <span class="n">02</span></a><a href="#c3">Major scale <span class="n">03</span></a><a href="#c4">Scale degrees <span class="n">04</span></a><a href="#quiz">Chapter quiz <span class="n">▸</span></a></nav>
+    </div>
+    <div class="hero-fig" aria-hidden="true">
+      <span class="tag">the low-string map</span>
+      <div class="fig-h">the roots of most chord shapes live here</div>
+      <svg viewBox="0 0 290 158" role="img" aria-label="Natural notes on strings 6 and 5, frets 0 to 12"><line x1="46" y1="60" x2="46" y2="134" stroke="#3D3D3A" stroke-width="3"/><line x1="65" y1="60" x2="65" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="84" y1="60" x2="84" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="103" y1="60" x2="103" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="122" y1="60" x2="122" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="141" y1="60" x2="141" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="160" y1="60" x2="160" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="179" y1="60" x2="179" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="198" y1="60" x2="198" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="217" y1="60" x2="217" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="236" y1="60" x2="236" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="255" y1="60" x2="255" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="274" y1="60" x2="274" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="46" y1="118" x2="274" y2="118" stroke="#D1CFC5" stroke-width="2.2"/><text x="8" y="121" font-family="ui-monospace,monospace" font-size="8" fill="#87867F">6</text><circle cx="33.0" cy="118" r="8" fill="#E3DACC"/><text x="33.0" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">E</text><circle cx="55.5" cy="118" r="8" fill="#D97757"/><text x="55.5" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#fff">F</text><circle cx="93.5" cy="118" r="8" fill="#E3DACC"/><text x="93.5" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">G</text><circle cx="131.5" cy="118" r="8" fill="#E3DACC"/><text x="131.5" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">A</text><circle cx="169.5" cy="118" r="8" fill="#E3DACC"/><text x="169.5" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">B</text><circle cx="188.5" cy="118" r="8" fill="#D97757"/><text x="188.5" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#fff">C</text><circle cx="226.5" cy="118" r="8" fill="#E3DACC"/><text x="226.5" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">D</text><circle cx="264.5" cy="118" r="8" fill="#E3DACC"/><text x="264.5" y="121.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">E</text><line x1="46" y1="76" x2="274" y2="76" stroke="#D1CFC5" stroke-width="1.8"/><text x="8" y="79" font-family="ui-monospace,monospace" font-size="8" fill="#87867F">5</text><circle cx="33.0" cy="76" r="8" fill="#E3DACC"/><text x="33.0" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">A</text><circle cx="74.5" cy="76" r="8" fill="#E3DACC"/><text x="74.5" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">B</text><circle cx="93.5" cy="76" r="8" fill="#D97757"/><text x="93.5" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#fff">C</text><circle cx="131.5" cy="76" r="8" fill="#E3DACC"/><text x="131.5" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">D</text><circle cx="169.5" cy="76" r="8" fill="#E3DACC"/><text x="169.5" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">E</text><circle cx="188.5" cy="76" r="8" fill="#D97757"/><text x="188.5" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#fff">F</text><circle cx="226.5" cy="76" r="8" fill="#E3DACC"/><text x="226.5" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">G</text><circle cx="264.5" cy="76" r="8" fill="#E3DACC"/><text x="264.5" y="79.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#3D3D3A">A</text><text x="93.5" y="150" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" fill="#87867F">3</text><text x="131.5" y="150" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" fill="#87867F">5</text><text x="169.5" y="150" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" fill="#87867F">7</text><text x="207.5" y="150" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" fill="#87867F">9</text><text x="264.5" y="150" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" fill="#87867F">12</text><text x="8" y="22" font-family="ui-monospace,monospace" font-size="9" fill="#87867F" letter-spacing="1">NATURAL NOTES · STRINGS 6 &amp; 5</text><circle cx="12" cy="38" r="5" fill="#D97757"/><text x="22" y="41" font-family="ui-monospace,monospace" font-size="8" fill="#3D3D3A">F and C come right after the half steps</text></svg>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Seven letters, twelve notes, two half steps</h2><span class="count">chunk 1 of 4</span></div>
+  <p class="sec-intro">
+    Everything this week is built on one fact about the musical alphabet. Learn it cold and the fretboard
+    stops being 78 random positions.
+  </p>
+  <div class="sec-body">
+    <p>
+      Music uses seven letters, <strong>A B C D E F G</strong>, then starts again. Between most neighbouring
+      letters sits one extra note, named as a sharp of the lower letter or a flat of the upper one:
+      C♯ is the same pitch as D♭. That makes <strong>12 different notes</strong> before the pattern repeats.
+    </p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Distance</th><th>Name</th><th>On the guitar</th></tr></thead>
+      <tbody>
+        <tr><td>1 semitone</td><td><strong>Half step</strong> (H)</td><td>One fret</td></tr>
+        <tr><td>2 semitones</td><td><strong>Whole step</strong> (W)</td><td>Two frets</td></tr>
+        <tr><td>12 semitones</td><td><strong>Octave</strong></td><td>Twelve frets — the same letter again</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">The rule to memorise</div>
+      <p>
+        Every pair of neighbouring letters is a whole step apart <strong>except E–F and B–C</strong>, which are
+        a half step. No sharp or flat sits between them.
+      </p>
+    </div>
+    <div class="card trap">
+      <div class="label">The mistake to avoid</div>
+      <p>
+        <strong>Counting letters instead of steps.</strong> From A to D is three letters but five frets
+        (A→B 2, B→C 1, C→D 2). Always count the gaps, and watch for the two half steps.
+      </p>
+    </div>
+    <p>
+      You will meet names like E♯ and B♯ in some keys. They are real spellings, but on the neck E♯ is the
+      same fret as F, and B♯ the same fret as C.
+    </p>
+
+    <div class="check" id="ck1"><span class="tag">checkpoint 01</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">The alphabet and its two half steps · answer from memory, not by scrolling up</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Map the two low strings</h2><span class="count">chunk 2 of 4</span></div>
+  <p class="sec-intro">
+    Strings 6 and 5 carry the root of almost every chord shape you will learn, so they come first. Learn the
+    natural notes there and you can find any chord’s root by name.
+  </p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>String</th><th>0</th><th>1</th><th>3</th><th>5</th><th>7</th><th>8</th><th>10</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td><strong>6 (low E)</strong></td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td></tr>
+        <tr><td><strong>5 (A)</strong></td><td>A</td><td>—</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      String 5 also has B at fret 2, which the table leaves out to keep the columns aligned. Do not learn this
+      table by reading it. Use it to check yourself after you have tried from memory.
+    </p>
+
+    <div class="applet" id="ap-fb">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Find any note on the neck</div>
+      <div class="ap-sub">note = open string + frets · frequency = 440 × 2<sup>(midi − 69)/12</sup></div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="fb-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>String</span><span class="cv" id="fb-s-v">6</span></div>
+            <input type="range" id="fb-s" min="1" max="6" step="1" value="6">
+            <div class="ch">6 is the low E, the thickest string.</div>
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Fret</span><span class="cv" id="fb-f-v">3</span></div>
+            <input type="range" id="fb-f" min="0" max="12" step="1" value="3">
+            <div class="ch">Say the note out loud <em>before</em> you look at the readout.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="fb-nat">
+            <label for="fb-nat">Show every natural note on strings 6 and 5 <em>(the answer sheet — try without it first)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="fb-play" type="button">▶ Play the note</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Note</div><div class="rv" id="fb-ro-note">—</div></div>
+            <div class="ro"><div class="rl">With octave</div><div class="rv" id="fb-ro-name">—</div></div>
+            <div class="ro"><div class="rl">Frequency</div><div class="rv" id="fb-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Octave shape</div><div class="rv" id="fb-ro-oct">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="fb-note"></p>
+    </div>
+
+    <div class="card">
+      <div class="label">The octave shape</div>
+      <p>
+        From string 6 or 5, the same note one octave up is <strong>two strings over and two frets up</strong>.
+        From string 4 or 3 it is two strings over and <strong>three</strong> frets up, because the B string is
+        tuned one fret lower than the pattern. It is your built-in way to check an answer.
+      </p>
+    </div>
+
+    <div class="check" id="ck2"><span class="tag">checkpoint 02</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">The low-string map · picture the neck, then answer</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>The major scale is a step pattern</h2><span class="count">chunk 3 of 4</span></div>
+  <p class="sec-intro">
+    One pattern of whole and half steps produces every major scale. Week 3 builds chords out of it, so the
+    spelling matters as much as the sound.
+  </p>
+  <div class="sec-body">
+    <div class="card accent">
+      <div class="label">The pattern</div>
+      <p>
+        <strong>W W H W W W H.</strong> Start on any note and step up: whole, whole, half, whole, whole, whole,
+        half. The half steps always fall between degrees 3–4 and 7–8.
+      </p>
+    </div>
+    <p>
+      C major is the only one with no sharps or flats, because its half steps land exactly on E–F and B–C.
+      Start anywhere else and you need accidentals to keep the pattern.
+    </p>
+
+    <div class="applet" id="ap-sc">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Spell any major scale</div>
+      <div class="ap-sub">next letter each step · add the sharp or flat that lands the right pitch</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="sc-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Root</span><span class="cv" id="sc-r-v">G</span></div>
+            <input type="range" id="sc-r" min="0" max="11" step="1" value="1">
+            <div class="ch">Ordered C, G, D, A, E, B, F♯, then the flat keys back to F — one more accidental each step.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="sc-trap">
+            <label for="sc-trap">Name every black-key note as a sharp <em>(the common mistake — switch it on in F)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="sc-play" type="button">▶ Play it up the low E string</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">The scale</div><div class="rv" id="sc-ro-scale">—</div></div>
+            <div class="ro"><div class="rl">Accidentals</div><div class="rv" id="sc-ro-acc">—</div></div>
+            <div class="ro good"><div class="rl">Letters used</div><div class="rv" id="sc-ro-letters">—</div></div>
+            <div class="ro"><div class="rl">Frets on string 6</div><div class="rv" id="sc-ro-frets">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="sc-note"></p>
+    </div>
+
+    <div class="card trap">
+      <div class="label">The mistake to avoid</div>
+      <p>
+        <strong>Spelling from the sharps list.</strong> F major written F G A A♯ C D E sounds right but repeats A
+        and skips B. Each letter appears exactly once, so the 4th of F is B♭.
+      </p>
+    </div>
+
+    <div class="check" id="ck3"><span class="tag">checkpoint 03</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">The step pattern and spelling · plus a callback to the alphabet</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Scale degrees: hearing notes as roles</h2><span class="count">chunk 4 of 4</span></div>
+  <p class="sec-intro">
+    The ear half of the course starts here. You will learn to hear each note as its role in the key, starting
+    with the three most stable ones: 1, 3 and 5.
+  </p>
+  <div class="sec-body">
+    <p>
+      Number the major scale 1 to 7 and you have its <strong>degrees</strong>. The same degree feels the same in
+      every key: degree 3 is E in C major and B in G major, but it sounds like “3” in both. Hearing that role is
+      called <strong>functional</strong> listening, and it is how music is actually heard.
+    </p>
+
+    <div class="applet" id="ap-dg">
+      <span class="tag">model · live</span>
+      <div class="ap-title">What a degree is, in any key</div>
+      <div class="ap-sub">note = tonic × 2<sup>semitones/12</sup> · the play button sets the key first</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="dg-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Key</span><span class="cv" id="dg-k-v">C major</span></div>
+            <input type="range" id="dg-k" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Degree</span><span class="cv" id="dg-d-v">3</span></div>
+            <input type="range" id="dg-d" min="1" max="7" step="1" value="3">
+            <div class="ch">Press play, then sing the note before you read anything.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="dg-sine">
+            <label for="dg-sine">Use a different sound <em>(same degree, new timbre — the role should not change)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="dg-play" type="button">▶ Cadence, then the note</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Note</div><div class="rv" id="dg-ro-note">—</div></div>
+            <div class="ro"><div class="rl">Semitones above 1</div><div class="rv" id="dg-ro-semi">—</div></div>
+            <div class="ro"><div class="rl">Frequency</div><div class="rv" id="dg-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Feels</div><div class="rv" id="dg-ro-fn">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="dg-note"></p>
+    </div>
+
+    <h4>How the daily drill works</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Step</th><th>What you do</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Hear the cadence</td><td>It sets home. A lone note has no degree.</td></tr>
+        <tr><td>2</td><td><strong>Sing the note</strong> before answering</td><td>Hearing and producing pitch are separate skills, so you train both.</td></tr>
+        <tr><td>3</td><td>Sing step by step down (or up) to 1, counting</td><td>The steps you sing tell you the degree.</td></tr>
+        <tr><td>4</td><td>Answer, then check</td><td>A guess followed by feedback is how pretesting helps.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card">
+      <div class="label">What the Week 1 benchmark asks</div>
+      <p>
+        Twenty notes after a cadence, in random keys, each one 1, 3 or 5. Log the percentage on the Benchmarks
+        page. Also time yourself naming 20 random positions on strings 6 and 5. These are your baselines:
+        Week 4 asks the same questions, so the numbers compare.
+      </p>
+    </div>
+
+    <div class="check" id="ck4"><span class="tag">checkpoint 04</span>
+      <div class="ck-h">Last checkpoint</div>
+      <div class="ck-s">Scale degrees · plus callbacks from across the chapter</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Chapter quiz</h2><span class="count">10 questions</span></div>
+  <p class="sec-intro">
+    Shuffled, not grouped by topic — mixing helps you tell similar things apart, even though it feels harder.
+    Take it on Day 5, cold, without rereading.
+  </p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">graded</span>
+      <div class="ck-h">All of Week 1, shuffled</div>
+      <div class="ck-s">no feedback until you submit</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>What’s computed, and what isn’t</h2></div>
+  <p class="sec-intro">
+    Every note name, fret and frequency on this page is calculated, not looked up. The honest boundary:
+  </p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Model</th><th>Genuinely computed</th><th>Assumed / simplified</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Fretboard</td>
+          <td>Note at any string and fret from standard tuning; octave number; frequency in 12-tone equal
+              temperament; the octave-shape position.</td>
+          <td>Standard tuning (E A D G B E) at A4 = 440 Hz. A real string bends slightly sharp with finger
+              pressure; the model ignores it.</td>
+        </tr>
+        <tr>
+          <td>Scale speller</td>
+          <td>The seven notes from the W W H W W W H pattern; correct letter-by-letter spelling; accidental count;
+              the frets along string 6.</td>
+          <td>Major scale only. Minor scales and modes come in Weeks 9–12.</td>
+        </tr>
+        <tr>
+          <td>Degree listener</td>
+          <td>The degree’s note in any key, its semitone distance and its frequency; the cadence chords.</td>
+          <td>“Stable” and “tense” are the standard teaching labels for how degrees feel in a major key, not
+              something the model measures. The tones are simple synthesised waves, not a guitar.</td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <div class="card">
+      <div class="label">How the repetition works</div>
+      <p>
+        A question you miss returns at the very next checkpoint; one you get right returns two checkpoints later;
+        get it right twice and it retires to the quiz. Your answers are saved to the Course app’s database, so
+        they follow you between the iPad and any other device that opens the course.
+      </p>
+      <p style="margin-bottom:0">
+        Day-to-day spacing is Anki’s job: the export button below copies anything you missed as a prompt.
+      </p>
+    </div>
+
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Copy missed items as a prompt</button>
+        <button class="btn ghost" id="btn-reset">Reset chapter progress</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="k">Guitar Theory & Ear · Week 01 of 02</div>
+      <div style="margin-top:6px">Concepts are paraphrased and drilled; no source text, figures or problem sets are reproduced.</div>
+    </div>
+    <div style="text-align:right">
+      <div>Next: <strong>Week 02 — Intervals, triads and degrees 1–5</strong></div>
+      <div style="margin-top:6px"><a href="index.html">← all chapters</a></div>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+/* ===================================================================
+ * Chapter 01 — four live models, a step-through annotator, and the
+ * within-material retrieval schedule. Plain ES5-ish JS in IIFEs, no
+ * dependencies, no build step. Opens from file://, deploys to any
+ * static host. Every displayed number comes out of a compute() below.
+ * =================================================================== */
+'use strict';
+
+/* ---------- tiny helpers ------------------------------------------ */
+function $(s, r) { return (r || document).querySelector(s); }
+function el(id) { return document.getElementById(id); }
+function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+function pct(n, d) { return (n * 100).toFixed(d === undefined ? 0 : d) + '%'; }
+function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+function kg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + ' kg' : Math.round(g) + ' g'; }
+
+/* A scale factory: domain -> pixel range. */
+function scale(d0, d1, p0, p1) {
+  return function (v) { return p0 + (v - d0) / (d1 - d0) * (p1 - p0); };
+}
+var AX = '#D1CFC5', INK = '#3D3D3A', FAINT = '#87867F',
+    CLAY = '#D97757', CLAYD = '#B85C3E', OAT = '#E3DACC', OLIVE = '#788C5D', G100 = '#F0EEE6';
+function txt(x, y, s, o) {
+  o = o || {};
+  return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'start') +
+    '" font-family="ui-monospace,monospace" font-size="' + (o.s || 9) + '" fill="' + (o.f || INK) +
+    '"' + (o.ls ? ' letter-spacing="' + o.ls + '"' : '') + '>' + s + '</text>';
+}
+function line(x1, y1, x2, y2, c, w, dash) {
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+    '" stroke="' + c + '" stroke-width="' + (w || 1.5) + '"' +
+    (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linecap="round"/>';
+}
+function rect(x, y, w, h, f, r) {
+  return '<rect x="' + x + '" y="' + y + '" width="' + Math.max(0, w) + '" height="' + Math.max(0, h) +
+    '" fill="' + f + '" rx="' + (r === undefined ? 3 : r) + '"/>';
+}
+function svg(vb, body) {
+  return '<svg viewBox="' + vb + '" role="img">' + body + '</svg>';
+}
+
+/* ---------- the step-through annotator ---------------------------- *
+ * Each applet gets a numbered walkthrough. Advancing a step lights the
+ * readouts that step is about and fills in the live value, so the reader
+ * is told which number to look at and why, in order.
+ */
+function Stepper(host, defs, recompute) {
+  var box = document.createElement('div');
+  box.className = 'steps';
+  box.innerHTML =
+    '<div class="steps-h"><span class="lbl">Walk me through it</span>' +
+    '<button class="btn ghost" data-a="prev">‹ back</button>' +
+    '<button class="btn ghost" data-a="next">next ›</button>' +
+    '<span class="ck-score" data-k="pos"></span></div>' +
+    defs.map(function (d, i) {
+      return '<div class="step" data-i="' + i + '"><span class="sn">' +
+        String(i + 1).padStart(2, '0') + '</span><span>' + d.t +
+        '<span class="sv"></span></span></div>';
+    }).join('');
+  host.appendChild(box);
+
+  var rows = box.querySelectorAll('.step'), pos = -1;
+  function paint() {
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].className = 'step' + (i === pos ? ' on' : i < pos ? ' past' : '');
+    }
+    $('[data-k=pos]', box).textContent = pos < 0 ? '' : (pos + 1) + ' / ' + rows.length;
+    // clear every lit readout in this applet, then light the live step's
+    var lits = host.querySelectorAll('.ro.lit');
+    for (var j = 0; j < lits.length; j++) lits[j].classList.remove('lit');
+    if (pos >= 0 && defs[pos].lit) {
+      defs[pos].lit.forEach(function (id) { var n = el(id); if (n) n.closest('.ro').classList.add('lit'); });
+    }
+    values();
+  }
+  function values() {
+    var m = recompute();
+    for (var i = 0; i < rows.length; i++) {
+      var sv = $('.sv', rows[i]);
+      sv.textContent = (i <= pos && defs[i].v) ? defs[i].v(m) : '';
+    }
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    pos = clamp(pos + (b.dataset.a === 'next' ? 1 : -1), -1, rows.length - 1);
+    paint();
+  });
+  box.addEventListener('click', function (e) {
+    var r = e.target.closest('.step'); if (!r) return;
+    pos = +r.dataset.i; paint();
+  });
+  return { refresh: values, paint: paint };
+}
+</script>
+<script>
+'use strict';
+/* =================================================================
+ * MUSIC — shared theory and sound for every chapter.
+ *
+ * Course-specific, so it lives beside helpers.js rather than in it:
+ * the engine files stay exactly as the skill ships them. build.py
+ * inlines this after helpers.js.
+ *
+ * Everything here is real arithmetic: 12-tone equal temperament from
+ * A4 = 440 Hz, standard guitar tuning, scales spelled letter by letter.
+ * ================================================================= */
+var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+var LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+var SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+var FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+/* Strings numbered the way guitarists do: 6 is the low E. MIDI numbers. */
+var OPEN_MIDI = { 6: 40, 5: 45, 4: 50, 3: 55, 2: 59, 1: 64 };
+var OPEN_NAME = { 6: 'E', 5: 'A', 4: 'D', 3: 'G', 2: 'B', 1: 'E' };
+
+/* Whole and half steps of the major scale, in semitones. */
+var MAJOR_STEPS = [2, 2, 1, 2, 2, 2, 1];
+var MAJOR_DEGREE_SEMIS = [0, 2, 4, 5, 7, 9, 11];
+
+function mod12(n) { return ((n % 12) + 12) % 12; }
+
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function hz(f) { return f.toFixed(1) + ' Hz'; }
+
+/* "B♭" / "Bb" / "F♯" / "F#" → pitch class 0–11. */
+function pcOf(name) {
+  var pc = LETTER_PC[name.charAt(0)];
+  for (var i = 1; i < name.length; i++) {
+    var c = name.charAt(i);
+    if (c === '♯' || c === '#') pc++;
+    else if (c === '♭' || c === 'b') pc--;
+  }
+  return mod12(pc);
+}
+
+function accidental(n) {
+  return n === 0 ? '' : n === 1 ? '♯' : n === 2 ? '𝄪' : n === -1 ? '♭' : n === -2 ? '𝄫' : '?';
+}
+
+/* The note at a string and fret. */
+function noteAt(string, fret) {
+  var midi = OPEN_MIDI[string] + fret;
+  var pc = mod12(midi);
+  return {
+    midi: midi, pc: pc,
+    sharp: SHARP_NAMES[pc], flat: FLAT_NAMES[pc],
+    natural: SHARP_NAMES[pc].length === 1,
+    octave: Math.floor(midi / 12) - 1,
+    freq: midiToFreq(midi)
+  };
+}
+
+/* Every fret 0..maxFret on a string where pitch class pc sits. */
+function fretsOf(string, pc, maxFret) {
+  var out = [];
+  for (var f = 0; f <= maxFret; f++) if (mod12(OPEN_MIDI[string] + f) === pc) out.push(f);
+  return out;
+}
+
+/* A major scale spelled properly: seven consecutive letters, each used
+ * once, with whatever accidental lands it on the right pitch. */
+function majorScale(root) {
+  var rootPc = pcOf(root), li = LETTERS.indexOf(root.charAt(0)), out = [], pc = rootPc;
+  for (var d = 0; d < 7; d++) {
+    var letter = LETTERS[(li + d) % 7];
+    var diff = mod12(pc - LETTER_PC[letter]);
+    if (diff > 6) diff -= 12;                     // −1 is a flat, not 11 sharps
+    out.push({ letter: letter, acc: diff, name: letter + accidental(diff), pc: pc });
+    pc = mod12(pc + MAJOR_STEPS[d]);
+  }
+  return out;
+}
+
+/* The same pitches named from the sharps-only list — the beginner's
+ * spelling, which repeats letters and skips others. */
+function majorScaleSharpsOnly(root) {
+  var pc = pcOf(root), out = [];
+  for (var d = 0; d < 7; d++) {
+    out.push({ name: SHARP_NAMES[pc], letter: SHARP_NAMES[pc].charAt(0), pc: pc });
+    pc = mod12(pc + MAJOR_STEPS[d]);
+  }
+  return out;
+}
+
+/* ---------- sound ------------------------------------------------- *
+ * One AudioContext, created on the first tap (iPad Safari will not
+ * start audio outside a user gesture). Timbre is the oscillator type,
+ * so the same drill can be heard in more than one colour.
+ */
+var Sound = (function () {
+  var ctx = null;
+  function c() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, at, dur, type, gain) {
+    var a = c(); if (!a) return;
+    var t = a.currentTime + (at || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'triangle';
+    o.frequency.value = freq;
+    var peak = gain || 0.18;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function chord(midis, at, dur, type) {
+    midis.forEach(function (m) { tone(midiToFreq(m), at, dur, type, 0.12); });
+  }
+  /* I–IV–V–I in a key whose tonic is MIDI number `tonic`. Returns the
+   * time it takes, so a caller can place a note after it. */
+  function cadence(tonic, type) {
+    var I = [0, 4, 7], IV = [5, 9, 12], V = [-1, 2, 7], step = 0.7;
+    [I, IV, V, I].forEach(function (ch, i) {
+      chord(ch.map(function (s) { return tonic + s; }), i * step, step * 0.95, type);
+    });
+    return 4 * step;
+  }
+  return { tone: tone, chord: chord, cadence: cadence, ready: c };
+})();
+
+</script>
+<script>
+'use strict';
+'use strict';
+/* =================================================================
+ * MODEL 1 — the fretboard locator. String + fret in, note out, from
+ * standard tuning and equal temperament — nothing is looked up.
+ * ================================================================= */
+(function () {
+  var X0 = 34, FW = 25, Y0 = 30, SG = 18;          // nut x, fret width, top string y, string gap
+  function fx(f) { return f === 0 ? X0 - 12 : X0 + (f - 0.5) * FW; }
+  function sy(s) { return Y0 + (s - 1) * SG; }
+
+  function compute(p) {
+    var n = noteAt(p.string, p.fret);
+    // the octave shape: the same note one octave up, two strings over
+    var os = p.string - 2, of = null;
+    if (os >= 1) {
+      of = n.midi + 12 - OPEN_MIDI[os];
+      if (of < 0 || of > 15) of = null;
+    }
+    return {
+      n: n,
+      label: n.natural ? n.sharp : n.sharp + ' / ' + n.flat,
+      sci: (n.natural ? n.sharp : n.sharp) + n.octave,
+      octString: os, octFret: of
+    };
+  }
+
+  function draw(p, m) {
+    var b = [], s, f;
+    b.push(txt(X0, 16, 'FRETS 0–12 · STRING 1 (HIGH E) ON TOP', { s: 8, f: FAINT, ls: 0.8 }));
+    [3, 5, 7, 9].forEach(function (k) { b.push('<circle cx="' + fx(k) + '" cy="' + (sy(3) + SG / 2) + '" r="3.5" fill="' + G100 + '"/>'); });
+    b.push('<circle cx="' + fx(12) + '" cy="' + (sy(2) + SG / 2) + '" r="3.5" fill="' + G100 + '"/>');
+    b.push('<circle cx="' + fx(12) + '" cy="' + (sy(4) + SG / 2) + '" r="3.5" fill="' + G100 + '"/>');
+    for (f = 0; f <= 12; f++) b.push(line(X0 + f * FW, sy(1), X0 + f * FW, sy(6), f === 0 ? INK : AX, f === 0 ? 3 : 1));
+    for (s = 1; s <= 6; s++) {
+      b.push(line(X0, sy(s), X0 + 12 * FW, sy(s), AX, 1 + (s - 1) * 0.25));
+      b.push(txt(10, sy(s) + 3, OPEN_NAME[s], { a: 'middle', s: 8.5, f: FAINT }));
+    }
+    for (f = 1; f <= 12; f++) b.push(txt(fx(f), sy(6) + 18, String(f), { a: 'middle', s: 7.5, f: FAINT }));
+    if (p.naturals) {
+      [6, 5].forEach(function (st) {
+        for (var k = 0; k <= 12; k++) {
+          var nn = noteAt(st, k);
+          if (!nn.natural) continue;
+          b.push('<circle cx="' + fx(k) + '" cy="' + sy(st) + '" r="6.5" fill="' + OAT + '"/>');
+          b.push(txt(fx(k), sy(st) + 3, nn.sharp, { a: 'middle', s: 7.5, f: INK }));
+        }
+      });
+    }
+    if (m.octFret !== null) {
+      b.push('<circle cx="' + fx(m.octFret) + '" cy="' + sy(m.octString) + '" r="7" fill="none" stroke="' + OLIVE + '" stroke-width="2"/>');
+    }
+    b.push('<circle cx="' + fx(p.fret) + '" cy="' + sy(p.string) + '" r="8" fill="' + CLAYD + '"/>');
+    b.push(txt(fx(p.fret), sy(p.string) + 3.5, m.n.sharp, { a: 'middle', s: 8, f: '#fff' }));
+    return svg('0 0 360 150', b.join(''));
+  }
+
+  function params() {
+    return { string: +el('fb-s').value, fret: +el('fb-f').value, naturals: el('fb-nat').checked };
+  }
+  var st;
+  function render() {
+    var p = params(), m = compute(p);
+    el('fb-s-v').textContent = p.string + ' (' + OPEN_NAME[p.string] + ')';
+    el('fb-f-v').textContent = p.fret === 0 ? 'open' : String(p.fret);
+    el('fb-fig').innerHTML = draw(p, m);
+    el('fb-ro-note').textContent = m.label;
+    el('fb-ro-name').textContent = m.sci;
+    el('fb-ro-hz').textContent = hz(m.n.freq);
+    el('fb-ro-oct').textContent = m.octFret === null ? 'off the neck' : 'string ' + m.octString + ' · fret ' + m.octFret;
+    var note;
+    if (p.fret === 12) {
+      note = '<strong>Fret 12 is the open string again, an octave up</strong> — the same letter, double the frequency (' + hz(m.n.freq) + ' vs ' + hz(m.n.freq / 2) + '). Everything you learn on frets 0–11 repeats above it.';
+    } else if (!m.n.natural) {
+      note = '<strong>' + m.label + '</strong> has two names. Which one you write depends on the key — Chapter 1’s third chunk shows why — but the fret is the same either way.';
+    } else if ((p.string === 6 || p.string === 5) && (m.n.sharp === 'F' || m.n.sharp === 'C')) {
+      note = '<strong>' + m.n.sharp + ' sits only one fret above ' + (m.n.sharp === 'F' ? 'E' : 'B') + '</strong>. E–F and B–C are the two natural half steps — the only places two letter names are neighbours on the neck.';
+    } else if (m.octFret !== null) {
+      note = 'The olive ring is the <strong>octave shape</strong>: the same note one octave up, two strings over, ' + (p.string >= 5 ? 'two frets up' : 'three frets up — the B string shifts the shape by one') + '. Use it to check a note you are unsure of.';
+    } else {
+      note = 'On the top two strings the octave shape runs off the neck. Use fret 12 instead: it is always the open string an octave up.';
+    }
+    el('fb-note').innerHTML = note;
+    if (st) st.refresh();
+  }
+  ['s', 'f'].forEach(function (k) { el('fb-' + k).addEventListener('input', render); });
+  el('fb-nat').addEventListener('change', render);
+  el('fb-play').addEventListener('click', function () { var m = compute(params()); Sound.tone(m.n.freq, 0, 1.2); });
+  st = Stepper(el('ap-fb'), [
+    { t: 'Each fret raises the pitch by one <strong>half step</strong> (one semitone). Count up from the open string’s letter.', lit: ['fb-ro-note'], v: function (m) { return m.label; } },
+    { t: 'Equal temperament makes every fret the same ratio, 2<sup>1/12</sup>. Twelve of them double the frequency.', lit: ['fb-ro-hz'], v: function (m) { return hz(m.n.freq); } },
+    { t: 'The scientific name adds the octave number, so G2 and G3 are told apart.', lit: ['fb-ro-name'], v: function (m) { return m.sci; } },
+    { t: 'The octave shape gives you a second place to check the same letter.', lit: ['fb-ro-oct'], v: function (m) { return m.octFret === null ? 'off the neck here' : 'string ' + m.octString + ', fret ' + m.octFret; } }
+  ], function () { return compute(params()); });
+  render();
+})();
+
+/* =================================================================
+ * MODEL 2 — the scale speller. A root and the step pattern in; the
+ * seven notes out, spelled one letter each. The trap switch names
+ * the same pitches from the sharps-only list instead.
+ * ================================================================= */
+(function () {
+  var ROOTS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+
+  function compute(p) {
+    var root = ROOTS[p.root];
+    var notes = p.sharpsOnly ? majorScaleSharpsOnly(root) : majorScale(root);
+    var counts = {};
+    notes.forEach(function (n) { counts[n.letter] = (counts[n.letter] || 0) + 1; });
+    var twice = Object.keys(counts).filter(function (k) { return counts[k] > 1; });
+    var missing = LETTERS.filter(function (l) { return !counts[l]; });
+    var sharps = 0, flats = 0;
+    notes.forEach(function (n) { if (n.name.indexOf('♯') >= 0) sharps++; if (n.name.indexOf('♭') >= 0) flats++; });
+    // the scale along the low E string, from the lowest root fret
+    var f0 = fretsOf(6, pcOf(root), 11)[0], frets = [f0];
+    MAJOR_STEPS.forEach(function (s) { frets.push(frets[frets.length - 1] + s); });
+    return {
+      root: root, notes: notes, twice: twice, missing: missing,
+      used: 7 - missing.length, sharps: sharps, flats: flats, frets: frets
+    };
+  }
+
+  function draw(p, m) {
+    var b = [], x0 = 10, w = 43, bw = 33;
+    b.push(txt(x0, 12, 'THE STEP PATTERN · W W H W W W H', { s: 8, f: FAINT, ls: 0.8 }));
+    m.notes.concat([{ name: m.notes[0].name }]).forEach(function (n, i) {
+      var x = x0 + i * w, bad = p.sharpsOnly && m.twice.indexOf(n.name.charAt(0)) >= 0 && i < 7;
+      var ends = i === 0 || i === 7;
+      b.push(rect(x, 24, bw, 30, ends ? CLAY : bad ? '#F3D9CE' : OAT, 6));
+      b.push(txt(x + bw / 2, 43.5, n.name, { a: 'middle', s: 11, f: ends ? '#fff' : INK }));
+      b.push(txt(x + bw / 2, 68, String(i === 7 ? 1 : i + 1), { a: 'middle', s: 8, f: FAINT }));
+      if (i < 7) {   // the step sits in the gap it describes
+        var half = MAJOR_STEPS[i] === 1;
+        b.push(txt(x + bw + (w - bw) / 2, 43, half ? 'H' : 'W', { a: 'middle', s: 8.5, f: half ? CLAYD : FAINT }));
+      }
+    });
+    b.push(txt(x0, 92, 'ALONG THE LOW E STRING · FRET NUMBERS', { s: 8, f: FAINT, ls: 0.8 }));
+    var lo = m.frets[0], hi = m.frets[7], fxs = scale(lo - 0.6, hi + 0.6, x0 + 6, 350);
+    b.push(line(x0 + 6, 110, 350, 110, AX, 1.5));
+    for (var f = lo; f <= hi; f++) b.push(line(fxs(f), 104, fxs(f), 116, G100, 1));
+    m.frets.forEach(function (f, i) {
+      var ends = i === 0 || i === 7;
+      b.push('<circle cx="' + fxs(f).toFixed(1) + '" cy="110" r="6" fill="' + (ends ? CLAYD : INK) + '"/>');
+      b.push(txt(fxs(f), 130, String(f), { a: 'middle', s: 8, f: FAINT }));
+    });
+    return svg('0 0 360 140', b.join(''));
+  }
+
+  function params() { return { root: +el('sc-r').value, sharpsOnly: el('sc-trap').checked }; }
+  var st;
+  function render() {
+    var p = params(), m = compute(p);
+    el('sc-r-v').textContent = m.root;
+    el('sc-fig').innerHTML = draw(p, m);
+    el('sc-ro-scale').textContent = m.notes.map(function (n) { return n.name; }).join(' ');
+    el('sc-ro-acc').textContent = m.sharps ? m.sharps + '♯' : m.flats ? m.flats + '♭' : 'none';
+    el('sc-ro-letters').textContent = m.used + ' of 7' + (m.twice.length ? ' · ' + m.twice.join(', ') + ' twice' : '');
+    el('sc-ro-frets').textContent = m.frets.join(' ');
+    var note;
+    if (p.sharpsOnly && m.twice.length) {
+      note = '<strong>Broken spelling.</strong> Naming every black-key note as a sharp gives ' + m.twice.join(', ') + ' twice and no ' + m.missing.join(', ') + '. The sound is identical, but now the 4th and the 3rd share a letter and no chord built on this scale will spell right. One letter per degree is the rule.';
+    } else if (p.sharpsOnly) {
+      note = 'In ' + m.root + ' the sharps-only names happen to be correct, which is why the mistake survives in sharp keys. Switch to F or B♭ and watch it break.';
+    } else if (m.sharps + m.flats === 0) {
+      note = '<strong>C major has no sharps or flats</strong> — it is the white keys. Every other major scale is the same step pattern started somewhere else, so it needs accidentals to keep the half steps between 3–4 and 7–8.';
+    } else {
+      note = 'Same pattern, new start: <strong>' + m.root + ' major</strong> needs ' + (m.sharps ? m.sharps + ' sharp' + (m.sharps > 1 ? 's' : '') : m.flats + ' flat' + (m.flats > 1 ? 's' : '')) + ' to keep the half steps between degrees 3–4 and 7–8. Each letter still appears exactly once.';
+    }
+    el('sc-note').innerHTML = note;
+    if (st) st.refresh();
+  }
+  el('sc-r').addEventListener('input', render);
+  el('sc-trap').addEventListener('change', render);
+  el('sc-play').addEventListener('click', function () {
+    var m = compute(params()), base = OPEN_MIDI[6] + m.frets[0];
+    m.frets.forEach(function (f, i) { Sound.tone(midiToFreq(base + (f - m.frets[0])), i * 0.42, 0.5); });
+  });
+  st = Stepper(el('ap-sc'), [
+    { t: 'Start on the root and walk the pattern: whole, whole, half, whole, whole, whole, half.', lit: ['sc-ro-scale'], v: function (m) { return m.notes.map(function (n) { return n.name; }).join(' '); } },
+    { t: 'Give each step the <strong>next letter</strong>, then add whatever sharp or flat makes it the right pitch.', lit: ['sc-ro-letters'], v: function (m) { return m.used + ' of 7 letters used'; } },
+    { t: 'Count the accidentals. That number is the key signature you will meet in Week 3.', lit: ['sc-ro-acc'], v: function (m) { return m.sharps ? m.sharps + ' sharp(s)' : m.flats ? m.flats + ' flat(s)' : 'no accidentals'; } },
+    { t: 'On one string the pattern is literally the fret gaps: +2 +2 +1 +2 +2 +2 +1.', lit: ['sc-ro-frets'], v: function (m) { return 'frets ' + m.frets.join(', '); } }
+  ], function () { return compute(params()); });
+  render();
+})();
+
+/* =================================================================
+ * MODEL 3 — the degree listener. A key and a scale degree in; the
+ * note, its distance from home, its pitch and its pull out. The play
+ * button sets the key with a cadence first, the way the ear drills do.
+ * ================================================================= */
+(function () {
+  var KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+  var PULL = {
+    1: ['home', 'the most stable note — everything resolves here'],
+    2: ['tense', 'leans down to 1'],
+    3: ['stable', 'part of the tonic chord'],
+    4: ['tense', 'leans down to 3'],
+    5: ['stable', 'part of the tonic chord'],
+    6: ['tense', 'leans down to 5'],
+    7: ['tense', 'the leading tone — pulls up to 1']
+  };
+
+  function compute(p) {
+    var key = KEYS[p.key], tonicMidi = 48 + pcOf(key);   // tonic in octave 3
+    var semi = MAJOR_DEGREE_SEMIS[p.deg - 1];
+    var name = majorScale(key)[p.deg - 1].name;
+    return {
+      key: key, tonic: tonicMidi, semi: semi, name: name,
+      freq: midiToFreq(tonicMidi + semi), tonicFreq: midiToFreq(tonicMidi),
+      fn: PULL[p.deg][0], why: PULL[p.deg][1]
+    };
+  }
+
+  function draw(p, m) {
+    var b = [], x = scale(0, 12, 30, 330);
+    b.push(txt(30, 16, 'SEMITONES ABOVE THE TONIC · ' + m.key + ' MAJOR', { s: 8, f: FAINT, ls: 0.8 }));
+    b.push(line(30, 60, 330, 60, AX, 1.5));
+    for (var s = 0; s <= 12; s++) b.push(line(x(s), 56, x(s), 64, AX));
+    var scaleNotes = majorScale(m.key);
+    MAJOR_DEGREE_SEMIS.concat([12]).forEach(function (sm, i) {
+      var d = i === 7 ? 1 : i + 1, on = d === p.deg && (i < 7 || p.deg === 1);
+      var stable = d === 1 || d === 3 || d === 5;
+      if (i === 7 && p.deg === 1) on = false;
+      b.push('<circle cx="' + x(sm) + '" cy="60" r="' + (on ? 11 : 8) + '" fill="' + (on ? CLAYD : stable ? OAT : '#FFFFFF') + '" stroke="' + (stable || on ? 'none' : INK) + '" stroke-width="1.2"/>');
+      b.push(txt(x(sm), 63.5, String(d), { a: 'middle', s: on ? 10 : 8.5, f: on ? '#fff' : INK }));
+      b.push(txt(x(sm), 86, i === 7 ? scaleNotes[0].name : scaleNotes[i].name, { a: 'middle', s: 8, f: FAINT }));
+    });
+    b.push(rect(30, 104, 9, 9, OAT, 2), txt(43, 112, 'stable (1 3 5)', { s: 8, f: INK }));
+    b.push('<rect x="130.5" y="104.5" width="8" height="8" rx="2" fill="#FFFFFF" stroke="' + INK + '" stroke-width="1.2"/>', txt(143, 112, 'tense — wants to move', { s: 8, f: INK }));
+    return svg('0 0 360 125', b.join(''));
+  }
+
+  function params() { return { key: +el('dg-k').value, deg: +el('dg-d').value, sine: el('dg-sine').checked }; }
+  var st;
+  function render() {
+    var p = params(), m = compute(p);
+    el('dg-k-v').textContent = m.key + ' major';
+    el('dg-d-v').textContent = String(p.deg);
+    el('dg-fig').innerHTML = draw(p, m);
+    el('dg-ro-note').textContent = m.name;
+    el('dg-ro-semi').textContent = String(m.semi);
+    el('dg-ro-hz').textContent = hz(m.freq);
+    el('dg-ro-fn').textContent = m.fn;
+    el('dg-note').innerHTML = '<strong>Degree ' + p.deg + ' in ' + m.key + ' is ' + m.name + '</strong>, ' + m.semi + ' semitone' + (m.semi === 1 ? '' : 's') + ' above ' + m.key + '. Heard after a cadence it sounds <em>' + m.fn + '</em> — ' + m.why + '. Change the key and the note name changes, but the feeling of degree ' + p.deg + ' does not. That feeling is what you are training.';
+    if (st) st.refresh();
+  }
+  ['k', 'd'].forEach(function (k) { el('dg-' + k).addEventListener('input', render); });
+  el('dg-sine').addEventListener('change', render);
+  el('dg-play').addEventListener('click', function () {
+    var p = params(), m = compute(p), type = p.sine ? 'sine' : 'triangle';
+    var t = Sound.cadence(m.tonic, type);
+    Sound.tone(m.freq, t + 0.5, 1.4, type, 0.22);
+  });
+  st = Stepper(el('ap-dg'), [
+    { t: 'The cadence I–IV–V–I tells your ear where home is. Without it, a single note has no degree.', lit: ['dg-ro-note'], v: function (m) { return m.key + ' is home'; } },
+    { t: 'The degree is a distance from home, counted in semitones along the major scale.', lit: ['dg-ro-semi'], v: function (m) { return m.semi + ' semitones up'; } },
+    { t: 'Its pitch is the tonic’s frequency times 2<sup>semitones/12</sup>.', lit: ['dg-ro-hz'], v: function (m) { return hz(m.tonicFreq) + ' × 2^(' + m.semi + '/12) = ' + hz(m.freq); } },
+    { t: 'And its <strong>pull</strong>: 1, 3 and 5 rest; the others lean toward them. Name the pull and you can name the degree.', lit: ['dg-ro-fn'], v: function (m) { return m.fn + ' — ' + m.why; } }
+  ], function () { return compute(params()); });
+  render();
+})();
+
+</script>
+<script>
+'use strict';
+var CHAPTER = {"id": "ch01", "title": "Week 01 \u2014 The fretboard, the major scale and degrees 1-3-5", "num": "Week 01", "anchors": ["c2", "c3", "c4", "quiz"], "navTicks": {"#c1": 1, "#c2": 2, "#c3": 3, "#c4": 4}, "course": "Guitar Theory & Ear", "source": "", "key": "course"};
+'use strict';
+/* =================================================================
+ * THE ITEM BANK — Week 1
+ *
+ * Every wrong option is a mistake guitarists actually make in their
+ * first weeks of theory: counting letters instead of frets, naming
+ * every black-key note as a sharp, hearing a note as an interval from
+ * the last chord instead of a role in the key.
+ * ================================================================= */
+var TOPICS = ['Alphabet & steps', 'Fretboard map', 'Major scale', 'Scale degrees'];
+
+var BANK = [
+  /* ---- checkpoint 1: the alphabet and the two half steps ---- */
+  { id: 'ab1', home: 1, topic: 1, type: 'mcq', short: 'The natural half steps',
+    stem: 'Which pair of natural notes is only <em>one fret</em> apart on any string?',
+    opts: [
+      { t: 'B and C', ok: true },
+      { t: 'G and A', why: 'G♯/A♭ sits between them, so G to A is two frets — a whole step. Only E–F and B–C are neighbours.' },
+      { t: 'C and D', why: 'C♯/D♭ is between them: a whole step, two frets.' },
+      { t: 'D and E', why: 'D♯/E♭ is between them: a whole step. The half step comes right after E, at E–F.' }
+    ] },
+  { id: 'ab2', home: 1, topic: 1, type: 'numeric', short: 'Frets from A to D',
+    stem: 'On one string, how many frets up from A is the next D?',
+    answer: 5, tol: 0,
+    why: 'A→B is 2, B→C is 1, C→D is 2: <strong>5 frets</strong>. Counting the letters (A, B, C, D) gives 3 or 4 — the classic error. Count the gaps, and remember the half step at B–C.' },
+  { id: 'ab3', home: 1, topic: 1, type: 'mcq', short: 'One half step above E',
+    stem: 'What note is one half step (one fret) above E?',
+    opts: [
+      { t: 'F', ok: true },
+      { t: 'F♯', why: 'F♯ is two frets above E — a whole step. There is no black-key note between E and F, so the very next fret is F.' },
+      { t: 'E♭', why: 'E♭ is one fret <em>below</em> E. Up the neck is up in pitch.' },
+      { t: 'D♯', why: 'D♯ is the same fret as E♭ — one below E, not above.' }
+    ] },
+
+  /* ---- checkpoint 2: the fretboard map ---- */
+  { id: 'fb1', home: 2, topic: 2, type: 'mcq', short: 'A on the low E string',
+    stem: 'On the low E string (string 6), at which fret is A?',
+    opts: [
+      { t: 'Fret 5', ok: true },
+      { t: 'Fret 3', why: 'Counting letters E, F, G, A gives 3 — but E→F is 1 fret and F→G and G→A are 2 each. Fret 3 is G.' },
+      { t: 'Fret 7', why: 'Fret 7 on string 6 is B. You may be thinking of the tuning trick, where fret 5 of one string matches the next open string.' },
+      { t: 'Fret 4', why: 'Fret 4 is G♯/A♭ — one fret short.' }
+    ] },
+  { id: 'fb2', home: 2, topic: 2, type: 'mcq', short: 'The octave shape from string 5',
+    stem: 'C is at string 5, fret 3. Using the octave shape, where is the C one octave higher?',
+    opts: [
+      { t: 'String 3, fret 5', ok: true },
+      { t: 'String 4, fret 5', why: 'One string over and two frets up is a 5th, not an octave — that note is G. The octave shape skips a string.' },
+      { t: 'String 3, fret 6', why: 'The extra fret only applies when the shape crosses the B string (from string 4 or 3). From string 5 to 3 it is two frets up.' },
+      { t: 'String 1, fret 8', why: 'That is a C, but two octaves up. The octave shape lands two strings over, not four.' }
+    ] },
+  { id: 'fb3', home: 2, topic: 2, type: 'classify', short: 'Natural notes on the low strings',
+    stem: 'Sort each position. Natural notes are the seven letters with no sharp or flat.',
+    cats: ['Natural note', 'Sharp / flat'],
+    rows: [
+      { t: 'String 6, fret 8', cat: 'Natural note' },
+      { t: 'String 6, fret 6', cat: 'Sharp / flat' },
+      { t: 'String 5, fret 2', cat: 'Natural note' },
+      { t: 'String 5, fret 4', cat: 'Sharp / flat' },
+      { t: 'String 5, fret 10', cat: 'Natural note' }
+    ],
+    why: 'String 6: E0 F1 G3 A5 B7 C8 D10 E12, so fret 8 is C and fret 6 is A♯/B♭. String 5: A0 B2 C3 D5 E7 F8 G10 A12, so fret 2 is B, fret 10 is G, and fret 4 is C♯/D♭.' },
+
+  /* ---- checkpoint 3: the major scale ---- */
+  { id: 'sc1', home: 3, topic: 3, type: 'mcq', short: 'The sharps in D major',
+    stem: 'D major has two sharps. Which two?',
+    opts: [
+      { t: 'F♯ and C♯', ok: true },
+      { t: 'F♯ only', why: 'That is G major. In D the 7th degree is C, and it must be raised to C♯ so the step from 7 to 8 is a half step.' },
+      { t: 'F♯ and G♯', why: 'G♯ would leave a whole step between degrees 3 and 4. D major needs the half step F♯–G, so G stays natural.' },
+      { t: 'C♯ and G♯', why: 'C♯ and G♯ appear in A major, alongside F♯. D major has F♯ and C♯ only.' }
+    ] },
+  { id: 'sc2', home: 3, topic: 3, type: 'mcq', short: 'Spelling F major',
+    stem: 'Which is F major, correctly spelled?',
+    opts: [
+      { t: 'F G A B♭ C D E', ok: true },
+      { t: 'F G A A♯ C D E', why: 'Same pitches, broken spelling: A appears twice and B is missing. One letter per degree, so the 4th is B♭, not A♯.' },
+      { t: 'F G A B C D E', why: 'B natural makes 3→4 a whole step and 4→5 a half step. That is a different scale (the Lydian mode, Week 9), not F major.' },
+      { t: 'F G A B♭ C D E♭', why: 'E♭ makes the step from 7 to 8 a whole step. The major scale ends on a half step, E→F.' }
+    ] },
+  { id: 'sc3', home: 3, topic: 3, type: 'numeric', short: 'Degree 5 of G along string 6',
+    stem: 'G is at fret 3 of the low E string. Walking the major scale up the same string, at which fret is degree 5?',
+    answer: 10, tol: 0,
+    why: 'From fret 3 add the first four steps, W W H W = 2 + 2 + 1 + 2 = 7, giving <strong>fret 10</strong>: D, the 5th of G. Adding four whole steps (fret 11) misses the half step between 3 and 4.' },
+
+  /* ---- checkpoint 4: scale degrees ---- */
+  { id: 'dg1', home: 4, topic: 4, type: 'mcq', short: 'Why the cadence comes first',
+    stem: 'Degree drills play a short chord sequence (a cadence) before the test note. Why?',
+    opts: [
+      { t: 'A degree is a note’s role in a key, so the ear needs to hear where home is first', ok: true },
+      { t: 'So you can measure the interval from the last chord’s top note', why: 'That turns the drill back into interval counting. The point is to hear the note against the key as a whole, which is how music is heard.' },
+      { t: 'To tell you the key’s letter name', why: 'You do not need the name. The cadence gives the feeling of home, which is why the same drill works in any key.' },
+      { t: 'To warm up the ear before the real test', why: 'The cadence is not a warm-up. Without it a single note has no degree at all.' }
+    ] },
+  { id: 'dg2', home: 4, topic: 4, type: 'mcq', short: 'Degree 3 in G',
+    stem: 'In G major, which note is degree 3?',
+    opts: [
+      { t: 'B', ok: true },
+      { t: 'A', why: 'A is degree 2. Degree 1 is G itself.' },
+      { t: 'C', why: 'C is degree 4 — one half step above B.' },
+      { t: 'B♭', why: 'B♭ is the <em>minor</em> 3rd (♭3), which belongs to G minor, not G major.' }
+    ] },
+  { id: 'dg3', home: 4, topic: 4, type: 'classify', short: 'Stable or tense degrees',
+    stem: 'After a cadence, sort each degree by how it feels.',
+    cats: ['Stable', 'Tense'],
+    rows: [
+      { t: '1', cat: 'Stable' },
+      { t: '2', cat: 'Tense' },
+      { t: '3', cat: 'Stable' },
+      { t: '5', cat: 'Stable' },
+      { t: '7', cat: 'Tense' },
+      { t: '4', cat: 'Tense' }
+    ],
+    why: '1, 3 and 5 are the notes of the tonic chord, so they rest. 2 leans to 1, 4 leans to 3, and 7 — the leading tone — pulls hardest, up to 1.' }
+];
+
+/* ---- quiz: the same ideas, unfamiliar clothes ---- */
+var QUIZ = [
+  { id: 'q1', topic: 1, type: 'numeric', short: 'Frets from B to E',
+    stem: 'On one string, how many frets up from B is the next E?',
+    answer: 5, tol: 0,
+    why: 'B→C is 1, C→D is 2, D→E is 2: <strong>5 frets</strong>. Counting letters gives 3; forgetting the B–C half step gives 6.' },
+  { id: 'q2', topic: 2, type: 'mcq', short: 'String 5, fret 7',
+    stem: 'What note is at string 5, fret 7?',
+    opts: [
+      { t: 'E', ok: true },
+      { t: 'D', why: 'D is at fret 5 on string 5. The landmarks are A0, B2, C3, D5, E7.' },
+      { t: 'F', why: 'F is fret 8 — one past E, across the E–F half step.' },
+      { t: 'E♭', why: 'E♭ (D♯) is fret 6.' }
+    ] },
+  { id: 'q3', topic: 3, type: 'mcq', short: 'A major, spelled',
+    stem: 'Which is A major?',
+    opts: [
+      { t: 'A B C♯ D E F♯ G♯', ok: true },
+      { t: 'A B C♯ D E F♯ G', why: 'G natural leaves a whole step from 7 to 8. Raise it to G♯.' },
+      { t: 'A B C D E F G', why: 'That is A natural minor — the 3rd, 6th and 7th are all lowered.' },
+      { t: 'A B D♭ D E G♭ A♭', why: 'The pitches are right but the spelling skips C, F and G and repeats D and A. One letter per degree.' }
+    ] },
+  { id: 'q4', topic: 3, type: 'mcq', short: 'The key of B♭ major',
+    stem: 'Which statement about B♭ major is correct?',
+    opts: [
+      { t: 'It has two flats: B♭ and E♭', ok: true },
+      { t: 'It has one flat: B♭', why: 'One flat (B♭) is F major. In B♭ the 4th degree is E♭.' },
+      { t: 'It uses A♯ and D♯', why: 'Those are the same pitches named from the sharps list. In B♭ major they must be B♭ and E♭ so every letter appears once.' },
+      { t: 'It has three flats: B♭, E♭ and A♭', why: 'Three flats is E♭ major. B♭ major keeps A natural as its 7th degree.' }
+    ] },
+  { id: 'q5', topic: 4, type: 'mcq', short: 'The note that wants to rise',
+    stem: 'Over a C drone you sing a note that feels as if it must move up to C. Which degree is it most likely to be?',
+    opts: [
+      { t: '7 (B), the leading tone', ok: true },
+      { t: '2 (D)', why: '2 is tense, but it leans <em>down</em> to 1.' },
+      { t: '4 (F)', why: '4 leans down to 3, not up to 1.' },
+      { t: '5 (G)', why: '5 is stable — it is part of the tonic chord, so it does not need to move.' }
+    ] },
+  { id: 'q6', topic: 2, type: 'numeric', short: 'Frets to double the frequency',
+    stem: 'Every fret multiplies the frequency by the same ratio. After how many frets has the frequency doubled?',
+    answer: 12, tol: 0,
+    why: 'Each fret is ×2<sup>1/12</sup>, so 12 frets give ×2: <strong>12</strong>, the octave. That is why fret 12 is the open string again.' },
+  { id: 'q7', topic: 3, type: 'classify', short: 'Notes in D major',
+    stem: 'Is each note in the D major scale?',
+    cats: ['In D major', 'Not in D major'],
+    rows: [
+      { t: 'F♯', cat: 'In D major' },
+      { t: 'F', cat: 'Not in D major' },
+      { t: 'C♯', cat: 'In D major' },
+      { t: 'G', cat: 'In D major' },
+      { t: 'G♯', cat: 'Not in D major' }
+    ],
+    why: 'D major is D E F♯ G A B C♯. F natural and G♯ are each one fret away from a scale note, which is why they are easy to mix up.' },
+  { id: 'q8', topic: 2, type: 'mcq', short: 'The octave shape from G',
+    stem: 'G is at string 6, fret 3. Where is the octave-shape G one octave up?',
+    opts: [
+      { t: 'String 4, fret 5', ok: true },
+      { t: 'String 4, fret 6', why: 'The extra fret only applies when the shape crosses the B string. From string 6 to 4 it is two frets up.' },
+      { t: 'String 5, fret 5', why: 'One string over and two frets up gives D, a 5th above G — not an octave.' },
+      { t: 'String 4, fret 3', why: 'Same fret two strings over is F, not G. The shape moves up two frets.' }
+    ] },
+  { id: 'q9', topic: 1, type: 'mcq', short: 'Which pair has a note between',
+    stem: 'Which pair of natural notes has a sharp/flat note between them?',
+    opts: [
+      { t: 'F and G', ok: true },
+      { t: 'E and F', why: 'E–F is one of the two natural half steps — nothing sits between them.' },
+      { t: 'B and C', why: 'B–C is the other natural half step. No black-key note between.' }
+    ] },
+  { id: 'q10', topic: 4, type: 'mcq', short: 'Degree 5 of E major',
+    stem: 'What is degree 5 of E major?',
+    opts: [
+      { t: 'B', ok: true },
+      { t: 'A', why: 'A is degree 4 of E major.' },
+      { t: 'C♯', why: 'C♯ is degree 6.' },
+      { t: 'G♯', why: 'G♯ is degree 3.' }
+    ] }
+];
+
+</script>
+<script>
+'use strict';
+'use strict';
+/* =================================================================
+ * STORE + ENGINE
+ *
+ * The schedule is deliberately plain: an item you miss returns at the
+ * next checkpoint, one you get right returns two checkpoints later, and
+ * two correct recalls retire it to the quiz. No expanding-interval
+ * cleverness, because meta-analysis puts expanding vs uniform spacing
+ * at g = 0.034 — indistinguishable. Successful retrievals are what
+ * count, so the schedule just makes sure they happen, spaced.
+ * ================================================================= */
+/* ---------- answer-position scrambling ---------------------------
+ * Items are authored with the correct option first — easy to read in the
+ * source, and a free pass if it ships that way: a learner who notices can
+ * score full marks by always picking A.
+ *
+ * Two properties are wanted at once. The correct answer must land in each
+ * position about equally often across the chapter, so no single letter is
+ * worth guessing; and the sequence of positions must not be guessable
+ * either, so a round-robin A, B, C, D is out. So: deal out a balanced
+ * multiset of target slots, shuffle THAT, and give each item the slot it
+ * draws. Everything is seeded off the chapter and item ids, so a learner
+ * sees the same layout on every reload and when an item returns later.
+ * ================================================================= */
+(function scramble() {
+  function rng(seed) {
+    var h = 2166136261, n = 0;                      // FNV-1a over the seed
+    for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () {                            // splitmix32: each draw mixed on its own,
+      var z = (h + Math.imul(++n, 0x9E3779B9)) | 0; // so short, similar ids don't correlate
+      z = Math.imul(z ^ (z >>> 16), 0x21F0AAAD);
+      z = Math.imul(z ^ (z >>> 15), 0x735A2D97);
+      return ((z ^ (z >>> 15)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(a, r) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* Group by option count first: a three-option item cannot take slot 3,
+   * and folding it back with % would bias position 0. */
+  var groups = {};
+  BANK.concat(typeof QUIZ === 'undefined' ? [] : QUIZ).forEach(function (q) {
+    if (q.type !== 'mcq') return;
+    (groups[q.opts.length] = groups[q.opts.length] || []).push(q);
+  });
+
+  Object.keys(groups).forEach(function (key) {
+    var n = +key, group = groups[key];
+    var slots = group.map(function (_, i) { return i % n; });
+    shuffle(slots, rng(CHAPTER.id + ':slots:' + n));
+    group.forEach(function (q, k) {
+      var right = null, rest = [];
+      q.opts.forEach(function (o) { if (o.ok && !right) right = o; else rest.push(o); });
+      if (!right) return;                           // malformed item; the verifier reports it
+      shuffle(rest, rng(q.id));
+      rest.splice(slots[k], 0, right);
+      q.opts = rest;
+    });
+  });
+})();
+
+var Store = (function () {
+  var KEY = CHAPTER.key + '.' + CHAPTER.id + '.v1', db;
+  try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { db = {}; }
+  if (!db.items) db.items = {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+  return {
+    get: function (id) { return db.items[id] || null; },
+    record: function (id, ok, tick) {
+      var it = db.items[id] || (db.items[id] = { box: 0, last: -9, seen: 0 });
+      it.seen++; it.last = tick;
+      it.box = !ok ? 1 : (it.box >= 2 ? 3 : 2);
+      save(); return it.box;
+    },
+    /* which previously-seen items are due to come back at this checkpoint */
+    dueAt: function (tick) {
+      return BANK.filter(function (q) {
+        var it = db.items[q.id];
+        if (!it || it.box === 0 || it.box === 3 || it.last >= tick) return false;
+        var gap = tick - it.last;
+        return (it.box === 1 && gap >= 1) || (it.box === 2 && gap >= 2);
+      });
+    },
+    /* Fraction of the bank answered correctly and not outstanding.
+     * This used to need box 3 — two successful recalls — which no item
+     * homed at the last two checkpoints can ever reach, because there is
+     * no later checkpoint to bring it back. A flawless run topped out at
+     * 69%. Box 2 and box 3 both mean "got it right and nothing is owed";
+     * the schedule still uses the distinction, the bar no longer does. */
+    mastery: function () {
+      var done = 0;
+      BANK.forEach(function (q) {
+        var it = db.items[q.id];
+        if (it && it.box >= 2) done += 1;
+      });
+      return done / BANK.length;
+    },
+    missed: function () {
+      return BANK.concat(typeof QUIZ === 'undefined' ? [] : QUIZ).filter(function (q) {
+        var it = db.items[q.id]; return it && it.box === 1;
+      });
+    },
+    quizResult: function (r) { if (r !== undefined) { db.quiz = r; save(); } return db.quiz; },
+    nuke: function () { db = { items: {} }; save(); }
+  };
+})();
+
+/* ---------- rendering one question ------------------------------- */
+var TICK = '<svg class="tick" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/>' +
+           '<path d="M5.5 10.5 L8.8 13.6 L14.5 6.9"/></svg>';
+var XMARK = '<svg class="tick no" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/>' +
+            '<path d="M6.5 6.5 L13.5 13.5 M13.5 6.5 L6.5 13.5"/></svg>';
+
+function renderQ(q, n, isReview) {
+  var h = '<div class="q" data-id="' + q.id + '">';
+  h += '<div class="qn"><span>' + (typeof n === 'number' ? String(n).padStart(2, '0') : n) + '</span>' +
+       '<span class="pill">' + TOPICS[q.topic - 1] + '</span>' +
+       (isReview ? '<span class="pill recall">spaced recall</span>' : '') + '</div>';
+  h += '<div class="qlabel"><span class="mk"></span><span class="txt">' + q.short + '</span>' +
+       (isReview ? '<span class="re">recall</span>' : '') + '</div>';
+  h += '<div class="stem">' + q.stem + '</div>';
+
+  if (q.type === 'mcq') {
+    h += '<div class="opts">';
+    q.opts.forEach(function (o, i) {
+      h += '<button class="opt" data-i="' + i + '"><span class="k">' +
+           'ABCD'[i] + '</span><span>' + o.t + '</span></button>';
+    });
+    h += '</div>';
+  } else if (q.type === 'numeric') {
+    h += '<div class="numrow">' + (q.pre ? '<span class="pre">' + q.pre + '</span>' : '') +
+         '<input type="text" inputmode="decimal" placeholder="your answer" aria-label="answer">' +
+         '<button class="btn" data-a="check">Check</button></div>';
+  } else if (q.type === 'classify') {
+    q.rows.forEach(function (r, i) {
+      h += '<div class="clsrow" data-i="' + i + '"><span>' + r.t + '</span><select>' +
+           '<option value="">— pick one —</option>' +
+           q.cats.map(function (c) { return '<option>' + c + '</option>'; }).join('') +
+           '</select></div>';
+    });
+    h += '<div class="numrow" style="margin-top:12px"><button class="btn" data-a="check">Check all</button></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function num(s) { return parseFloat(String(s).replace(/[$,\s]/g, '')); }
+
+/* Grade one question node. Returns true/false, or null if unanswered. */
+function grade(node, q, pick) {
+  if (q.type === 'mcq') {
+    if (pick === undefined || pick === null) return null;
+    return !!q.opts[pick].ok;
+  }
+  if (q.type === 'numeric') {
+    var v = num($('input', node).value);
+    if (isNaN(v)) return null;
+    return Math.abs(v - q.answer) <= (q.tol || 0);
+  }
+  if (q.type === 'classify') {
+    var rows = node.querySelectorAll('.clsrow'), all = true, any = false;
+    for (var i = 0; i < rows.length; i++) {
+      var sel = $('select', rows[i]).value;
+      if (sel) any = true; else all = false;
+      if (sel !== q.rows[+rows[i].dataset.i].cat) all = false;
+    }
+    return any ? all : null;
+  }
+  return null;
+}
+
+/* Paint the answered state. */
+function reveal(node, q, ok, pick, showWhy, review) {
+  node.querySelectorAll('.opt').forEach(function (b, i) {
+    b.disabled = true;
+    if (q.opts[i].ok) b.classList.add('right');
+    else if (i === pick) b.classList.add('wrong');
+    else b.classList.add('muted');
+  });
+  if (q.type === 'classify') {
+    node.querySelectorAll('.clsrow').forEach(function (r) {
+      var sel = $('select', r), want = q.rows[+r.dataset.i].cat;
+      if (review) {
+        // no stored per-row answer, so just show the key
+        sel.value = want;
+        if (ok) r.classList.add('right');
+      } else {
+        r.classList.add(sel.value === want ? 'right' : 'wrong');
+        if (sel.value !== want) {
+          var o = document.createElement('option');
+          o.textContent = '✓ ' + want; o.disabled = true; sel.appendChild(o);
+        }
+      }
+      sel.disabled = true;
+    });
+  }
+  node.querySelectorAll('input,button[data-a=check]').forEach(function (n) { n.disabled = true; });
+  $('.mk', node).innerHTML = ok ? TICK : XMARK;
+
+  if (showWhy) {
+    var why = '';
+    if (ok) {
+      why = '<span class="vk">correct</span>' + (q.why ? q.why :
+        (q.type === 'mcq' && q.opts.find(function (o) { return o.ok; }).why) || 'That\'s the one.');
+    } else {
+      var mine = q.type === 'mcq' && pick != null ? q.opts[pick] : null;
+      why = '<span class="vk">not quite</span>' +
+        (mine && mine.why ? mine.why + ' ' : '') +
+        (q.why ? q.why : (q.type === 'mcq' ? '<strong>' + q.opts.find(function (o) { return o.ok; }).t + '</strong> is correct.' : ''));
+      if (q.type === 'numeric' && !q.why) why += ' The answer is <strong>' + q.answer + '</strong>.';
+    }
+    var fb = document.createElement('div');
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = why;
+    node.appendChild(fb);
+  }
+}
+
+/* ---------- a checkpoint ----------------------------------------- */
+function mountCheckpoint(ckId, tick) {
+  var host = $('#' + ckId + ' .ck-body');
+  /* fresh = never attempted, so this is its debut. prior = already attempted
+   * here, shown collapsed for review but NOT re-asked; it returns through the
+   * due queue at a later checkpoint, which is the whole point of the spacing. */
+  var fresh = BANK.filter(function (q) { return q.home === tick && !Store.get(q.id); });
+  var prior = BANK.filter(function (q) { return q.home === tick && Store.get(q.id); });
+  var due = Store.dueAt(tick).filter(function (q) { return q.home !== tick; });
+  var live = fresh.concat(due);
+
+  var html = '';
+  if (!live.length) {
+    html += '<p style="margin:0 0 6px">' + TICK + ' Nothing new to answer here — you have attempted ' +
+      'everything that debuts at this checkpoint. Missed items reappear further down the page.</p>';
+  }
+  html += live.map(function (q, i) { return renderQ(q, i + 1, q.home !== tick); }).join('');
+  html += prior.map(function (q) { return renderQ(q, '✓', false); }).join('');
+  if (live.length) {
+    html += '<div class="ck-foot"><span class="ck-score"><b data-k="done">0</b> / ' + live.length +
+      ' answered' + (due.length ? ' · ' + due.length + ' brought back from earlier' : '') +
+      '</span><a href="#' + nextAnchor(tick) + '" class="btn ghost">Continue reading ›</a></div>';
+  }
+  host.innerHTML = html;
+
+  var answered = 0;
+  live.forEach(function (q) {
+    var node = $('[data-id="' + q.id + '"]', host);
+    function finish(ok, pick) {
+      reveal(node, q, ok, pick, true);
+      Store.record(q.id, ok, tick);
+      answered++;
+      var d = $('[data-k=done]', host); if (d) d.textContent = answered;
+      railUpdate();
+      if (ok) setTimeout(function () { node.classList.add('settled'); }, 1400);
+    }
+    if (q.type === 'mcq') {
+      node.querySelectorAll('.opt').forEach(function (b) {
+        b.addEventListener('click', function () { finish(!!q.opts[+b.dataset.i].ok, +b.dataset.i); });
+      });
+    } else {
+      var btn = $('[data-a=check]', node);
+      btn.addEventListener('click', function () {
+        var g = grade(node, q);
+        if (g === null) {
+          btn.textContent = 'Answer first';
+          setTimeout(function () { btn.textContent = q.type === 'classify' ? 'Check all' : 'Check'; }, 1200);
+          return;
+        }
+        finish(g);
+      });
+      var inp = $('input', node);
+      if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+    }
+    $('.qlabel', node).addEventListener('click', function () { node.classList.remove('settled'); });
+  });
+
+  /* collapsed review stubs for what was answered here on an earlier visit */
+  prior.forEach(function (q) {
+    var nodes = host.querySelectorAll('[data-id="' + q.id + '"]');
+    var node = nodes[nodes.length - 1];
+    var it = Store.get(q.id), ok = it.box >= 2;
+    reveal(node, q, ok, null, true, true);
+    node.classList.add('settled');
+    var lab = $('.qlabel', node);
+    var tagEl = document.createElement('span');
+    tagEl.className = 're';
+    var canReturn = it.last + 2 <= CHAPTER.anchors.length;
+    tagEl.textContent = !ok ? 'due again' : (it.box === 3 || !canReturn) ? 'retired' : 'returns later';
+    lab.appendChild(tagEl);
+    lab.addEventListener('click', function () { node.classList.remove('settled'); });
+  });
+}
+function nextAnchor(tick) { return CHAPTER.anchors[tick - 1] || 'quiz'; }
+
+/* ---------- the chapter quiz ------------------------------------- */
+(function mountQuiz() {
+  var host = $('#bigquiz .ck-body');
+  if (!host || typeof QUIZ === 'undefined' || !QUIZ.length) return;   // chapter built without a quiz
+  host.innerHTML = QUIZ.map(function (q, i) { return renderQ(q, i + 1, false); }).join('') +
+    '<div class="ck-foot"><span class="ck-score" data-k="prog">0 / ' + QUIZ.length + ' attempted</span>' +
+    '<button class="btn" data-a="submit">Submit all ' + QUIZ.length + '</button></div>';
+
+  var picks = {};
+  QUIZ.forEach(function (q) {
+    var node = $('[data-id="' + q.id + '"]', host);
+    if (q.type === 'mcq') {
+      node.querySelectorAll('.opt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          node.querySelectorAll('.opt').forEach(function (o) { o.classList.remove('right'); o.style.borderColor = ''; });
+          b.style.borderColor = 'var(--slate)';
+          picks[q.id] = +b.dataset.i;
+          prog();
+        });
+      });
+    } else if (q.type === 'numeric') {
+      $('[data-a=check]', node).remove();
+      $('input', node).addEventListener('input', prog);
+    } else {
+      $('[data-a=check]', node).closest('.numrow').remove();
+      node.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', prog); });
+    }
+  });
+  function attempted() {
+    return QUIZ.filter(function (q) {
+      var node = $('[data-id="' + q.id + '"]', host);
+      return grade(node, q, picks[q.id]) !== null;
+    }).length;
+  }
+  function prog() { $('[data-k=prog]', host).textContent = attempted() + ' / ' + QUIZ.length + ' attempted'; }
+
+  $('[data-a=submit]', host).addEventListener('click', function () {
+    var byFnd = {}, right = 0;
+    QUIZ.forEach(function (q) {
+      var node = $('[data-id="' + q.id + '"]', host);
+      var ok = grade(node, q, picks[q.id]) === true;
+      reveal(node, q, ok, picks[q.id], true);
+      Store.record(q.id, ok, 99);
+      if (ok) right++;
+      var f = TOPICS[q.topic - 1];
+      byFnd[f] = byFnd[f] || { n: 0, k: 0 };
+      byFnd[f].n++; if (ok) byFnd[f].k++;
+    });
+    this.disabled = true;
+    Store.quizResult({ right: right, of: QUIZ.length, at: Date.now() });
+    railUpdate();
+
+    var rows = Object.keys(byFnd).map(function (f) {
+      var d = byFnd[f], r = d.k / d.n;
+      return '<div class="ch-row ' + (r === 1 ? 'peak' : r < 0.5 ? 'weak' : '') + '">' +
+        '<span class="ch-label">' + f + '</span>' +
+        '<span class="ch-bar-wrap"><i class="ch-bar" style="width:' + (r * 100) + '%"></i></span>' +
+        '<span class="ch-val">' + d.k + '/' + d.n + '</span></div>';
+    }).join('');
+    var weak = Object.keys(byFnd).filter(function (f) { return byFnd[f].k < byFnd[f].n; });
+    var res = el('qresult');
+    res.hidden = false;
+    res.innerHTML = '<div class="rh">' + right + ' of ' + QUIZ.length + ' — ' +
+      Math.round(right / QUIZ.length * 100) + '%</div>' +
+      '<p>' + (right === QUIZ.length
+        ? 'Clean sweep. Come back to this quiz in three days rather than re-reading the chapter — the gap is doing the work, and re-reading feels productive while adding almost nothing.'
+        : 'Read the explanation on every item you missed before moving on. Then reopen this chapter in two or three days: spaced retrieval beats massed review by about g = 0.74, which is the largest effect in this whole guide.') + '</p>' +
+      '<div class="chart"><div class="ch-title">Where you stand, by foundation</div>' +
+      '<div class="ch-sub">weakest first in your revision queue</div>' + rows + '</div>' +
+      (weak.length ? '<p><strong>Revise in this order:</strong> ' + weak.join(', ') + '.</p>' : '');
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  prog();
+})();
+
+/* ---------- rail, export, reset ---------------------------------- */
+function railUpdate() {
+  var m = Store.mastery();
+  el('railbar').style.width = (m * 100).toFixed(1) + '%';
+  el('railval').textContent = Math.round(m * 100) + '%';
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    var t = CHAPTER.navTicks[a.getAttribute('href')];
+    if (!t) return;
+    var set = BANK.filter(function (q) { return q.home === t; });
+    var allDone = set.length && set.every(function (q) { var it = Store.get(q.id); return it && it.box >= 2; });
+    a.classList.toggle('done', !!allDone);
+  });
+}
+
+CHAPTER.anchors.forEach(function (_, i) { mountCheckpoint('ck' + (i + 1), i + 1); });
+railUpdate();
+
+/* The export pattern from the HTML-effectiveness post: turn what the page
+ * knows back into something you can paste into a prompt. */
+var SUBJECT = CHAPTER.course + (CHAPTER.source ? ' (' + CHAPTER.source + ')' : '');
+el('btn-export').addEventListener('click', function () {
+  var m = Store.missed();
+  var txt = m.length
+    ? 'I am studying ' + SUBJECT + ', ' + CHAPTER.title + '.\n' +
+      'I got these specific items wrong and have not yet re-earned them:\n\n' +
+      m.map(function (q, i) {
+        return (i + 1) + '. [' + TOPICS[q.topic - 1] + '] ' + q.short + '\n   ' +
+               q.stem.replace(/<[^>]+>/g, '');
+      }).join('\n\n') +
+      '\n\nDrill me on just these, one question at a time, with harder variants than the originals. ' +
+      'Do not re-explain the parts I got right.'
+    : 'I am studying ' + SUBJECT + ', ' + CHAPTER.title + ', and have no outstanding missed items. ' +
+      'Quiz me on the hardest exam-level applications of this chapter.';
+  navigator.clipboard.writeText(txt).then(function () {
+    el('export-note').textContent = m.length
+      ? 'Copied — ' + m.length + ' missed item' + (m.length > 1 ? 's' : '') + ', ready to paste into Claude.'
+      : 'Copied — nothing outstanding, so it asks for harder material instead.';
+  }, function () {
+    el('export-note').textContent = 'Clipboard blocked by the browser. Select the page and copy manually.';
+  });
+});
+
+el('btn-reset').addEventListener('click', function () {
+  if (!confirm('Clear all progress for ' + CHAPTER.num + '? This cannot be undone.')) return;
+  Store.nuke();
+  location.reload();
+});
+</script>
+</body>
+</html>

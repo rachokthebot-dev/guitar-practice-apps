@@ -80,6 +80,12 @@ export default function MetronomePage() {
         }
       }
     } catch {}
+    // Deep links from the Course app override the saved settings: ?bpm=60&timer=120
+    const q = new URLSearchParams(window.location.search);
+    const bpmParam = Number(q.get("bpm"));
+    if (bpmParam >= MIN_BPM && bpmParam <= MAX_BPM) setBpm(bpmParam);
+    const timerParam = q.get("timer");
+    if (timerParam !== null && Number(timerParam) >= 0 && Number(timerParam) <= 3600) setTimerSeconds(Math.round(Number(timerParam)));
   }, []);
 
   useEffect(() => {

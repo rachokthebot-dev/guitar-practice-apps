@@ -1,0 +1,39 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { bridgeScript, BACK_LINK } from "@/lib/lesson-bridge";
+import { storageKeyFor } from "@/lib/progress";
+
+export const dynamic = "force-dynamic";
+
+const LESSONS_DIR = path.join(process.cwd(), "lessons");
+
+/** Serve a built lesson chapter with its saved progress injected. */
+export async function GET(req: Request, { params }: { params: Promise<{ file: string }> }) {
+  const { file } = await params;
+
+  // The guide's own "all chapters" link points at index.html: send it home.
+  if (file === "index.html") return NextResponse.redirect(new URL("/course", req.url));
+
+  const m = /^(ch\d{2})-[a-z0-9-]+\.html$/.exec(file);
+  if (!m) return new NextResponse("Not found", { status: 404 });
+
+  let html: string;
+  try {
+    html = await readFile(path.join(LESSONS_DIR, file), "utf8");
+  } catch {
+    return new NextResponse("Lesson not built yet — run `npm run lessons`.", { status: 404 });
+  }
+
+  const key = storageKeyFor(m[1]);
+  const row = await prisma.lessonState.findUnique({ where: { key } });
+  const inject = bridgeScript(key, row?.value ?? null, "/course/api/lesson-state");
+
+  // Before the first script, so the engine reads the seeded state.
+  html = html.replace("<script>", inject + "\n<script>");
+  html = html.replace("<body>", "<body>\n" + BACK_LINK);
+  return new NextResponse(html, {
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
+}

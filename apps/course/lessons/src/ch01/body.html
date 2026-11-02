@@ -1,0 +1,326 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Seven letters, twelve notes, two half steps</h2><span class="count">chunk 1 of 4</span></div>
+  <p class="sec-intro">
+    Everything this week is built on one fact about the musical alphabet. Learn it cold and the fretboard
+    stops being 78 random positions.
+  </p>
+  <div class="sec-body">
+    <p>
+      Music uses seven letters, <strong>A B C D E F G</strong>, then starts again. Between most neighbouring
+      letters sits one extra note, named as a sharp of the lower letter or a flat of the upper one:
+      C♯ is the same pitch as D♭. That makes <strong>12 different notes</strong> before the pattern repeats.
+    </p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Distance</th><th>Name</th><th>On the guitar</th></tr></thead>
+      <tbody>
+        <tr><td>1 semitone</td><td><strong>Half step</strong> (H)</td><td>One fret</td></tr>
+        <tr><td>2 semitones</td><td><strong>Whole step</strong> (W)</td><td>Two frets</td></tr>
+        <tr><td>12 semitones</td><td><strong>Octave</strong></td><td>Twelve frets — the same letter again</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">The rule to memorise</div>
+      <p>
+        Every pair of neighbouring letters is a whole step apart <strong>except E–F and B–C</strong>, which are
+        a half step. No sharp or flat sits between them.
+      </p>
+    </div>
+    <div class="card trap">
+      <div class="label">The mistake to avoid</div>
+      <p>
+        <strong>Counting letters instead of steps.</strong> From A to D is three letters but five frets
+        (A→B 2, B→C 1, C→D 2). Always count the gaps, and watch for the two half steps.
+      </p>
+    </div>
+    <p>
+      You will meet names like E♯ and B♯ in some keys. They are real spellings, but on the neck E♯ is the
+      same fret as F, and B♯ the same fret as C.
+    </p>
+
+    <div class="check" id="ck1"><span class="tag">checkpoint 01</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">The alphabet and its two half steps · answer from memory, not by scrolling up</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Map the two low strings</h2><span class="count">chunk 2 of 4</span></div>
+  <p class="sec-intro">
+    Strings 6 and 5 carry the root of almost every chord shape you will learn, so they come first. Learn the
+    natural notes there and you can find any chord’s root by name.
+  </p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>String</th><th>0</th><th>1</th><th>3</th><th>5</th><th>7</th><th>8</th><th>10</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td><strong>6 (low E)</strong></td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td></tr>
+        <tr><td><strong>5 (A)</strong></td><td>A</td><td>—</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      String 5 also has B at fret 2, which the table leaves out to keep the columns aligned. Do not learn this
+      table by reading it. Use it to check yourself after you have tried from memory.
+    </p>
+
+    <div class="applet" id="ap-fb">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Find any note on the neck</div>
+      <div class="ap-sub">note = open string + frets · frequency = 440 × 2<sup>(midi − 69)/12</sup></div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="fb-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>String</span><span class="cv" id="fb-s-v">6</span></div>
+            <input type="range" id="fb-s" min="1" max="6" step="1" value="6">
+            <div class="ch">6 is the low E, the thickest string.</div>
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Fret</span><span class="cv" id="fb-f-v">3</span></div>
+            <input type="range" id="fb-f" min="0" max="12" step="1" value="3">
+            <div class="ch">Say the note out loud <em>before</em> you look at the readout.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="fb-nat">
+            <label for="fb-nat">Show every natural note on strings 6 and 5 <em>(the answer sheet — try without it first)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="fb-play" type="button">▶ Play the note</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Note</div><div class="rv" id="fb-ro-note">—</div></div>
+            <div class="ro"><div class="rl">With octave</div><div class="rv" id="fb-ro-name">—</div></div>
+            <div class="ro"><div class="rl">Frequency</div><div class="rv" id="fb-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Octave shape</div><div class="rv" id="fb-ro-oct">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="fb-note"></p>
+    </div>
+
+    <div class="card">
+      <div class="label">The octave shape</div>
+      <p>
+        From string 6 or 5, the same note one octave up is <strong>two strings over and two frets up</strong>.
+        From string 4 or 3 it is two strings over and <strong>three</strong> frets up, because the B string is
+        tuned one fret lower than the pattern. It is your built-in way to check an answer.
+      </p>
+    </div>
+
+    <div class="check" id="ck2"><span class="tag">checkpoint 02</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">The low-string map · picture the neck, then answer</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>The major scale is a step pattern</h2><span class="count">chunk 3 of 4</span></div>
+  <p class="sec-intro">
+    One pattern of whole and half steps produces every major scale. Week 3 builds chords out of it, so the
+    spelling matters as much as the sound.
+  </p>
+  <div class="sec-body">
+    <div class="card accent">
+      <div class="label">The pattern</div>
+      <p>
+        <strong>W W H W W W H.</strong> Start on any note and step up: whole, whole, half, whole, whole, whole,
+        half. The half steps always fall between degrees 3–4 and 7–8.
+      </p>
+    </div>
+    <p>
+      C major is the only one with no sharps or flats, because its half steps land exactly on E–F and B–C.
+      Start anywhere else and you need accidentals to keep the pattern.
+    </p>
+
+    <div class="applet" id="ap-sc">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Spell any major scale</div>
+      <div class="ap-sub">next letter each step · add the sharp or flat that lands the right pitch</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="sc-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Root</span><span class="cv" id="sc-r-v">G</span></div>
+            <input type="range" id="sc-r" min="0" max="11" step="1" value="1">
+            <div class="ch">Ordered C, G, D, A, E, B, F♯, then the flat keys back to F — one more accidental each step.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="sc-trap">
+            <label for="sc-trap">Name every black-key note as a sharp <em>(the common mistake — switch it on in F)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="sc-play" type="button">▶ Play it up the low E string</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">The scale</div><div class="rv" id="sc-ro-scale">—</div></div>
+            <div class="ro"><div class="rl">Accidentals</div><div class="rv" id="sc-ro-acc">—</div></div>
+            <div class="ro good"><div class="rl">Letters used</div><div class="rv" id="sc-ro-letters">—</div></div>
+            <div class="ro"><div class="rl">Frets on string 6</div><div class="rv" id="sc-ro-frets">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="sc-note"></p>
+    </div>
+
+    <div class="card trap">
+      <div class="label">The mistake to avoid</div>
+      <p>
+        <strong>Spelling from the sharps list.</strong> F major written F G A A♯ C D E sounds right but repeats A
+        and skips B. Each letter appears exactly once, so the 4th of F is B♭.
+      </p>
+    </div>
+
+    <div class="check" id="ck3"><span class="tag">checkpoint 03</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">The step pattern and spelling · plus a callback to the alphabet</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Scale degrees: hearing notes as roles</h2><span class="count">chunk 4 of 4</span></div>
+  <p class="sec-intro">
+    The ear half of the course starts here. You will learn to hear each note as its role in the key, starting
+    with the three most stable ones: 1, 3 and 5.
+  </p>
+  <div class="sec-body">
+    <p>
+      Number the major scale 1 to 7 and you have its <strong>degrees</strong>. The same degree feels the same in
+      every key: degree 3 is E in C major and B in G major, but it sounds like “3” in both. Hearing that role is
+      called <strong>functional</strong> listening, and it is how music is actually heard.
+    </p>
+
+    <div class="applet" id="ap-dg">
+      <span class="tag">model · live</span>
+      <div class="ap-title">What a degree is, in any key</div>
+      <div class="ap-sub">note = tonic × 2<sup>semitones/12</sup> · the play button sets the key first</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="dg-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Key</span><span class="cv" id="dg-k-v">C major</span></div>
+            <input type="range" id="dg-k" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Degree</span><span class="cv" id="dg-d-v">3</span></div>
+            <input type="range" id="dg-d" min="1" max="7" step="1" value="3">
+            <div class="ch">Press play, then sing the note before you read anything.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="dg-sine">
+            <label for="dg-sine">Use a different sound <em>(same degree, new timbre — the role should not change)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="dg-play" type="button">▶ Cadence, then the note</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Note</div><div class="rv" id="dg-ro-note">—</div></div>
+            <div class="ro"><div class="rl">Semitones above 1</div><div class="rv" id="dg-ro-semi">—</div></div>
+            <div class="ro"><div class="rl">Frequency</div><div class="rv" id="dg-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Feels</div><div class="rv" id="dg-ro-fn">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="dg-note"></p>
+    </div>
+
+    <h4>How the daily drill works</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Step</th><th>What you do</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Hear the cadence</td><td>It sets home. A lone note has no degree.</td></tr>
+        <tr><td>2</td><td><strong>Sing the note</strong> before answering</td><td>Hearing and producing pitch are separate skills, so you train both.</td></tr>
+        <tr><td>3</td><td>Sing step by step down (or up) to 1, counting</td><td>The steps you sing tell you the degree.</td></tr>
+        <tr><td>4</td><td>Answer, then check</td><td>A guess followed by feedback is how pretesting helps.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card">
+      <div class="label">What the Week 1 benchmark asks</div>
+      <p>
+        Twenty notes after a cadence, in random keys, each one 1, 3 or 5. Log the percentage on the Benchmarks
+        page. Also time yourself naming 20 random positions on strings 6 and 5. These are your baselines:
+        Week 4 asks the same questions, so the numbers compare.
+      </p>
+    </div>
+
+    <div class="check" id="ck4"><span class="tag">checkpoint 04</span>
+      <div class="ck-h">Last checkpoint</div>
+      <div class="ck-s">Scale degrees · plus callbacks from across the chapter</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Chapter quiz</h2><span class="count">10 questions</span></div>
+  <p class="sec-intro">
+    Shuffled, not grouped by topic — mixing helps you tell similar things apart, even though it feels harder.
+    Take it on Day 5, cold, without rereading.
+  </p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">graded</span>
+      <div class="ck-h">All of Week 1, shuffled</div>
+      <div class="ck-s">no feedback until you submit</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>What’s computed, and what isn’t</h2></div>
+  <p class="sec-intro">
+    Every note name, fret and frequency on this page is calculated, not looked up. The honest boundary:
+  </p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Model</th><th>Genuinely computed</th><th>Assumed / simplified</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Fretboard</td>
+          <td>Note at any string and fret from standard tuning; octave number; frequency in 12-tone equal
+              temperament; the octave-shape position.</td>
+          <td>Standard tuning (E A D G B E) at A4 = 440 Hz. A real string bends slightly sharp with finger
+              pressure; the model ignores it.</td>
+        </tr>
+        <tr>
+          <td>Scale speller</td>
+          <td>The seven notes from the W W H W W W H pattern; correct letter-by-letter spelling; accidental count;
+              the frets along string 6.</td>
+          <td>Major scale only. Minor scales and modes come in Weeks 9–12.</td>
+        </tr>
+        <tr>
+          <td>Degree listener</td>
+          <td>The degree’s note in any key, its semitone distance and its frequency; the cadence chords.</td>
+          <td>“Stable” and “tense” are the standard teaching labels for how degrees feel in a major key, not
+              something the model measures. The tones are simple synthesised waves, not a guitar.</td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <div class="card">
+      <div class="label">How the repetition works</div>
+      <p>
+        A question you miss returns at the very next checkpoint; one you get right returns two checkpoints later;
+        get it right twice and it retires to the quiz. Your answers are saved to the Course app’s database, so
+        they follow you between the iPad and any other device that opens the course.
+      </p>
+      <p style="margin-bottom:0">
+        Day-to-day spacing is Anki’s job: the export button below copies anything you missed as a prompt.
+      </p>
+    </div>
+
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Copy missed items as a prompt</button>
+        <button class="btn ghost" id="btn-reset">Reset chapter progress</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>

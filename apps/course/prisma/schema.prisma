@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// One ticked box. The id names the thing ticked:
+///   "w01d1:ear"     a block of a day module (week 1, day 1, the ear lab)
+///   "setup:anki"    a setup task in chapter 0
+/// A row existing means done; unticking deletes it.
+model Check {
+  id     String   @id
+  doneAt DateTime @default(now())
+}
+
+/// The close-of-session lines for one day: what you learned, the error you
+/// fixed, and tomorrow's first question — which the next day's retrieval
+/// block shows back to you.
+model Journal {
+  dayId        String   @id // "w01d1"
+  learned      String   @default("")
+  fixedError   String   @default("")
+  nextQuestion String   @default("")
+  updatedAt    DateTime @updatedAt
+}
+
+/// A benchmark result. Same five tests every time, so the numbers compare.
+model Benchmark {
+  id        String   @id @default(uuid())
+  week      Int
+  metric    String // fretboard_sec | degree_pct | chord_pct | sing_cents | transcribe_bars
+  value     Float
+  note      String   @default("")
+  createdAt DateTime @default(now())
+}
+
+/// A lesson chapter's progress, as the study-guide engine stores it — the
+/// raw JSON it would otherwise keep in localStorage under `key`
+/// ("course.ch01.v1"). The lesson route seeds the page from this row and
+/// the page writes every change back.
+model LessonState {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

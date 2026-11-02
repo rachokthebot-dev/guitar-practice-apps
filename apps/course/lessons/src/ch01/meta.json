@@ -1,0 +1,53 @@
+{
+ "id": "ch01",
+ "file": "ch01-fretboard-scale-degrees.html",
+ "title": "Week 01 — The fretboard, the major scale and degrees 1-3-5",
+ "desc": "The musical alphabet, the low-string map, the major-scale step pattern and hearing 1, 3 and 5 in a key — three live models, spaced checkpoints and a quiz.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Week 01",
+ "h1": "Find every note, spell every scale, <em>hear</em> home",
+ "intro": "This week builds the map everything else hangs on: where the notes are on the two low strings, how a major scale is built, and what degrees 1, 3 and 5 sound like inside a key. Read a chunk, then answer the checkpoint from memory before scrolling on.",
+ "stats": "4 chunks · 3 live models · 4 checkpoints · 10-question quiz",
+ "herotag": "the low-string map",
+ "herosub": "the roots of most chord shapes live here",
+ "next": "Next: <strong>Week 02 — Intervals, triads and degrees 1–5</strong>",
+ "toc": [
+  [
+   "c1",
+   "Alphabet & steps",
+   "01"
+  ],
+  [
+   "c2",
+   "Low-string map",
+   "02"
+  ],
+  [
+   "c3",
+   "Major scale",
+   "03"
+  ],
+  [
+   "c4",
+   "Scale degrees",
+   "04"
+  ],
+  [
+   "quiz",
+   "Chapter quiz",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 158\" role=\"img\" aria-label=\"Natural notes on strings 6 and 5, frets 0 to 12\"><line x1=\"46\" y1=\"60\" x2=\"46\" y2=\"134\" stroke=\"#3D3D3A\" stroke-width=\"3\"/><line x1=\"65\" y1=\"60\" x2=\"65\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"84\" y1=\"60\" x2=\"84\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"103\" y1=\"60\" x2=\"103\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"122\" y1=\"60\" x2=\"122\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"141\" y1=\"60\" x2=\"141\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"160\" y1=\"60\" x2=\"160\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"179\" y1=\"60\" x2=\"179\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"198\" y1=\"60\" x2=\"198\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"217\" y1=\"60\" x2=\"217\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"236\" y1=\"60\" x2=\"236\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"255\" y1=\"60\" x2=\"255\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"274\" y1=\"60\" x2=\"274\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"46\" y1=\"118\" x2=\"274\" y2=\"118\" stroke=\"#D1CFC5\" stroke-width=\"2.2\"/><text x=\"8\" y=\"121\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">6</text><circle cx=\"33.0\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"33.0\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">E</text><circle cx=\"55.5\" cy=\"118\" r=\"8\" fill=\"#D97757\"/><text x=\"55.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">F</text><circle cx=\"93.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"93.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">G</text><circle cx=\"131.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"131.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">A</text><circle cx=\"169.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"169.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">B</text><circle cx=\"188.5\" cy=\"118\" r=\"8\" fill=\"#D97757\"/><text x=\"188.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">C</text><circle cx=\"226.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"226.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">D</text><circle cx=\"264.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"264.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">E</text><line x1=\"46\" y1=\"76\" x2=\"274\" y2=\"76\" stroke=\"#D1CFC5\" stroke-width=\"1.8\"/><text x=\"8\" y=\"79\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">5</text><circle cx=\"33.0\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"33.0\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">A</text><circle cx=\"74.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"74.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">B</text><circle cx=\"93.5\" cy=\"76\" r=\"8\" fill=\"#D97757\"/><text x=\"93.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">C</text><circle cx=\"131.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"131.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">D</text><circle cx=\"169.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"169.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">E</text><circle cx=\"188.5\" cy=\"76\" r=\"8\" fill=\"#D97757\"/><text x=\"188.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">F</text><circle cx=\"226.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"226.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">G</text><circle cx=\"264.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"264.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">A</text><text x=\"93.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">3</text><text x=\"131.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">5</text><text x=\"169.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">7</text><text x=\"207.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">9</text><text x=\"264.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">12</text><text x=\"8\" y=\"22\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">NATURAL NOTES · STRINGS 6 &amp; 5</text><circle cx=\"12\" cy=\"38\" r=\"5\" fill=\"#D97757\"/><text x=\"22\" y=\"41\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#3D3D3A\">F and C come right after the half steps</text></svg>"
+}

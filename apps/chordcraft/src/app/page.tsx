@@ -54,6 +54,23 @@ export default function Home() {
     setCustomProgressions(loadCustomProgressions());
   }, []);
 
+  // Deep links from the Course app: ?key=G&prog=I-V-vi-IV&bpm=80
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const key = q.get("key");
+    if (key && ALL_KEYS.includes(key)) setSelectedKey(key);
+    const bpmParam = Number(q.get("bpm"));
+    if (bpmParam >= 40 && bpmParam <= 240) setBpm(bpmParam);
+    const prog = q.get("prog");
+    if (prog) {
+      const numerals = prog.split("-").filter(Boolean);
+      const known = [...progressions, ...loadCustomProgressions()].find((p) => p.numerals.join("-") === numerals.join("-"));
+      setSelectedProgression(
+        known ?? { id: `link-${prog}`, name: "From the Course", numerals, genres: [], difficulty: "beginner" }
+      );
+    }
+  }, []);
+
   // Pre-unlock audio on first touch (iOS Safari requires user gesture)
   useEffect(() => {
     const unlock = () => {
