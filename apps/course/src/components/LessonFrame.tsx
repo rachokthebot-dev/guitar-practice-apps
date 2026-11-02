@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
  * Today's part of the lesson, inline in the day page. The lesson route
  * strips it down to that one section; the frame is same-origin, so this
  * measures its content directly and keeps the height in step as the
- * checkpoint grows.
+ * checkpoint grows and shrinks.
  */
 export function LessonFrame({ src, title }: { src: string; title: string }) {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -20,11 +20,15 @@ export function LessonFrame({ src, title }: { src: string; title: string }) {
       const doc = frame.contentDocument;
       const win = frame.contentWindow as (Window & typeof globalThis) | null;
       if (!doc?.body || !win) return;
-      const measure = () => setH(Math.ceil(doc.documentElement.scrollHeight));
+      // Measure the content, not the document: scrollHeight never drops below
+      // the frame's own height, so the frame could grow but never shrink back
+      // when answered questions fold away.
+      const content = doc.querySelector<HTMLElement>(".wrap") ?? doc.body;
+      const measure = () => setH(Math.ceil(content.getBoundingClientRect().bottom + win.scrollY + 8));
       measure();
       ro?.disconnect();
       ro = new win.ResizeObserver(measure);
-      ro.observe(doc.body);
+      ro.observe(content);
     };
     // the frame may finish loading before this effect runs
     if (frame.contentDocument?.readyState === "complete") attach();
