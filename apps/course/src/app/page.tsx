@@ -4,7 +4,7 @@ import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/Shell";
 import { Bar, DAY_NAMES, Ring } from "@/components/bits";
 import { CourseGrid } from "@/components/CourseGrid";
-import { loadProgress } from "@/lib/progress";
+import { loadProgress, sectionLabel } from "@/lib/progress";
 import { weekByNumber } from "@/content/weeks";
 
 export const dynamic = "force-dynamic";
@@ -115,6 +115,7 @@ export default async function HomePage() {
                 <div className="font-semibold truncate">{w.week.title}</div>
                 <div className="text-xs text-muted-foreground">
                   mastery {Math.round(w.lesson!.mastery * 100)}% · quiz {w.lesson!.quiz ? `${w.lesson!.quiz.right}/${w.lesson!.quiz.of}` : "not taken"}
+                  {w.lesson!.resumeAt && <> · <span className="font-semibold text-foreground">resume at {sectionLabel(w.lesson!.resumeAt)}</span></>}
                 </div>
               </div>
             </a>

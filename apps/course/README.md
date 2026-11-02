@@ -35,13 +35,13 @@ npm run lessons -w apps/course     # rebuild lessons after editing lessons/src
 npx prisma migrate dev             # from apps/course, after schema changes
 ```
 
-Verify the lessons through the app (writes answers, then resets each chapter — don't run it against a database mid-week):
+Verify the lessons:
 
 ```bash
-node scripts/verify-lessons.mjs    # needs the dev server on :3007
+node scripts/verify-lessons.mjs
 ```
 
-It runs the skill's verifier on every chapter: no console errors, a well-formed item bank, every slider moves its model, hand-computed values pinned in `spec.json`, spaced recall surviving a reload (through the database), the quiz grading its own key, and a 375px phone width.
+It runs the skill's verifier on every chapter, served as static files on a private port: no console errors, a well-formed item bank, every slider moves its model, hand-computed values pinned in `spec.json`, spaced recall surviving a reload, the quiz grading its own key, and a 375px phone width. **It never touches `data/course.db`**: the verifier answers and resets chapters, and an earlier version that ran through the app wiped real progress. Test the database bridge by hand, on a copy of the database.
 
 ## Visuals
 

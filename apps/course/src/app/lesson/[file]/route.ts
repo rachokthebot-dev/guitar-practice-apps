@@ -3,7 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { bridgeScript, lessonChrome, lessonContext } from "@/lib/lesson-bridge";
-import { storageKeyFor } from "@/lib/progress";
+import { positionKeyFor, storageKeyFor } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
 
@@ -28,12 +28,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   }
 
   const key = storageKeyFor(m[1]);
-  const row = await prisma.lessonState.findUnique({ where: { key } });
+  const posKey = positionKeyFor(m[1]);
+  const [row, pos] = await Promise.all([
+    prisma.lessonState.findUnique({ where: { key } }),
+    prisma.lessonState.findUnique({ where: { key: posKey } }),
+  ]);
+  let saved: string | null = null;
+  try {
+    const sec = pos ? (JSON.parse(pos.value) as { section?: unknown }).section : null;
+    if (typeof sec === "string" && /^[a-z0-9]+$/.test(sec)) saved = sec;
+  } catch {}
   const inject = bridgeScript(key, row?.value ?? null, "/course/api/lesson-state");
 
   // Before the first script, so the engine reads the seeded state.
   html = html.replace("<script>", inject + "\n<script>");
-  const chrome = lessonChrome(lessonContext(new URL(req.url)));
+  const chrome = lessonChrome(lessonContext(new URL(req.url)), { key: posKey, saved, api: "/course/api/lesson-state" });
   html = html.replace("</head>", chrome.head + "\n</head>");
   html = html.replace("</body>", chrome.tail + "\n</body>");
   return new NextResponse(html, {

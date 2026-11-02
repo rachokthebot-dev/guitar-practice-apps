@@ -4,7 +4,7 @@ import { ArrowLeftIcon, BookOpenTextIcon, CheckCircleIcon, MusicNoteIcon, PushPi
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/Shell";
 import { Bar, DAY_NAMES, Ring } from "@/components/bits";
-import { loadProgress } from "@/lib/progress";
+import { loadProgress, sectionLabel } from "@/lib/progress";
 import { STARTER_CARDS, weekByNumber } from "@/content/weeks";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +52,10 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
                 <p className="text-sm text-muted-foreground mt-1">
                   Checkpoint mastery {Math.round(wp.lesson.mastery * 100)}% · quiz {wp.lesson.quiz ? `${wp.lesson.quiz.right}/${wp.lesson.quiz.of}` : "not taken"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">One chunk a day on Days 1–4, the quiz on Day 5.</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {wp.lesson.resumeAt ? <span className="font-semibold text-foreground">Opens where you left off: {sectionLabel(wp.lesson.resumeAt)}. </span> : null}
+                  One chunk a day on Days 1–4, the quiz on Day 5.
+                </p>
               </div>
             </a>
           )}

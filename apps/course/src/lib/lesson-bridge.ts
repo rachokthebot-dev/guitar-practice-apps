@@ -70,7 +70,10 @@ export function lessonContext(url: URL): LessonContext {
  * the bottom saying which part is today's and taking you back after it.
  * Sections get a scroll margin so a jump to #c3 lands below the sticky rail.
  */
-export function lessonChrome(ctx: LessonContext): { head: string; tail: string } {
+export function lessonChrome(
+  ctx: LessonContext,
+  resume: { key: string; saved: string | null; api: string },
+): { head: string; tail: string } {
   const day = ctx.from ? /day\/(\d)$/.exec(ctx.from)![1] : null;
   const back = ctx.from ? { href: ctx.from, label: `← Day ${day}` } : { href: "/course", label: "← Course" };
   const partLabel = ctx.part === "quiz" ? "the chapter quiz" : ctx.part ? `chunk ${ctx.part.slice(1)} and its checkpoint` : null;
@@ -81,6 +84,9 @@ section{scroll-margin-top:72px}
 .course-today{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#141413;color:#FAF9F5;font:500 14px/1.4 system-ui,-apple-system,sans-serif;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
 .course-today a{color:#141413;background:#FAF9F5;border-radius:999px;padding:8px 14px;font-weight:600;text-decoration:none;white-space:nowrap}
 body.has-today{padding-bottom:72px}
+.course-resume{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:45;background:#FFF;border:1.5px solid #D1CFC5;border-radius:999px;box-shadow:0 8px 24px rgba(20,20,19,.12);padding:8px 8px 8px 16px;font:500 14px/1.3 system-ui,-apple-system,sans-serif;color:#141413;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);transition:opacity .4s}
+.has-today .course-resume{bottom:84px}
+.course-resume button{font:600 13px/1 system-ui,-apple-system,sans-serif;border:0;background:#141413;color:#FAF9F5;border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
 </style>`;
   const bar = ctx.from && partLabel
     ? `<div class="course-today" role="region" aria-label="Today's part"><span>Today: <strong>${partLabel}</strong> only. Then back to your session.</span><a href="${back.href}">Back to Day ${day} →</a></div>`
@@ -90,6 +96,29 @@ var rail=document.querySelector('.rail-in');var a=document.createElement('a');
 a.className='course-back';a.href=${JSON.stringify(back.href)};a.textContent=${JSON.stringify(back.label)};
 if(rail)rail.insertBefore(a,rail.firstChild);else{a.style.cssText='position:fixed;top:10px;left:10px;z-index:50';document.body.appendChild(a);}
 ${bar ? "document.body.classList.add('has-today');" : ""}
+// Reading position: remember the last section you reached, and come back to it
+// when the lesson is opened without a #section of its own.
+var KEY=${JSON.stringify(resume.key)},API=${JSON.stringify(resume.api)},SAVED=${JSON.stringify(resume.saved)};
+var secs=[].slice.call(document.querySelectorAll('section[id]'));
+var current=null,timer=null;
+function where(){var at=null;for(var i=0;i<secs.length;i++){if(secs[i].getBoundingClientRect().top<=140)at=secs[i].id;}return at;}
+window.addEventListener('scroll',function(){
+  var s=where();if(!s||s===current)return;current=s;
+  clearTimeout(timer);timer=setTimeout(function(){
+    fetch(API,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,value:JSON.stringify({section:current})}),keepalive:true}).catch(function(){});
+  },1200);
+},{passive:true});
+var NAMES={quiz:'the chapter quiz',ledger:'the end of the chapter'};
+if(!location.hash&&SAVED&&SAVED!=='c1'&&document.getElementById(SAVED)){
+  requestAnimationFrame(function(){
+    document.getElementById(SAVED).scrollIntoView();current=SAVED;
+    var t=document.createElement('div');t.className='course-resume';t.setAttribute('role','status');
+    t.innerHTML='<span>Picked up where you left off: <strong>'+(NAMES[SAVED]||('chunk '+SAVED.slice(1)))+'</strong></span><button type="button">Start from the top</button>';
+    t.querySelector('button').onclick=function(){window.scrollTo(0,0);t.remove();};
+    document.body.appendChild(t);
+    setTimeout(function(){t.style.opacity='0';setTimeout(function(){t.remove();},500);},7000);
+  });
+}
 })();</script>`;
   return { head, tail };
 }
