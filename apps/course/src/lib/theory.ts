@@ -43,3 +43,43 @@ export function fretsOf(string: number, pc: number, max: number) {
   for (let f = 0; f <= max; f++) if (mod12(OPEN_MIDI[string] + f) === pc) out.push(f);
   return out;
 }
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+const pcName = (n: string) => pcOf(n);
+
+/** A triad's quality from the sizes of its two thirds. */
+function qualityOf(a: string, b: string, c: string) {
+  const t1 = mod12(pcName(b) - pcName(a)), t2 = mod12(pcName(c) - pcName(b));
+  return t1 === 4 && t2 === 3 ? "maj" : t1 === 3 && t2 === 4 ? "min" : t1 === 3 && t2 === 3 ? "dim" : "aug";
+}
+
+/** The seven chords of a major key — every other scale note, stacked. Same rule as the lessons. */
+export function diatonicTriads(key: string) {
+  const s = majorScale(key);
+  return s.map((root, i) => {
+    const notes = [root, s[(i + 2) % 7], s[(i + 4) % 7]];
+    const q = qualityOf(notes[0], notes[1], notes[2]);
+    return {
+      degree: i + 1,
+      notes,
+      quality: q,
+      roman: q === "maj" ? ROMAN[i] : ROMAN[i].toLowerCase() + (q === "dim" ? "°" : ""),
+      name: root + (q === "min" ? "m" : q === "dim" ? "°" : ""),
+    };
+  });
+}
+
+/** Chords for a list of degrees in a key, e.g. [1, 5, 6, 4] in G → G D Em C. */
+export const progression = (key: string, degrees: number[]) => degrees.map((d) => diatonicTriads(key)[d - 1].name);
+
+/** A major or minor triad spelled in thirds. */
+export function triadNotes(root: string, minor = false) {
+  const li = LETTERS.indexOf(root[0]);
+  return [0, minor ? 3 : 4, 7].map((semi, i) => {
+    if (i === 0) return root;
+    const letter = LETTERS[(li + 2 * i) % 7];
+    let d = mod12(pcOf(root) + semi - LETTER_PC[letter]);
+    if (d > 6) d -= 12;
+    return letter + (d === 1 ? "♯" : d === -1 ? "♭" : d === 2 ? "𝄪" : d === -2 ? "𝄫" : "");
+  });
+}

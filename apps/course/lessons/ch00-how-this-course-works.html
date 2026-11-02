@@ -650,7 +650,7 @@ footer .k { font-family: var(--serif); font-style: italic; color: var(--g700); f
 <footer>
   <div class="foot-grid">
     <div>
-      <div class="k">Guitar Theory & Ear · Chapter 00 of 02</div>
+      <div class="k">Guitar Theory & Ear · Chapter 00 of 05</div>
       <div style="margin-top:6px">Concepts are paraphrased and drilled; no source text, figures or problem sets are reproduced.</div>
     </div>
     <div style="text-align:right">
@@ -890,6 +890,62 @@ var Sound = (function () {
   }
   return { tone: tone, chord: chord, cadence: cadence, ready: c };
 })();
+
+/* ---------- intervals and chords (Weeks 2–4) ---------------------- */
+
+/* name, semitones, and how many letters up the upper note is spelled */
+var INTERVALS = {
+  m2: { name: 'minor 2nd', semi: 1, letters: 1 },  M2: { name: 'major 2nd', semi: 2, letters: 1 },
+  m3: { name: 'minor 3rd', semi: 3, letters: 2 },  M3: { name: 'major 3rd', semi: 4, letters: 2 },
+  P4: { name: 'perfect 4th', semi: 5, letters: 3 }, TT: { name: 'tritone', semi: 6, letters: 3 },
+  P5: { name: 'perfect 5th', semi: 7, letters: 4 }, m6: { name: 'minor 6th', semi: 8, letters: 5 },
+  M6: { name: 'major 6th', semi: 9, letters: 5 },  m7: { name: 'minor 7th', semi: 10, letters: 6 },
+  M7: { name: 'major 7th', semi: 11, letters: 6 }, P8: { name: 'octave', semi: 12, letters: 7 }
+};
+
+/* Spell the note `semi` semitones and `letters` letter-names above `name`. */
+function spellAbove(name, semi, letters) {
+  var li = LETTERS.indexOf(name.charAt(0));
+  var letter = LETTERS[(li + letters) % 7];
+  var d = mod12(pcOf(name) + semi - LETTER_PC[letter]);
+  if (d > 6) d -= 12;
+  return letter + accidental(d);
+}
+
+var TRIAD = { maj: [['M3', 4, 2], ['P5', 7, 4]], min: [['m3', 3, 2], ['P5', 7, 4]], dim: [['m3', 3, 2], ['d5', 6, 4]] };
+
+/* A triad spelled in thirds from its root. */
+function triad(root, q) {
+  return [root].concat(TRIAD[q].map(function (t) { return spellAbove(root, t[1], t[2]); }));
+}
+
+/* The quality of three stacked notes, from the sizes of their thirds. */
+function qualityOf(a, b, c) {
+  var t1 = mod12(pcOf(b) - pcOf(a)), t2 = mod12(pcOf(c) - pcOf(b));
+  return t1 === 4 && t2 === 3 ? 'maj' : t1 === 3 && t2 === 4 ? 'min' : t1 === 3 && t2 === 3 ? 'dim' : t1 === 4 && t2 === 4 ? 'aug' : '?';
+}
+
+var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+/* The seven chords of a major key: every other scale note, stacked. */
+function diatonicTriads(key) {
+  var s = majorScale(key).map(function (n) { return n.name; });
+  return s.map(function (root, i) {
+    var notes = [root, s[(i + 2) % 7], s[(i + 4) % 7]];
+    var q = qualityOf(notes[0], notes[1], notes[2]);
+    var rn = q === 'maj' ? ROMAN[i] : ROMAN[i].toLowerCase() + (q === 'dim' ? '°' : '');
+    return { degree: i + 1, root: root, notes: notes, quality: q, roman: rn,
+             name: root + (q === 'min' ? 'm' : q === 'dim' ? '°' : '') };
+  });
+}
+
+/* The sharps or flats in a major key, in key-signature order. */
+var SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'], FLAT_ORDER = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+function keySignature(key) {
+  var s = majorScale(key), sh = s.filter(function (n) { return n.acc > 0; }), fl = s.filter(function (n) { return n.acc < 0; });
+  if (sh.length) return { sharps: sh.length, flats: 0, list: SHARP_ORDER.slice(0, sh.length).map(function (l) { return l + '♯'; }) };
+  return { sharps: 0, flats: fl.length, list: FLAT_ORDER.slice(0, fl.length).map(function (l) { return l + '♭'; }) };
+}
 
 </script>
 <script>

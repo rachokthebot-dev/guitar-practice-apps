@@ -1,58 +1,11 @@
-import type { Block, Day, Week } from "./types";
+import type { Card, Day, Week } from "./types";
+import { anki, close, degrees, lessonPart, metro, prime, run } from "./days";
+import { week2Cards, week2Days } from "./week02";
+import { week3Cards, week3Days } from "./week03";
+import { week4Cards, week4Days } from "./week04";
+import { fretsOf, majorScale, pcOf } from "@/lib/theory";
 
-/** Opens one part of a lesson; the lesson shows that part as today's and links back to the day. */
-const lessonPart = (file: string, week: number, day: number, part: string) =>
-  `/course/lesson/${file}?from=/course/week/${week}/day/${day}&part=${part}#${part}`;
 const L1 = (day: number, part: string) => lessonPart("ch01-fretboard-scale-degrees.html", 1, day, part);
-const degrees = (set: string, keys?: string, timbre?: string) =>
-  `/chordcraft/ear-training?mode=degrees&set=${set}${keys ? `&keys=${keys}` : ""}${timbre ? `&timbre=${timbre}` : ""}`;
-const metro = (bpm: number, timerSec: number) => `/metronome?bpm=${bpm}&timer=${timerSec}`;
-
-/* ---------- blocks every practice day shares ----------------------- */
-
-const prime = (goal: string): Block => ({
-  id: "prime",
-  title: "Prime",
-  minutes: 1,
-  steps: [
-    `Write today's goal on the session card: **${goal}**`,
-    "Phone in another room or in a Focus mode. Tuner and drone ready.",
-  ],
-});
-
-const anki = (extra?: string): Block => ({
-  id: "anki",
-  title: "Anki reviews",
-  minutes: 10,
-  anytime: true,
-  steps: [
-    "Any time today — morning coffee works well. Do every due card, then the new ones.",
-    "Answer out loud before you flip. Grade honestly: **Again** if you hesitated past a few seconds.",
-    ...(extra ? [extra] : []),
-  ],
-});
-
-const close: Block = {
-  id: "close",
-  title: "Close",
-  minutes: 2,
-  steps: [
-    "Say out loud, in one sentence, **why** today's idea works — as if teaching it.",
-    "Write the three lines below. Tomorrow's first question is shown back to you tomorrow.",
-  ],
-  journal: true,
-};
-
-const run: Block = {
-  id: "run",
-  title: "Run (on run days)",
-  minutes: 0,
-  optional: true,
-  steps: [
-    "On run days, start **within about 20 minutes** of finishing. Hard efforts helped motor retention most when close to practice.",
-    "Easy run? Play this week's song on repeat and listen for its home note.",
-  ],
-};
 
 /* ---------- Week 1 ------------------------------------------------- */
 
@@ -419,10 +372,40 @@ const week1Days: Day[] = [
   },
 ];
 
+const g = pcOf("G");
+const week1Cards: Card[] = [
+  {
+    place: "Kettle", kind: "Find them all", title: "Every G on strings 6 and 5",
+    hint: "Picture the neck. Find each one before the water boils.",
+    answer: [`Frets 0–12: string 6 fret ${fretsOf(6, g, 12).join(", ")} · string 5 fret ${fretsOf(5, g, 12).join(", ")}`],
+    fretboard: { note: "G", strings: [5, 6] },
+  },
+  {
+    place: "Mirror", kind: "Sing it", title: "1 – 3 – 5 – 3 – 1",
+    hint: "Hum it before brushing. Start on any comfortable note.",
+    answer: ["do – mi – sol – mi – do. In C: C E G E C.", "Check the 3 with a tuner sometimes — it is the one most people sing flat."],
+  },
+  {
+    place: "Door", kind: "Song of the week", title: "Where is home on string 6?",
+    hint: "Hum the song's home note on the way out. Find the fret by tonight.",
+    answer: ["Song: ______________________________", "Home note: _______   string 6 fret ____   string 5 fret ____"],
+  },
+  {
+    place: "Desk", kind: "Spell it", title: "G major · D major · F major",
+    hint: "One letter per degree. Spell all three before opening the laptop.",
+    answer: ["G", "D", "F"].map((r) => `${r} major:  ${majorScale(r).join("  ")}`),
+  },
+  {
+    place: "Bedside", kind: "Evening recall", title: "Three things I learned today",
+    hint: "No peeking. Then one sound you can still hear in your head.",
+    answer: ["Lights out at ______.", "Replay today's hardest bit once, slowly, in your head."],
+  },
+];
+
 /* ---------- the twelve weeks -------------------------------------- */
 
 const outline = (week: number, title: string, phase: string, summary: string, doneWhen: string[]): Week => ({
-  week, title, phase, summary, doneWhen, posters: [], song: "", ready: false, days: [],
+  week, title, phase, summary, doneWhen, cards: [], song: "", ready: false, days: [],
 });
 
 export const WEEKS: Week[] = [
@@ -438,26 +421,47 @@ export const WEEKS: Week[] = [
       "You score 80%+ on degrees 1, 3, 5 after a cadence, in any key",
     ],
     lesson: { chapter: "ch01", file: "ch01-fretboard-scale-degrees.html", items: 12 },
-    posters: [
-      "Kettle — Find them all: every G on strings 6 and 5",
-      "Mirror — Sing it: 1 – 3 – 5 – 3 – 1",
-      "Door — Song of the week: where is home on string 6?",
-      "Desk — Spell it: G major · D major · F major",
-      "Bedside — Three things I learned today",
-    ],
+    cards: week1Cards,
     song: "Your choice: standard tuning, a clear bass line, a song you love.",
     ready: true,
     days: week1Days,
   },
-  outline(2, "Intervals, octave shapes and triads", "Foundations",
-    "Strings 4 and 3, intervals as fretboard shapes (3rds, 4ths, 5ths, octaves), major and minor triads on the top three strings, and degrees 1 to 5 by ear.",
-    ["Name any natural note on strings 6–3", "Play a major and minor triad from any root on strings 3-2-1", "Hear major vs minor triads at 85%+"]),
-  outline(3, "The whole neck and the chords of a key", "Foundations",
-    "Strings 2 and 1, triads on three string sets with inversions, the diatonic chords I ii iii IV V vi vii° in C and G, and all seven degrees by ear.",
-    ["Name any note on the neck in under 2 s", "Spell the seven chords of C and G", "Hear all 7 degrees at 70%+"]),
-  outline(4, "Diatonic chords in five keys", "Foundations",
-    "The chords of D, A, E and F, Roman numerals, bass movement in I–IV–V–vi, and the first monthly exam.",
-    ["Spell any diatonic chord in C G D A E F", "Hear I, IV, V and vi from the bass line", "Monthly exam recorded and compared with Week 0"]),
+  {
+    week: 2,
+    title: "Intervals, octave shapes and triads",
+    phase: "Foundations",
+    summary: "Strings 4 and 3 and the G–B shift, five intervals as movable shapes, major and minor triads on the top three strings, and degrees 1 to 5 plus chord quality by ear.",
+    doneWhen: ["Name any natural note on strings 6–3 in under 2 seconds", "Play a major and minor triad from any root on strings 3-2-1", "Hear major vs minor triads at 85%+"],
+    lesson: { chapter: "ch02", file: "ch02-intervals-triads.html", items: 12 },
+    cards: week2Cards,
+    song: "A new song with clear major and minor chords — many pop songs alternate the two in the chorus.",
+    ready: true,
+    days: week2Days,
+  },
+  {
+    week: 3,
+    title: "The whole neck and the chords of a key",
+    phase: "Foundations",
+    summary: "Strings 2 and 1, triads in every inversion on four string sets, the seven chords of a major key, key signatures, diminished chords, and all seven degrees by ear.",
+    doneWhen: ["Name any note on the neck in under 2 seconds", "Spell and play the seven chords of C, G and D", "Hear all 7 degrees at 70%+"],
+    lesson: { chapter: "ch03", file: "ch03-whole-neck-chords-of-a-key.html", items: 12 },
+    cards: week3Cards,
+    song: "A song in G, D or C, so its chords come straight from this week's keys.",
+    ready: true,
+    days: week3Days,
+  },
+  {
+    week: 4,
+    title: "Diatonic chords in five keys",
+    phase: "Foundations",
+    summary: "Roman numerals in C, G, D, A, E and F, chord function, hearing progressions from the bass, and the first monthly exam.",
+    doneWhen: ["Say any diatonic chord in C G D A E F within a second", "Name I, IV, V and vi from the bass line", "Monthly exam recorded and compared with Week 0"],
+    lesson: { chapter: "ch04", file: "ch04-diatonic-chords-five-keys.html", items: 12 },
+    cards: week4Cards,
+    song: "A four-chord pop song — almost all of them use I, IV, V and vi.",
+    ready: true,
+    days: week4Days,
+  },
   outline(5, "The neck as a map: CAGED and chord quality", "Harmony & function",
     "Connect triads and scales across five positions, hear diminished chords, start Progression Detective and weekly transcription.",
     ["Play one key's scale and triads in 5 positions", "Identify 4-chord diatonic progressions at 80%", "Transcribe one song's chords"]),

@@ -5,7 +5,7 @@
 import { STARTER_CARDS } from "@/content/weeks";
 import { WEEKS } from "@/content/weeks";
 import { DAY_NAMES } from "@/components/bits";
-import { fretsOf, majorScale, noteAt, pcOf } from "./theory";
+import { fretsOf, noteAt, pcOf } from "./theory";
 
 const IN = 72;
 const INK = "#1f1f1d";
@@ -187,7 +187,7 @@ function miniFrets(x: number, y: number, w: number, pc: number, strings: number[
   // a two-string strip: evenly spaced, the answer marked
   const b: string[] = [];
   const fx = (n: number) => x + 16 + (n / frets) * (w - 16);
-  strings.forEach((s, i) => {
+  [...strings].sort((a, b) => a - b).forEach((s, i) => {
     const sy = y + i * 22;
     b.push(t(x, sy + 3.5, String(s), { size: 9, fill: MUTED }));
     b.push(ln(x + 16, sy, x + w, sy, "#55534d", 1));
@@ -200,34 +200,23 @@ function miniFrets(x: number, y: number, w: number, pc: number, strings: number[
   return b.join("");
 }
 
-function week1Cards() {
+/** A week's five fold-over cards, two per letter page. */
+function weekCards(n: number) {
+  const week = WEEKS.find((w) => w.week === n)!;
   const W = 8.5 * IN, H = 11 * IN, cw = W - 72, ch = 4.4 * IN, x = 36;
-  const g = pcOf("G");
-  const cards = [
-    tent(x, 0, cw, ch, "Kettle · find them all", "Every G on strings 6 and 5",
-      t(x + 18, ch / 2 + 82, "Picture the neck. Find each one before the water boils.", { size: 11, fill: "#3d3c38" }),
-      t(x + 18, 50, "Frets 0–12: string 6 fret 3 · string 5 fret 10", { size: 12, weight: 600 }) + miniFrets(x + 18, 74, cw - 60, g, [5, 6])),
-    tent(x, 0, cw, ch, "Mirror · sing it", "1 – 3 – 5 – 3 – 1",
-      t(x + 18, ch / 2 + 82, "Hum it before brushing. Start on any comfortable note.", { size: 11, fill: "#3d3c38" }),
-      t(x + 18, 50, "do – mi – sol – mi – do. In C: C E G E C.", { size: 12, weight: 600 }) +
-      t(x + 18, 72, "Check the 3 with a tuner sometimes — it is the one most people sing flat.", { size: 10.5, fill: "#3d3c38" })),
-    tent(x, 0, cw, ch, "Door · song of the week", "Where is home on string 6?",
-      t(x + 18, ch / 2 + 82, "Hum the song's home note on the way out. Find the fret by tonight.", { size: 11, fill: "#3d3c38" }),
-      t(x + 18, 50, "Song: ______________________________", { size: 12 }) +
-      t(x + 18, 78, "Home note: _______   string 6 fret ____   string 5 fret ____", { size: 12 })),
-    tent(x, 0, cw, ch, "Desk · spell it", "G major · D major · F major",
-      t(x + 18, ch / 2 + 82, "One letter per degree. Spell all three before opening the laptop.", { size: 11, fill: "#3d3c38" }),
-      ["G", "D", "F"].map((r, i) => t(x + 18, 52 + i * 22, `${r} major:  ${majorScale(r).join("  ")}`, { size: 12.5, weight: i === 2 ? 600 : 500 })).join("")),
-    tent(x, 0, cw, ch, "Bedside · evening recall", "Three things I learned today",
-      t(x + 18, ch / 2 + 82, "No peeking. Then one sound you can still hear in your head.", { size: 11, fill: "#3d3c38" }),
-      t(x + 18, 50, "Lights out at ______.", { size: 12, weight: 600 }) +
-      t(x + 18, 72, "Replay today's hardest bit once, slowly, in your head.", { size: 10.5, fill: "#3d3c38" })),
-  ];
-  // two cards per letter page
+  const cards = week.cards.map((c) => {
+    const lines = c.answer.map((l, i) => t(x + 18, 50 + i * 21, l, { size: c.answer.length > 2 ? 11 : 12, weight: i === 0 ? 600 : 500 })).join("");
+    const fb = c.fretboard ? miniFrets(x + 18, 50 + c.answer.length * 21 + 14, cw - 60, pcOf(c.fretboard.note), c.fretboard.strings) : "";
+    return tent(x, 0, cw, ch, `${c.place} · ${c.kind}`, c.title,
+      t(x + 18, ch / 2 + 82, c.hint, { size: 11, fill: "#3d3c38" }),
+      lines + fb);
+  });
   const pages: string[] = [];
   for (let i = 0; i < cards.length; i += 2) {
-    const pair = cards.slice(i, i + 2).map((c, k) => `<g transform="translate(0 ${36 + k * (ch + 30)})">${c}</g>`).join("");
-    pages.push(svg(W, H, pair + t(W / 2, H - 24, "Cut on the dotted lines, fold on the dashed line, print side out.", { size: 8.5, fill: MUTED, anchor: "middle" }), "Week 1 prompt cards"));
+    const pair = cards.slice(i, i + 2).map((cd, k) => `<g transform="translate(0 ${36 + k * (ch + 30)})">${cd}</g>`).join("");
+    pages.push(svg(W, H, pair +
+      t(36, 22, `WEEK ${n} PROMPT CARDS`, { size: 8, fill: MUTED, ls: 2, weight: 600 }) +
+      t(W / 2, H - 24, "Cut on the dotted lines, fold on the dashed line, print side out.", { size: 8.5, fill: MUTED, anchor: "middle" }), `Week ${n} prompt cards`));
   }
   return pages.join('<div class="pb"></div>');
 }
@@ -271,7 +260,14 @@ const starterCards = () => {
 export const POSTERS: Poster[] = [
   { id: "fretboard-blank", title: "Blank fretboard (dry-erase)", paper: "11 × 17 in (A3), landscape — laminate it", page: "17in 11in", where: "Practice corner, eye level", body: blankFretboard },
   { id: "session-card", title: "Session card", paper: "Letter, portrait — laminate it", page: "8.5in 11in", where: "On the music stand", body: sessionCard },
-  { id: "week-01-cards", title: "Week 1 prompt cards (5)", paper: "Letter, 3 sheets — cut and fold", page: "8.5in 11in", where: "Kettle · mirror · door · desk · bedside", body: week1Cards },
+  ...WEEKS.filter((w) => w.ready && w.cards.length).map((w): Poster => ({
+    id: `week-${String(w.week).padStart(2, "0")}-cards`,
+    title: `Week ${w.week} prompt cards (5)`,
+    paper: "Letter, 3 sheets — cut and fold",
+    page: "8.5in 11in",
+    where: "Kettle · mirror · door · desk · bedside",
+    body: () => weekCards(w.week),
+  })),
   { id: "progress-grid", title: "12-week progress wall", paper: "Letter, landscape", page: "11in 8.5in", where: "Practice corner or hallway", body: progressGrid },
   { id: "answer-key", title: "Fretboard answer key", paper: "Letter, landscape", page: "11in 8.5in", where: "In a drawer — for checking only", body: answerKey },
   { id: "anki-starter", title: "Anki starter cards list", paper: "Letter, portrait", page: "8.5in 11in", where: "Beside you while adding cards", body: starterCards },

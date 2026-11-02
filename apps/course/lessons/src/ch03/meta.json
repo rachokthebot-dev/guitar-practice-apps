@@ -1,0 +1,53 @@
+{
+ "id": "ch03",
+ "file": "ch03-whole-neck-chords-of-a-key.html",
+ "title": "Week 03 — The whole neck and the chords of a key",
+ "desc": "Strings 2 and 1, triad inversions on every string set, the seven chords of a major key, key signatures, and hearing all seven degrees.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Week 03",
+ "h1": "Every note, every inversion, <em>seven</em> chords",
+ "intro": "The map is finished this week, triads move all over the neck, and the seven chords that most songs in a key are built from appear — all from stacking thirds on the scale. Read a chunk, do its guitar task, then answer the checkpoint.",
+ "stats": "4 chunks · 2 live models · 4 checkpoints · 10-question quiz",
+ "herotag": "the chords of a key",
+ "herosub": "the same pattern in every major key",
+ "next": "Next: <strong>Week 04 — Diatonic chords in five keys</strong>",
+ "toc": [
+  [
+   "c1",
+   "Strings 2 & 1",
+   "01"
+  ],
+  [
+   "c2",
+   "Inversions",
+   "02"
+  ],
+  [
+   "c3",
+   "Chords of a key",
+   "03"
+  ],
+  [
+   "c4",
+   "Signatures, 6 & 7, dim",
+   "04"
+  ],
+  [
+   "quiz",
+   "Chapter quiz",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 150\" role=\"img\" aria-label=\"The seven chords of C major: C, Dm, Em, F, G, Am and B diminished, coloured by quality\"><text x=\"10\" y=\"18\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">THE CHORDS OF C MAJOR</text><rect x=\"10\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#D97757\"/><text x=\"27.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#fff\">I</text><text x=\"27.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">C</text><rect x=\"49\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#E3DACC\"/><text x=\"66.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">ii</text><text x=\"66.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Dm</text><rect x=\"88\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#E3DACC\"/><text x=\"105.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">iii</text><text x=\"105.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Em</text><rect x=\"127\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#D97757\"/><text x=\"144.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#fff\">IV</text><text x=\"144.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">F</text><rect x=\"166\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#D97757\"/><text x=\"183.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#fff\">V</text><text x=\"183.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">G</text><rect x=\"205\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#E3DACC\"/><text x=\"222.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">vi</text><text x=\"222.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Am</text><rect x=\"244\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#F6F2EA\"/><rect x=\"244.75\" y=\"34.75\" width=\"33.5\" height=\"68.5\" rx=\"6\" fill=\"none\" stroke=\"#3D3D3A\" stroke-dasharray=\"2 2\"/><text x=\"261.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">vii°</text><text x=\"261.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">B°</text><rect x=\"10\" y=\"122\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#D97757\"/><text x=\"25\" y=\"131\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#3D3D3A\">major</text><rect x=\"92\" y=\"122\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#E3DACC\"/><text x=\"107\" y=\"131\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#3D3D3A\">minor</text><rect x=\"174\" y=\"122\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#F6F2EA\" stroke=\"#3D3D3A\" stroke-dasharray=\"2 1.5\"/><text x=\"189\" y=\"131\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#3D3D3A\">diminished</text></svg>"
+}

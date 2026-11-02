@@ -104,9 +104,11 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
               <div className="p-5 rounded-3xl bg-card border border-border">
                 <h2 className="font-semibold flex items-center gap-2"><PushPinIcon className="size-5" /> This week's prompt cards</h2>
                 <ul className="mt-3 space-y-2 text-sm">
-                  {week.posters.map((x) => <li key={x}>{x}</li>)}
+                  {week.cards.map((c) => (
+                    <li key={c.place}><span className="font-semibold">{c.place}</span> <span className="text-muted-foreground">· {c.kind}:</span> {c.title}</li>
+                  ))}
                 </ul>
-                <Link href="/posters" className="inline-block mt-3 text-sm font-semibold text-primary">Print them →</Link>
+                <a href={`/course/print/week-${String(week.week).padStart(2, "0")}-cards`} className="inline-block mt-3 text-sm font-semibold text-primary">Print this week's cards →</a>
               </div>
               <div className="p-5 rounded-3xl bg-card border border-border">
                 <h2 className="font-semibold flex items-center gap-2"><MusicNoteIcon className="size-5" /> Song of the week</h2>

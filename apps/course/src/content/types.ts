@@ -31,6 +31,17 @@ export interface Day {
   blocks: Block[];
 }
 
+/** A fold-over prompt card for one place in the house: question in front, answer behind. */
+export interface Card {
+  place: string; // "Kettle"
+  kind: string; // "Find them all"
+  title: string; // the question, big
+  hint: string; // one line under it
+  answer: string[]; // lines on the back
+  /** Draw a mini fretboard on the back marking this note on these strings (frets 0–12). */
+  fretboard?: { note: string; strings: number[] };
+}
+
 export interface Week {
   week: number; // 1–12
   title: string;
@@ -38,7 +49,7 @@ export interface Week {
   summary: string;
   doneWhen: string[];
   lesson?: { chapter: string; file: string; items: number };
-  posters: string[];
+  cards: Card[];
   song: string;
   /** False until the week's day modules are written. */
   ready: boolean;

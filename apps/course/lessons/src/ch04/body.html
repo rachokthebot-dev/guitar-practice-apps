@@ -1,0 +1,197 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Roman numerals: one progression, every key</h2><span class="count">chunk 1 of 4</span></div>
+  <p class="sec-intro">Musicians write progressions as positions in the key, not as letters. Learn a progression once and it works in all twelve keys.</p>
+  <div class="sec-body">
+    <p>
+      “I – V – vi – IV” is G D Em C in G, C G Am F in C, and E B C♯m A in E. Same sound, same bass moves, different
+      letters. This week you build the chords of <strong>C, G, D, A, E and F</strong> until they are automatic.
+    </p>
+
+    <div class="applet" id="ap-pg">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Any progression in any key</div>
+      <div class="ap-sub">numeral → the key’s chord on that degree · bass = each chord’s root</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="pg-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Key</span><span class="cv" id="pg-k-v">G major</span></div>
+            <input type="range" id="pg-k" min="0" max="5" step="1" value="1">
+            <div class="ch">C, G, D, A, E, F — this week’s six keys.</div>
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Progression</span><span class="cv" id="pg-p-v">I – V – vi – IV</span></div>
+            <input type="range" id="pg-p" min="0" max="4" step="1" value="1">
+          </div>
+          <div class="ctrl">
+            <button class="btn ghost" id="pg-play" type="button">▶ Play it</button>
+            <a class="btn ghost" id="pg-link" href="/chordcraft">Open in ChordCraft ↗</a>
+          </div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Chords</div><div class="rv" id="pg-ro-chords">—</div></div>
+            <div class="ro"><div class="rl">Bass notes</div><div class="rv" id="pg-ro-bass">—</div></div>
+            <div class="ro"><div class="rl">Bass degrees</div><div class="rv" id="pg-ro-deg">—</div></div>
+            <div class="ro good"><div class="rl">Bass moves (semitones)</div><div class="rv" id="pg-ro-moves">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="pg-note"></p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">Play I – V – vi – IV in G with any shapes you know, then in D, saying the chord names <strong>before</strong> each change. Then play only the bass notes on strings 6 and 5 and sing the degree numbers.</p>
+    </div>
+    <div class="check" id="ck1"><span class="tag">checkpoint 01</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Numerals to chords · answer from memory</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Function: home, away, tension</h2><span class="count">chunk 2 of 4</span></div>
+  <p class="sec-intro">The seven chords fall into three jobs. Knowing the job tells you what usually comes next.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Function</th><th>Chords</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tonic</strong></td><td>I (also vi, iii)</td><td>Rest. Home.</td></tr>
+        <tr><td><strong>Predominant</strong></td><td>IV, ii</td><td>Moves away from home, usually toward V.</td></tr>
+        <tr><td><strong>Dominant</strong></td><td>V (also vii°)</td><td>Tension that wants to resolve to I.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The common pattern is <strong>tonic → predominant → dominant → tonic</strong>: I – IV – V – I, or ii – V – I. Pop songs also loop chords without resolving, which is part of why they feel endless.</p>
+
+    <div class="applet" id="ap-fn">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Why chords share a job</div>
+      <div class="ap-sub">count the notes each chord shares with I and with V</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="fn-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Key</span><span class="cv" id="fn-k-v">C major</span></div>
+            <input type="range" id="fn-k" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Chord</span><span class="cv" id="fn-d-v">vi</span></div>
+            <input type="range" id="fn-d" min="1" max="7" step="1" value="6">
+          </div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Chord</div><div class="rv" id="fn-ro-chord">—</div></div>
+            <div class="ro hero"><div class="rl">Function</div><div class="rv" id="fn-ro-fn">—</div></div>
+            <div class="ro"><div class="rl">Notes shared with I</div><div class="rv" id="fn-ro-i">—</div></div>
+            <div class="ro good"><div class="rl">Notes shared with V</div><div class="rv" id="fn-ro-v">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="fn-note"></p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">In C, play I – IV – V – I, then swap the last chord for vi: C – F – G – Am. Hear the “deceptive” landing. Then play ii – V – I (Dm – G – C).</p>
+    </div>
+    <div class="check" id="ck2"><span class="tag">checkpoint 02</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Function · plus a callback</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Hearing progressions from the bass</h2><span class="count">chunk 3 of 4</span></div>
+  <p class="sec-intro">The bass line is the fastest way into a progression: it plays the roots, so its degrees are the numerals.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Move from I</th><th>Bass goes</th><th>Sounds like</th></tr></thead>
+      <tbody>
+        <tr><td>I → IV</td><td>up a 4th (or down a 5th)</td><td>opening up, leaving home</td></tr>
+        <tr><td>I → V</td><td>up a 5th (or down a 4th)</td><td>lifting, unresolved</td></tr>
+        <tr><td>I → vi</td><td>down a minor 3rd</td><td>stepping into a darker room</td></tr>
+        <tr><td>V → I</td><td>down a 5th (or up a 4th)</td><td>landing</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Bass-first listening</div>
+      <p>Hum the bass line along with the record. Sing each bass note’s degree against home (the 1 you found in Week 1). The degrees are the Roman numerals; then check whether each chord is major or minor — in a major key, vi, ii and iii will be minor.</p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">Put on this week’s song. Hum its bass for one chorus, find the bass notes on strings 6 and 5, and write down their degrees. Then guess the numerals.</p>
+    </div>
+    <div class="check" id="ck3"><span class="tag">checkpoint 03</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Bass lines and numerals</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>The first monthly exam</h2><span class="count">chunk 4 of 4</span></div>
+  <p class="sec-intro">Four weeks in. A short recorded exam and the five benchmarks show what has actually changed — which is often more than it feels like.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Part</th><th>What you do</th><th>Record</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Name 10 notes anywhere on the neck, aloud</td><td>video</td></tr>
+        <tr><td>2</td><td>Play I – IV – V – I in G, D and F, naming each chord first</td><td>video</td></tr>
+        <tr><td>3</td><td>Sing 1–7–1 and 5–3–1 over a drone</td><td>video + tuner cents</td></tr>
+        <tr><td>4</td><td>ChordCraft: 10 degrees (all 7) and 10 chords (maj/min/dim)</td><td>scores</td></tr>
+        <tr><td>5</td><td>Find the key and the numerals of an unheard song’s chorus</td><td>written answer</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card trap">
+      <div class="label">Compare fairly</div>
+      <p>Same conditions as the Week 0 baseline: same room, same time of day, warmed up the same way. Watch the two videos back to back. Your sense of progress is unreliable; the recording is not.</p>
+    </div>
+    <div class="check" id="ck4"><span class="tag">checkpoint 04</span>
+      <div class="ck-h">Last checkpoint</div>
+      <div class="ck-s">The exam · plus callbacks from the whole month</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Chapter quiz</h2><span class="count">10 questions</span></div>
+  <p class="sec-intro">Shuffled across the month so far. Take it on Day 5, cold.</p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">graded</span>
+      <div class="ck-h">Weeks 1–4, shuffled</div>
+      <div class="ck-s">no feedback until you submit</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>What’s computed, and what isn’t</h2></div>
+  <p class="sec-intro">The honest boundary:</p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Model</th><th>Genuinely computed</th><th>Assumed / simplified</th></tr></thead>
+      <tbody>
+        <tr><td>Progressions</td><td>Each numeral’s chord in the key; the bass notes; each bass move the short way round.</td><td>Five common progressions, six keys, triads only. Playback is a simple synth.</td></tr>
+        <tr><td>Function</td><td>The notes each chord shares with I and with V.</td><td>The three function labels are the standard teaching grouping, not something the model derives. iii is often treated as a weak tonic or as leading to vi.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Copy missed items as a prompt</button>
+        <button class="btn ghost" id="btn-reset">Reset chapter progress</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>
