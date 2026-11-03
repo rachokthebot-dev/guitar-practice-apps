@@ -1,0 +1,53 @@
+{
+ "id": "ch11",
+ "file": "ch11-secondary-dominants-licks.html",
+ "title": "Week 11 — Secondary dominants and lick vocabulary",
+ "desc": "V7/V and friends: dominant 7ths that turn any chord into a temporary home, their outside notes, hearing them, and learning licks as degrees in three keys.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Week 11",
+ "h1": "Every chord can have its <em>own</em> V",
+ "intro": "Put a chord’s own dominant 7th in front of it and the music leans toward it like home. This week: secondary dominants in every key, how to spot them by ear, and building lick vocabulary that works in any key.",
+ "stats": "4 chunks · 2 live models · 4 checkpoints · 10-question quiz",
+ "herotag": "secondary dominants",
+ "herosub": "the five V7s of C",
+ "next": "Next: <strong>Week 12 — Improvising on the changes, and the final exam</strong>",
+ "toc": [
+  [
+   "c1",
+   "V of V",
+   "01"
+  ],
+  [
+   "c2",
+   "All over the key",
+   "02"
+  ],
+  [
+   "c3",
+   "Licks in any key",
+   "03"
+  ],
+  [
+   "c4",
+   "Hearing them",
+   "04"
+  ],
+  [
+   "quiz",
+   "Chapter quiz",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 162\" role=\"img\" aria-label=\"The secondary dominants of C major: A7 to D minor, B7 to E minor, C7 to F, D7 to G and E7 to A minor, with their outside notes\"><text x=\"8\" y=\"16\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">EVERY CHORD OF C CAN HAVE ITS OWN V7</text><rect x=\"10\" y=\"26\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"38\" y=\"40\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">A7</text><line x1=\"70\" y1=\"36\" x2=\"102\" y2=\"36\" stroke=\"#3D3D3A\" stroke-width=\"1.3\"/><polygon points=\"102,32 102,40 108,36\" fill=\"#3D3D3A\"/><rect x=\"112\" y=\"26\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#E3DACC\"/><text x=\"140\" y=\"40\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#3D3D3A\">Dm</text><text x=\"180\" y=\"40\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#B85C3E\">+ C♯</text><rect x=\"10\" y=\"51\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"38\" y=\"65\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">B7</text><line x1=\"70\" y1=\"61\" x2=\"102\" y2=\"61\" stroke=\"#3D3D3A\" stroke-width=\"1.3\"/><polygon points=\"102,57 102,65 108,61\" fill=\"#3D3D3A\"/><rect x=\"112\" y=\"51\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#E3DACC\"/><text x=\"140\" y=\"65\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#3D3D3A\">Em</text><text x=\"180\" y=\"65\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#B85C3E\">+ D♯ F♯</text><rect x=\"10\" y=\"76\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"38\" y=\"90\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">C7</text><line x1=\"70\" y1=\"86\" x2=\"102\" y2=\"86\" stroke=\"#3D3D3A\" stroke-width=\"1.3\"/><polygon points=\"102,82 102,90 108,86\" fill=\"#3D3D3A\"/><rect x=\"112\" y=\"76\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#E3DACC\"/><text x=\"140\" y=\"90\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#3D3D3A\">F</text><text x=\"180\" y=\"90\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#B85C3E\">+ B♭</text><rect x=\"10\" y=\"101\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"38\" y=\"115\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">D7</text><line x1=\"70\" y1=\"111\" x2=\"102\" y2=\"111\" stroke=\"#3D3D3A\" stroke-width=\"1.3\"/><polygon points=\"102,107 102,115 108,111\" fill=\"#3D3D3A\"/><rect x=\"112\" y=\"101\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#E3DACC\"/><text x=\"140\" y=\"115\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#3D3D3A\">G</text><text x=\"180\" y=\"115\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#B85C3E\">+ F♯</text><rect x=\"10\" y=\"126\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"38\" y=\"140\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">E7</text><line x1=\"70\" y1=\"136\" x2=\"102\" y2=\"136\" stroke=\"#3D3D3A\" stroke-width=\"1.3\"/><polygon points=\"102,132 102,140 108,136\" fill=\"#3D3D3A\"/><rect x=\"112\" y=\"126\" width=\"56\" height=\"20\" rx=\"5\" fill=\"#E3DACC\"/><text x=\"140\" y=\"140\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#3D3D3A\">Am</text><text x=\"180\" y=\"140\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#B85C3E\">+ G♯</text><text x=\"8\" y=\"156\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">clay: the note(s) from outside C major</text></svg>"
+}

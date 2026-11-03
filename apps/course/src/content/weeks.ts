@@ -7,6 +7,10 @@ import { week5Cards, week5Days } from "./week05";
 import { week6Cards, week6Days } from "./week06";
 import { week7Cards, week7Days } from "./week07";
 import { week8Cards, week8Days } from "./week08";
+import { week9Cards, week9Days } from "./week09";
+import { week10Cards, week10Days } from "./week10";
+import { week11Cards, week11Days } from "./week11";
+import { week12Cards, week12Days } from "./week12";
 import { fretsOf, majorScale, pcOf } from "@/lib/theory";
 
 const L1 = (day: number, part: string) => lessonPart("ch01-fretboard-scale-degrees.html", 1, day, part);
@@ -408,10 +412,6 @@ const week1Cards: Card[] = [
 
 /* ---------- the twelve weeks -------------------------------------- */
 
-const outline = (week: number, title: string, phase: string, summary: string, doneWhen: string[]): Week => ({
-  week, title, phase, summary, doneWhen, cards: [], song: "", ready: false, days: [],
-});
-
 export const WEEKS: Week[] = [
   {
     week: 1,
@@ -514,18 +514,54 @@ export const WEEKS: Week[] = [
     ready: true,
     days: week8Days,
   },
-  outline(9, "Modes as colours: Dorian and Mixolydian", "Colour & vocabulary",
-    "Hear the ♮6 of Dorian and the ♭7 of Mixolydian over a drone; the parent-scale view as a check.",
-    ["Identify Dorian vs Mixolydian vamps by ear", "Improvise over each, landing on its colour note"]),
-  outline(10, "Lydian, Phrygian and borrowed chords", "Colour & vocabulary",
-    "The ♯4 and ♭2 colours; borrowed chords ♭VII and iv in pop and rock.",
-    ["Spot ♭VII and iv in songs by ear", "Name the mode of a drone vamp"]),
-  outline(11, "Secondary dominants and lick vocabulary", "Colour & vocabulary",
-    "V/V and V/vi, ♭VI, and a lick a week learned in three keys from LickBank.",
-    ["Hear a secondary dominant resolve", "Play this week's lick in 3 keys"]),
-  outline(12, "Improvising on the changes, and the final exam", "Colour & vocabulary",
-    "Target 3rds and 7ths on chord changes over ChordCraft backing, then the final benchmarks and the recorded exam.",
-    ["Land on 3rds and 7ths on the changes, recorded", "Final exam compared with Weeks 0, 4 and 8"]),
+  {
+    week: 9,
+    title: "Modes as colours: Dorian and Mixolydian",
+    phase: "Colour & vocabulary",
+    summary: "What a mode is, Dorian's raised 6, Mixolydian's lowered 7, their two-chord vamps, and naming them by ear over a drone.",
+    doneWhen: ["Spell Dorian and Mixolydian on any home note", "Play the i – IV and I – ♭VII vamps and solo over them", "Tell Dorian from Mixolydian by ear at 80%"],
+    lesson: { chapter: "ch09", file: "ch09-dorian-mixolydian.html", items: 12 },
+    cards: week9Cards,
+    song: "A modal rock, funk or folk tune that sits on a two-chord vamp.",
+    ready: true,
+    days: week9Days,
+  },
+  {
+    week: 10,
+    title: "Lydian, Phrygian and borrowed chords",
+    phase: "Colour & vocabulary",
+    summary: "Lydian's raised 4, Phrygian's lowered 2, and chords borrowed from the parallel minor: ♭III, iv, ♭VI and ♭VII.",
+    doneWhen: ["Name four modes by ear at 70%", "Spell C's and G's four borrowed chords", "Spot a borrowed chord in a song by ear"],
+    lesson: { chapter: "ch10", file: "ch10-lydian-phrygian-borrowed.html", items: 12 },
+    cards: week10Cards,
+    song: "A major-key song with one darker, borrowed chord.",
+    ready: true,
+    days: week10Days,
+  },
+  {
+    week: 11,
+    title: "Secondary dominants and lick vocabulary",
+    phase: "Colour & vocabulary",
+    summary: "Dominant 7ths that make any chord a temporary home, their outside notes, hearing them, and licks learned as degrees in three keys.",
+    doneWhen: ["Spell the five secondary dominants of C and G", "Name a secondary dominant by its target, by ear", "Play this week's lick in three keys, recorded"],
+    lesson: { chapter: "ch11", file: "ch11-secondary-dominants-licks.html", items: 12 },
+    cards: week11Cards,
+    song: "A song with a surprising major or dominant chord.",
+    ready: true,
+    days: week11Days,
+  },
+  {
+    week: 12,
+    title: "Improvising on the changes, and the final exam",
+    phase: "Colour & vocabulary",
+    summary: "Target lines of 3rds and 7ths, approach notes, phrasing, the final recorded exam, and a plan for after the course.",
+    doneWhen: ["Land on 3rds and 7ths on the changes, recorded", "Use enclosures and space in a two-minute solo", "Final exam compared with Weeks 0, 4 and 8"],
+    lesson: { chapter: "ch12", file: "ch12-improvising-final.html", items: 12 },
+    cards: week12Cards,
+    song: "Your favourite song from the twelve weeks.",
+    ready: true,
+    days: week12Days,
+  },
 ];
 
 export const weekByNumber = (n: number) => WEEKS.find((w) => w.week === n);

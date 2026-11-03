@@ -1,0 +1,189 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Borrowing a dominant: V of V</h2><span class="count">chunk 1 of 4</span></div>
+  <p class="sec-intro">Any chord of the key can be made to feel like a temporary home by putting its own dominant 7th in front of it.</p>
+  <div class="sec-body">
+    <p>
+      In C, the V chord is G. G’s own dominant is <strong>D7</strong> (D F♯ A C). Play C – D7 – G and the F♯ — not in C
+      major — pulls up into G exactly like a leading tone. That D7 is a <strong>secondary dominant</strong>, written
+      <strong>V7/V</strong> (“five of five”).
+    </p>
+    <div class="card accent">
+      <div class="label">The recipe</div>
+      <p>Pick a target chord. Go up a perfect 5th from its root. Build a <strong>dominant 7th</strong> there. Its 3rd is a half step below the target’s root.</p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">Play C – D7 – G – C with seventh grips (D7 root on string 5, fret 5: x 5 7 5 7 x). Then C – G – G (no D7) and compare: hear the F♯ pull.</p>
+    </div>
+    <div class="check" id="ck1"><span class="tag">checkpoint 01</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">V of V · answer from memory</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Secondary dominants all over the key</h2><span class="count">chunk 2 of 4</span></div>
+  <p class="sec-intro">ii, iii, IV, V and vi can each get their own dominant. In C: A7 → Dm, B7 → Em, C7 → F, D7 → G, E7 → Am.</p>
+  <div class="sec-body">
+
+    <div class="applet" id="ap-sd">
+      <span class="tag">model · live</span>
+      <div class="ap-title">The dominant of any chord in the key</div>
+      <div class="ap-sub">a perfect 5th above the target · dominant 7th · outside notes marked</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="sd-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Key</span><span class="cv" id="sd-k-v">C major</span></div>
+            <input type="range" id="sd-k" min="0" max="4" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Target</span><span class="cv" id="sd-t-v">V</span></div>
+            <input type="range" id="sd-t" min="0" max="4" step="1" value="3">
+            <div class="ch">ii, iii, IV, V, vi.</div>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="sd-play" type="button">▶ I → V7/x → x</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Secondary dominant</div><div class="rv" id="sd-ro-name">—</div></div>
+            <div class="ro"><div class="rl">Notes</div><div class="rv" id="sd-ro-notes">—</div></div>
+            <div class="ro good"><div class="rl">From outside the key</div><div class="rv" id="sd-ro-out">—</div></div>
+            <div class="ro"><div class="rl">Resolves to</div><div class="rv" id="sd-ro-to">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="sd-note"></p>
+    </div>
+    <div class="card trap">
+      <div class="label">The mistake to avoid</div>
+      <p><strong>Writing E7 in C as “III”.</strong> Its job is to lead to vi, so it is V7/vi. Naming it by its target tells you what to expect next.</p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">In C: C – E7 – Am, then C – A7 – Dm – G7 – C. Sing the outside note of each secondary dominant (G♯, then C♯) and hear it rise a half step.</p>
+    </div>
+    <div class="check" id="ck2"><span class="tag">checkpoint 02</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Secondary dominants · plus a callback</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>A lick in three keys</h2><span class="count">chunk 3 of 4</span></div>
+  <p class="sec-intro">Vocabulary sticks when you store it as degrees, not frets. Then every lick works in every key.</p>
+  <div class="sec-body">
+
+    <div class="applet" id="ap-lk">
+      <span class="tag">model · live</span>
+      <div class="ap-title">One lick, any key</div>
+      <div class="ap-sub">degrees → notes in the key → a fingering inside one position (string:fret)</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="lk-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Key</span><span class="cv" id="lk-k-v">G major</span></div>
+            <input type="range" id="lk-k" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Lick</span><span class="cv" id="lk-l-v">Pentatonic climb</span></div>
+            <input type="range" id="lk-l" min="0" max="2" step="1" value="0">
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="lk-play" type="button">▶ Play it</button></div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Degrees</div><div class="rv" id="lk-ro-deg">—</div></div>
+            <div class="ro hero"><div class="rl">Notes</div><div class="rv" id="lk-ro-notes">—</div></div>
+            <div class="ro good"><div class="rl">Fingering</div><div class="rv" id="lk-ro-pos">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="lk-note"></p>
+    </div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Step</th><th>With LickBank</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Clip a short phrase (2–4 seconds) from a recording you love.</td></tr>
+        <tr><td>2</td><td>Sing it, then work out its degrees against the song’s key.</td></tr>
+        <tr><td>3</td><td>Play it in the original key, then in two others, from the degrees.</td></tr>
+        <tr><td>4</td><td>Use it once in an improvisation the same day.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">Play “Land on the 3rd” in G, A and C using the model’s fingerings, then without looking.</p>
+    </div>
+    <div class="check" id="ck3"><span class="tag">checkpoint 03</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Licks in any key</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Hearing secondary dominants</h2><span class="count">chunk 4 of 4</span></div>
+  <p class="sec-intro">The cue: a major or dominant chord where the key would give you a minor one, with a note that pulls up a half step.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>You expect (in C)</th><th>You hear instead</th><th>It is</th></tr></thead>
+      <tbody>
+        <tr><td>Dm (ii)</td><td>D7, then G</td><td>V7/V</td></tr>
+        <tr><td>Em (iii)</td><td>E7, then Am</td><td>V7/vi</td></tr>
+        <tr><td>Am (vi)</td><td>A7, then Dm</td><td>V7/ii</td></tr>
+        <tr><td>C (I)</td><td>C7, then F</td><td>V7/IV</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card">
+      <div class="label">What the Week 11 benchmark asks</div>
+      <p>Progressions (hard), sevenths, melodies, and transcription. Plus: this week’s lick played in three keys, recorded.</p>
+    </div>
+    <div class="check" id="ck4"><span class="tag">checkpoint 04</span>
+      <div class="ck-h">Last checkpoint</div>
+      <div class="ck-s">Hearing secondary dominants · plus callbacks</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Chapter quiz</h2><span class="count">10 questions</span></div>
+  <p class="sec-intro">Shuffled across the week. Take it on Day 5, cold.</p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">graded</span>
+      <div class="ck-h">All of Week 11, shuffled</div>
+      <div class="ck-s">no feedback until you submit</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>What’s computed, and what isn’t</h2></div>
+  <p class="sec-intro">The honest boundary:</p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Model</th><th>Genuinely computed</th><th>Assumed / simplified</th></tr></thead>
+      <tbody>
+        <tr><td>Secondary dominants</td><td>The dominant 7th a perfect 5th above each target, spelled; the notes outside the key; the half-step pull.</td><td>Five targets (vii° is not tonicised); dominant 7ths only.</td></tr>
+        <tr><td>Lick transposer</td><td>Each lick note spelled in the key; a fingering inside frets root−1 to root+4, moving to higher strings only.</td><td>Three short example licks written for the course. Pitches only — no rhythm. Other fingerings are equally valid.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Copy missed items as a prompt</button>
+        <button class="btn ghost" id="btn-reset">Reset chapter progress</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>

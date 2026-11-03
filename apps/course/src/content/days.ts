@@ -14,6 +14,7 @@ export const playProgression = (key: string, numerals: string, bpm = 80, level?:
   `/chordcraft?key=${key}&prog=${numerals}&bpm=${bpm}${level ? `&level=${level}` : ""}`;
 export const melodyEar = (len: number, top: 5 | 8, keys?: string, timbre?: string) =>
   `/chordcraft/ear-training?mode=melody&len=${len}&top=${top}${keys ? `&keys=${keys}` : ""}${timbre ? `&timbre=${timbre}` : ""}`;
+export const modesEar = (set: string, timbre?: string) => `/chordcraft/ear-training?mode=modes&set=${set}${timbre ? `&timbre=${timbre}` : ""}`;
 export const metro = (bpm: number, timerSec: number) => `/metronome?bpm=${bpm}&timer=${timerSec}`;
 export const DRILL: Link = { label: "Random positions", href: "/course/benchmarks#drill" };
 
@@ -122,11 +123,12 @@ export function integrationDay(goal: string, songSteps: string[], recordStep: st
 
 /** Day 7: Anki only, then the weekly review. */
 export function restDay(week: number, benchmarkSteps: string[], extra?: Block[]): Day {
+  const last = week === 12;
   return {
     day: 7,
     kind: "rest",
     title: "Rest day and weekly review",
-    goal: `Reviews only, then plan Week ${week + 1}`,
+    goal: last ? "Reviews, the final exam, and what comes next" : `Reviews only, then plan Week ${week + 1}`,
     blocks: [
       { ...anki(), steps: ["Due cards only, under 10 minutes. No new cards today."] },
       ...(extra ?? []),
@@ -137,22 +139,30 @@ export function restDay(week: number, benchmarkSteps: string[], extra?: Block[])
         steps: benchmarkSteps,
         links: [{ label: "Benchmarks", href: "/course/benchmarks" }],
       },
-      {
-        id: "rotate",
-        title: "Rotate the posters",
-        minutes: 6,
-        steps: [
-          `Print Week ${week + 1}'s prompt cards from the Posters page and swap all five.`,
-          "Move Leitner cards and wipe the dry-erase fretboard.",
-          `Choose Week ${week + 1}'s song of the week.`,
-        ],
-        links: [{ label: "Posters", href: "/course/posters" }],
-      },
+      ...(last
+        ? []
+        : [
+            {
+              id: "rotate",
+              title: "Rotate the posters",
+              minutes: 6,
+              steps: [
+                `Print Week ${week + 1}'s prompt cards from the Posters page and swap all five.`,
+                "Move Leitner cards and wipe the dry-erase fretboard.",
+                `Choose Week ${week + 1}'s song of the week.`,
+              ],
+              links: [{ label: "Posters", href: "/course/posters" }],
+            },
+          ]),
       {
         id: "reflect",
         title: "Week reflection",
         minutes: 3,
-        steps: [`In the journal below: the one thing that clicked this week, the one that didn't, and one change for Week ${week + 1}.`],
+        steps: [
+          last
+            ? "In the journal below: what changed most in twelve weeks, the three skills you want to grow next, and the first thing you will practise tomorrow."
+            : `In the journal below: the one thing that clicked this week, the one that didn't, and one change for Week ${week + 1}.`,
+        ],
         journal: true,
       },
     ],

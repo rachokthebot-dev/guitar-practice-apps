@@ -134,3 +134,24 @@ export function cagedPositions(root: string) {
     })
     .sort((a, b) => a.shift - b.shift);
 }
+
+/** A mode's notes, from its parent major scale (Dorian = major from degree 2, …). */
+const MODE_DEGREE: Record<string, number> = { ionian: 0, dorian: 1, phrygian: 2, lydian: 3, mixolydian: 4, aeolian: 5, locrian: 6 };
+const MAJOR_KEYS_BY_PC: Record<number, string> = { 0: "C", 7: "G", 2: "D", 9: "A", 4: "E", 11: "B", 6: "F♯", 1: "D♭", 8: "A♭", 3: "E♭", 10: "B♭", 5: "F" };
+const MAJOR_SEMIS = [0, 2, 4, 5, 7, 9, 11];
+export function modeNotes(tonic: string, mode: keyof typeof MODE_DEGREE) {
+  const deg = MODE_DEGREE[mode];
+  const parent = MAJOR_KEYS_BY_PC[mod12(pcOf(tonic) - MAJOR_SEMIS[deg])];
+  const sc = majorScale(parent);
+  return [...sc.slice(deg), ...sc.slice(0, deg)];
+}
+
+/** The dominant 7th a perfect 5th above `target` — its secondary dominant. */
+export function secondaryDominant(target: string) {
+  const li = LETTERS.indexOf(target[0]);
+  const letter = LETTERS[(li + 4) % 7];
+  let d = mod12(pcOf(target) + 7 - LETTER_PC[letter]);
+  if (d > 6) d -= 12;
+  const root = letter + (d === 1 ? "♯" : d === -1 ? "♭" : "");
+  return root + "7";
+}

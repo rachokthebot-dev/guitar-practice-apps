@@ -575,7 +575,7 @@ footer .k { font-family: var(--serif); font-style: italic; color: var(--g700); f
 <footer>
   <div class="foot-grid">
     <div>
-      <div class="k">Guitar Theory & Ear · Week 08 of 09</div>
+      <div class="k">Guitar Theory & Ear · Week 08 of 13</div>
       <div style="margin-top:6px">Concepts are paraphrased and drilled; no source text, figures or problem sets are reproduced.</div>
     </div>
     <div style="text-align:right">
@@ -943,6 +943,50 @@ function diatonicSevenths(key) {
 }
 
 var PENTA = { major: [0, 2, 4, 7, 9], minor: [0, 3, 5, 7, 10] };
+
+/* ---------- modes, borrowed chords, secondary dominants (Weeks 9–12) */
+
+var MODES = ['ionian', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian'];
+var MODE_NAME = { ionian: 'Ionian', dorian: 'Dorian', phrygian: 'Phrygian', lydian: 'Lydian', mixolydian: 'Mixolydian', aeolian: 'Aeolian', locrian: 'Locrian' };
+var MODE_DEGREE = { ionian: 0, dorian: 1, phrygian: 2, lydian: 3, mixolydian: 4, aeolian: 5, locrian: 6 };
+var MAJOR_KEYS_BY_PC = { 0: 'C', 7: 'G', 2: 'D', 9: 'A', 4: 'E', 11: 'B', 6: 'F♯', 1: 'D♭', 8: 'A♭', 3: 'E♭', 10: 'B♭', 5: 'F' };
+
+/* A mode = its parent major scale, started on another degree. */
+function modeNotes(tonic, mode) {
+  var deg = MODE_DEGREE[mode];
+  var parentPc = mod12(pcOf(tonic) - MAJOR_DEGREE_SEMIS[deg]);
+  var parent = MAJOR_KEYS_BY_PC[parentPc];
+  // if the parent's spelling of the tonic differs (e.g. A♯ for B♭), respell the parent enharmonically
+  var sc = majorScale(parent).map(function (n) { return n.name; });
+  if (sc[deg] !== tonic) {
+    var alt = { 'F♯': 'G♭', 'D♭': 'C♯', 'G♭': 'F♯', 'C♯': 'D♭', 'B': 'C♭', 'C♭': 'B' }[parent];
+    if (alt) { var sc2 = majorScale(alt).map(function (n) { return n.name; }); if (sc2[deg] === tonic) { parent = alt; sc = sc2; } }
+  }
+  return { parent: parent, notes: sc.slice(deg).concat(sc.slice(0, deg)) };
+}
+
+/* Each note's degree label against the major scale on the same tonic: 1 2 ♭3 … */
+function modeFormula(tonic, notes) {
+  return notes.map(function (n, i) {
+    var semi = mod12(pcOf(n) - pcOf(tonic)), d = semi - MAJOR_DEGREE_SEMIS[i];
+    if (d > 6) d -= 12; if (d < -6) d += 12;
+    return (d < 0 ? '♭' : d > 0 ? '♯' : '') + (i + 1);
+  });
+}
+
+/* Triads on every degree of any 7-note scale, quality from the thirds. */
+function scaleTriads(notes) {
+  return notes.map(function (r, i) {
+    var t = [r, notes[(i + 2) % 7], notes[(i + 4) % 7]], q = qualityOf(t[0], t[1], t[2]);
+    return { root: r, notes: t, quality: q, name: r + (q === 'min' ? 'm' : q === 'dim' ? '°' : q === 'aug' ? '+' : '') };
+  });
+}
+
+/* The dominant 7th that resolves to `target` (a note name): built a perfect 5th above it. */
+function secondaryDominant(target) {
+  var root = spellAbove(target, 7, 4);
+  return { root: root, notes: seventh(root, 'dom7'), name: root + '7' };
+}
 
 </script>
 <script>

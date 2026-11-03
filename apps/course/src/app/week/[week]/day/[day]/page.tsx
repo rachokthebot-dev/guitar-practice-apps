@@ -146,7 +146,7 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
 
         <nav className="flex justify-between pt-2">
           {prev ? <Link href={prev} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeftIcon className="size-4" /> Day {day.day - 1}</Link> : <span />}
-          {next ? <Link href={next} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Day {day.day + 1} <ArrowRightIcon className="size-4" /></Link> : <Link href={`/week/${week.week + 1}`} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Week {week.week + 1} <ArrowRightIcon className="size-4" /></Link>}
+          {next ? <Link href={next} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Day {day.day + 1} <ArrowRightIcon className="size-4" /></Link> : weekByNumber(week.week + 1) ? <Link href={`/week/${week.week + 1}`} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Week {week.week + 1} <ArrowRightIcon className="size-4" /></Link> : <Link href="/" className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Course home <ArrowRightIcon className="size-4" /></Link>}
         </nav>
       </div>
     </Shell>
