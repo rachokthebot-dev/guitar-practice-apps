@@ -1,0 +1,197 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Римские цифры: одна последовательность — все тональности</h2><span class="count">часть 1 из 4</span></div>
+  <p class="sec-intro">Музыканты записывают последовательности как места в тональности, а не как буквы. Выучите последовательность один раз — и она работает во всех двенадцати тональностях.</p>
+  <div class="sec-body">
+    <p>
+      «I – V – vi – IV» — это G D Em C в G, C G Am F в C и E B C♯m A в E. Тот же звук, те же ходы баса, разные
+      буквы. На этой неделе вы строите аккорды <strong>C, G, D, A, E и F</strong>, пока они не станут автоматическими.
+    </p>
+
+    <div class="applet" id="ap-pg">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Любая последовательность в любой тональности</div>
+      <div class="ap-sub">цифра → аккорд тональности на этой ступени · бас = основной тон каждого аккорда</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="pg-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тональность</span><span class="cv" id="pg-k-v">G мажор</span></div>
+            <input type="range" id="pg-k" min="0" max="5" step="1" value="1">
+            <div class="ch">C, G, D, A, E, F — шесть тональностей этой недели.</div>
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Последовательность</span><span class="cv" id="pg-p-v">I – V – vi – IV</span></div>
+            <input type="range" id="pg-p" min="0" max="4" step="1" value="1">
+          </div>
+          <div class="ctrl">
+            <button class="btn ghost" id="pg-play" type="button">▶ Сыграть</button>
+            <a class="btn ghost" id="pg-link" href="/chordcraft">Открыть в ChordCraft ↗</a>
+          </div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Аккорды</div><div class="rv" id="pg-ro-chords">—</div></div>
+            <div class="ro"><div class="rl">Басовые ноты</div><div class="rv" id="pg-ro-bass">—</div></div>
+            <div class="ro"><div class="rl">Ступени баса</div><div class="rv" id="pg-ro-deg">—</div></div>
+            <div class="ro good"><div class="rl">Ходы баса (полутоны)</div><div class="rv" id="pg-ro-moves">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="pg-note"></p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте I – V – vi – IV в G любыми знакомыми фигурами, потом в D, называя аккорды <strong>до</strong> каждой смены. Потом сыграйте только басовые ноты на 6-й и 5-й струнах и пропойте номера ступеней.</p>
+    </div>
+    <div class="check" id="ck1"><span class="tag">контроль 01</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">От цифр к аккордам · отвечайте по памяти</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Функции: дом, уход, напряжение</h2><span class="count">часть 2 из 4</span></div>
+  <p class="sec-intro">Семь аккордов делятся на три задачи. Зная задачу, вы знаете, что обычно идёт дальше.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Функция</th><th>Аккорды</th><th>Что делает</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Тоника</strong> (T)</td><td>I (а также vi, iii)</td><td>Покой. Дом.</td></tr>
+        <tr><td><strong>Субдоминанта</strong> (S)</td><td>IV, ii</td><td>Уводит от дома, обычно к V.</td></tr>
+        <tr><td><strong>Доминанта</strong> (D)</td><td>V (а также vii°)</td><td>Напряжение, которое хочет разрешиться в I.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Обычная схема — <strong>тоника → субдоминанта → доминанта → тоника</strong>: I – IV – V – I или ii – V – I. Поп-песни ещё и зацикливают аккорды, не разрешая их, — отчасти поэтому они кажутся бесконечными.</p>
+
+    <div class="applet" id="ap-fn">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Почему у аккордов общая задача</div>
+      <div class="ap-sub">посчитайте ноты, общие у каждого аккорда с I и с V</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="fn-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тональность</span><span class="cv" id="fn-k-v">C мажор</span></div>
+            <input type="range" id="fn-k" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Аккорд</span><span class="cv" id="fn-d-v">vi</span></div>
+            <input type="range" id="fn-d" min="1" max="7" step="1" value="6">
+          </div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Аккорд</div><div class="rv" id="fn-ro-chord">—</div></div>
+            <div class="ro hero"><div class="rl">Функция</div><div class="rv" id="fn-ro-fn">—</div></div>
+            <div class="ro"><div class="rl">Общих нот с I</div><div class="rv" id="fn-ro-i">—</div></div>
+            <div class="ro good"><div class="rl">Общих нот с V</div><div class="rv" id="fn-ro-v">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="fn-note"></p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">В C сыграйте I – IV – V – I, потом замените последний аккорд на vi: C – F – G – Am. Услышьте «обманное» приземление — прерванную каденцию. Потом сыграйте ii – V – I (Dm – G – C).</p>
+    </div>
+    <div class="check" id="ck2"><span class="tag">контроль 02</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Функции · плюс вопрос из прошлого</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Слышим гармонию по басу</h2><span class="count">часть 3 из 4</span></div>
+  <p class="sec-intro">Басовая линия — самый быстрый путь к гармонии: бас играет основные тоны, так что его ступени и есть цифры.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ход от I</th><th>Бас идёт</th><th>Звучит как</th></tr></thead>
+      <tbody>
+        <tr><td>I → IV</td><td>вверх на кварту (или вниз на квинту)</td><td>раскрытие, уход из дома</td></tr>
+        <tr><td>I → V</td><td>вверх на квинту (или вниз на кварту)</td><td>подъём, неразрешённость</td></tr>
+        <tr><td>I → vi</td><td>вниз на малую терцию</td><td>шаг в более тёмную комнату</td></tr>
+        <tr><td>V → I</td><td>вниз на квинту (или вверх на кварту)</td><td>приземление</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Слушать с баса</div>
+      <p>Напевайте басовую линию вместе с записью. Пропойте ступень каждой басовой ноты относительно дома (той 1, что вы нашли на неделе 1). Ступени — это римские цифры; потом проверьте, мажорный аккорд или минорный: в мажорной тональности vi, ii и iii будут минорными.</p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Включите песню этой недели. Напевайте её бас один припев, найдите басовые ноты на 6-й и 5-й струнах и запишите их ступени. Потом угадайте цифры.</p>
+    </div>
+    <div class="check" id="ck3"><span class="tag">контроль 03</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Басовые линии и цифры</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Первый ежемесячный экзамен</h2><span class="count">часть 4 из 4</span></div>
+  <p class="sec-intro">Позади четыре недели. Короткий экзамен с записью и пять замеров показывают, что изменилось на самом деле, — а это часто больше, чем кажется.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Часть</th><th>Что вы делаете</th><th>Что записать</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Назвать вслух 10 нот в любом месте грифа</td><td>видео</td></tr>
+        <tr><td>2</td><td>Сыграть I – IV – V – I в G, D и F, сначала называя каждый аккорд</td><td>видео</td></tr>
+        <tr><td>3</td><td>Спеть 1–7–1 и 5–3–1 над бурдоном</td><td>видео + центы по тюнеру</td></tr>
+        <tr><td>4</td><td>ChordCraft: 10 ступеней (все 7) и 10 аккордов (маж/мин/ум)</td><td>результаты</td></tr>
+        <tr><td>5</td><td>Определить тональность и цифры припева незнакомой песни</td><td>письменный ответ</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card trap">
+      <div class="label">Сравнивайте честно</div>
+      <p>Те же условия, что при исходном замере недели 0: та же комната, то же время дня, та же разминка. Посмотрите два видео подряд. Ощущение прогресса ненадёжно; запись — надёжна.</p>
+    </div>
+    <div class="check" id="ck4"><span class="tag">контроль 04</span>
+      <div class="ck-h">Последние контрольные вопросы</div>
+      <div class="ck-s">Экзамен · плюс вопросы за весь месяц</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Тест главы</h2><span class="count">10 вопросов</span></div>
+  <p class="sec-intro">Вперемешку по всему месяцу. Проходите в день 5, без подготовки.</p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">с оценкой</span>
+      <div class="ck-h">Недели 1–4 вперемешку</div>
+      <div class="ck-s">без подсказок до сдачи</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>Что вычисляется, а что нет</h2></div>
+  <p class="sec-intro">Честная граница:</p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Модель</th><th>Действительно вычисляется</th><th>Допущения и упрощения</th></tr></thead>
+      <tbody>
+        <tr><td>Последовательности</td><td>Аккорд каждой цифры в тональности; басовые ноты; каждый ход баса кратчайшим путём.</td><td>Пять распространённых последовательностей, шесть тональностей, только трезвучия. Воспроизведение — простой синтезатор.</td></tr>
+        <tr><td>Функции</td><td>Ноты, общие у каждого аккорда с I и с V.</td><td>Три названия функций — привычная учебная группировка, модель их не выводит. iii часто считают слабой тоникой или аккордом, ведущим к vi.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Скопировать ошибки как запрос</button>
+        <button class="btn ghost" id="btn-reset">Сбросить прогресс главы</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>

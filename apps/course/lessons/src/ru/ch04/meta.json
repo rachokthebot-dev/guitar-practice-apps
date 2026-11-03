@@ -1,0 +1,53 @@
+{
+ "id": "ch04",
+ "file": "ch04-diatonic-chords-five-keys.html",
+ "title": "Неделя 04 — Диатонические аккорды в пяти тональностях",
+ "desc": "Римские цифры в C, G, D, A, E и F, функции аккордов, слышание гармонии по басу и первый ежемесячный экзамен.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Неделя 04",
+ "h1": "Одна последовательность, <em>все</em> тональности",
+ "intro": "Цифры превращают последовательность в схему, которую можно перенести в любую тональность. На этой неделе: аккорды шести тональностей — до автоматизма, задача каждого аккорда, как слышать гармонию по басу, и ваш первый ежемесячный экзамен.",
+ "stats": "4 части · 2 живые модели · 4 блока контрольных вопросов · тест из 10 вопросов",
+ "herotag": "функции аккордов",
+ "herosub": "три задачи, одно направление",
+ "next": "Дальше: <strong>Неделя 05 — Гриф как карта: CAGED</strong>",
+ "toc": [
+  [
+   "c1",
+   "Цифры",
+   "01"
+  ],
+  [
+   "c2",
+   "Функции",
+   "02"
+  ],
+  [
+   "c3",
+   "Слышим бас",
+   "03"
+  ],
+  [
+   "c4",
+   "Ежемесячный экзамен",
+   "04"
+  ],
+  [
+   "quiz",
+   "Тест главы",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 158\" role=\"img\" aria-label=\"Функции аккордов в C: тоника — C, Am, Em; субдоминанта — F, Dm; доминанта — G, B уменьшённый; стрелки от тоники к субдоминанте, к доминанте и обратно домой\"><text x=\"10\" y=\"18\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">ТОНИКА → СУБДОМИНАНТА → ДОМИНАНТА → ДОМ</text><text x=\"10\" y=\"40\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#788C5D\" letter-spacing=\"1\">ТОНИКА</text><rect x=\"10\" y=\"48\" width=\"82\" height=\"22\" rx=\"5\" fill=\"#788C5D\" opacity=\"1\"/><text x=\"18\" y=\"63\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">I  C</text><rect x=\"10\" y=\"76\" width=\"82\" height=\"22\" rx=\"5\" fill=\"#788C5D\" opacity=\"0.55\"/><text x=\"18\" y=\"91\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">vi  Am</text><rect x=\"10\" y=\"104\" width=\"82\" height=\"22\" rx=\"5\" fill=\"#788C5D\" opacity=\"0.55\"/><text x=\"18\" y=\"119\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">iii  Em</text><line x1=\"94\" y1=\"59\" x2=\"103\" y2=\"59\" stroke=\"#3D3D3A\" stroke-width=\"1.5\"/><polygon points=\"103,55 103,63 108,59\" fill=\"#3D3D3A\"/><text x=\"105\" y=\"40\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#3D6FA5\" letter-spacing=\"1\">СУБДОМИНАНТА</text><rect x=\"105\" y=\"48\" width=\"82\" height=\"22\" rx=\"5\" fill=\"#3D6FA5\" opacity=\"1\"/><text x=\"113\" y=\"63\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">IV  F</text><rect x=\"105\" y=\"76\" width=\"82\" height=\"22\" rx=\"5\" fill=\"#3D6FA5\" opacity=\"0.55\"/><text x=\"113\" y=\"91\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">ii  Dm</text><line x1=\"189\" y1=\"59\" x2=\"198\" y2=\"59\" stroke=\"#3D3D3A\" stroke-width=\"1.5\"/><polygon points=\"198,55 198,63 203,59\" fill=\"#3D3D3A\"/><text x=\"200\" y=\"40\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#B85C3E\" letter-spacing=\"1\">ДОМИНАНТА</text><rect x=\"200\" y=\"48\" width=\"82\" height=\"22\" rx=\"5\" fill=\"#B85C3E\" opacity=\"1\"/><text x=\"208\" y=\"63\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">V  G</text><rect x=\"200\" y=\"76\" width=\"82\" height=\"22\" rx=\"5\" fill=\"#B85C3E\" opacity=\"0.55\"/><text x=\"208\" y=\"91\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">vii°  B°</text><path d=\"M 253 70 C 253 150, 51 150, 51 70\" fill=\"none\" stroke=\"#3D3D3A\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/><polygon points=\"47,74 55,74 51,68\" fill=\"#3D3D3A\"/><text x=\"152\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">разрешение домой</text></svg>"
+}

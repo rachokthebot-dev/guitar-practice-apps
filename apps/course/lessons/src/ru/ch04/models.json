@@ -1,0 +1,110 @@
+[
+ [
+  "var MOVE = { 0: 'stays', 1: 'up a half step', 2: 'up a whole step', 3: 'up a minor 3rd', 4: 'up a major 3rd', 5: 'up a 4th',\n               '-1': 'down a half step', '-2': 'down a whole step', '-3': 'down a minor 3rd', '-4': 'down a major 3rd', '-5': 'down a 4th', 6: 'a tritone' };",
+  "var MOVE = { 0: 'стоит на месте', 1: 'вверх на полутон', 2: 'вверх на тон', 3: 'вверх на малую терцию', 4: 'вверх на большую терцию', 5: 'вверх на кварту',\n               '-1': 'вниз на полутон', '-2': 'вниз на тон', '-3': 'вниз на малую терцию', '-4': 'вниз на большую терцию', '-5': 'вниз на кварту', 6: 'на тритон' };"
+ ],
+ [
+  "m.prog.name + ' IN ' + m.key + ' MAJOR'",
+  "m.prog.name + ' В ' + m.key + ' МАЖОРЕ'"
+ ],
+ [
+  "'BASS LINE · SCALE DEGREE'",
+  "'БАСОВАЯ ЛИНИЯ · СТУПЕНЬ ГАММЫ'"
+ ],
+ [
+  "el('pg-k-v').textContent = m.key + ' major';",
+  "el('pg-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "'The bass of <strong>' + m.prog.name + '</strong> moves ' +\n      m.moves.map(function (d) { return MOVE[d]; }).join(', then ') +\n      '. Change the key and every chord name changes, but these moves — and the numerals — stay identical. That is what you listen for.'",
+  "'Бас <strong>' + m.prog.name + '</strong> идёт ' +\n      m.moves.map(function (d) { return MOVE[d]; }).join(', потом ') +\n      '. Смените тональность — изменится название каждого аккорда, но эти ходы и цифры останутся теми же. Именно их вы и слушаете.'"
+ ],
+ [
+  "'A progression is written as numerals: positions in the key, not letters.'",
+  "'Последовательность записывают цифрами — местами в тональности, а не буквами.'"
+ ],
+ [
+  "'Look each numeral up in the key’s seven chords.'",
+  "'Найдите каждую цифру среди семи аккордов тональности.'"
+ ],
+ [
+  "'The bass plays each chord’s root.'",
+  "'Бас играет основной тон каждого аккорда.'"
+ ],
+ [
+  "'Measure each bass move, the short way round. These moves are what your ear recognises.'",
+  "'Измерьте каждый ход баса кратчайшим путём. Именно эти ходы узнаёт слух.'"
+ ],
+ [
+  "return m.moves.join(', ') + ' semitones';",
+  "return m.moves.join(', ') + ' (полутоны)';"
+ ],
+ [
+  "var FN = { 1: 'tonic', 3: 'tonic', 6: 'tonic', 2: 'predominant', 4: 'predominant', 5: 'dominant', 7: 'dominant' };",
+  "var FN = { 1: 'тоника', 3: 'тоника', 6: 'тоника', 2: 'субдоминанта', 4: 'субдоминанта', 5: 'доминанта', 7: 'доминанта' };"
+ ],
+ [
+  "cols = { tonic: OLIVE, predominant: '#3D6FA5', dominant: CLAYD }",
+  "cols = { 'тоника': OLIVE, 'субдоминанта': '#3D6FA5', 'доминанта': CLAYD }"
+ ],
+ [
+  "'FUNCTION OF EACH CHORD IN ' + m.key + ' MAJOR'",
+  "'ФУНКЦИЯ КАЖДОГО АККОРДА В ' + m.key + ' МАЖОРЕ'"
+ ],
+ [
+  "var groups = [['tonic', [1, 3, 6]], ['predominant', [2, 4]], ['dominant', [5, 7]]];",
+  "var groups = [['тоника', [1, 3, 6]], ['субдоминанта', [2, 4]], ['доминанта', [5, 7]]];"
+ ],
+ [
+  "'Shares with I: ' + (m.withI.join(' ') || 'nothing') + '   ·   with V: ' + (m.withV.join(' ') || 'nothing')",
+  "'Общие с I: ' + (m.withI.join(' ') || 'нет') + '   ·   с V: ' + (m.withV.join(' ') || 'нет')"
+ ],
+ [
+  "el('fn-k-v').textContent = m.key + ' major';",
+  "el('fn-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "'<strong>' + m.c.roman + ' (' + m.c.name + ')</strong> shares ' + m.withI.length + ' note' + (m.withI.length === 1 ? '' : 's') + ' with I and ' +\n      m.withV.length + ' with V. '",
+  "'У <strong>' + m.c.roman + ' (' + m.c.name + ')</strong> с I общих нот: ' + m.withI.length + ', с V: ' +\n      m.withV.length + '. '"
+ ],
+ [
+  "'Two notes in common with I is why vi can stand in for home — the “deceptive” move V → vi surprises the ear but still lands.'",
+  "'Две общие ноты с I — вот почему vi может заменять дом: «обманный» ход V → vi удивляет слух, но всё же приземляется.'"
+ ],
+ [
+  "'vii° shares two notes with V, including the leading tone, which is why it pulls home as strongly as V does.'",
+  "'У vii° две общие ноты с V, включая вводный тон, — поэтому он тянет домой так же сильно, как V.'"
+ ],
+ [
+  "'I is home: the chord everything else is heard against.'",
+  "'I — это дом: аккорд, относительно которого слышно всё остальное.'"
+ ],
+ [
+  "'Chords that share notes do similar jobs; that is the logic behind grouping them by function.'",
+  "'Аккорды с общими нотами выполняют похожие задачи — в этом логика группировки по функциям.'"
+ ],
+ [
+  "'Pick a chord of the key.'",
+  "'Выберите аккорд тональности.'"
+ ],
+ [
+  "'Count the notes it shares with I, the home chord.'",
+  "'Посчитайте его общие ноты с I, аккордом дома.'"
+ ],
+ [
+  "return m.withI.join(' ') || 'none';",
+  "return m.withI.join(' ') || 'нет';"
+ ],
+ [
+  "'Count the notes it shares with V, the tension chord.'",
+  "'Посчитайте его общие ноты с V, аккордом напряжения.'"
+ ],
+ [
+  "return m.withV.join(' ') || 'none';",
+  "return m.withV.join(' ') || 'нет';"
+ ],
+ [
+  "'Its function is the job it usually does: rest, move away, or pull home.'",
+  "'Его функция — задача, которую он обычно выполняет: покой, уход или притяжение домой.'"
+ ]
+]
