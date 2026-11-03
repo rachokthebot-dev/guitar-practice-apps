@@ -8,6 +8,7 @@ import { CheckToggle } from "@/components/CheckToggle";
 import { JournalForm } from "@/components/JournalForm";
 import { LessonFrame } from "@/components/LessonFrame";
 import { SessionStrip } from "@/components/SessionStrip";
+import { SessionPanel } from "@/components/SessionPanel";
 import { prisma } from "@/lib/prisma";
 import { loadProgress } from "@/lib/progress";
 import { blockId, dayId, weekByNumber } from "@/content/weeks";
@@ -50,7 +51,8 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
 
   return (
     <Shell>
-      <div className="flex-1 max-w-3xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-6 space-y-5">
+      <div className="flex-1 w-full mx-auto px-4 lg:px-8 py-4 lg:py-6 max-w-3xl xl:max-w-[72rem] xl:grid xl:grid-cols-[minmax(0,48rem)_19rem] xl:gap-8 xl:items-start">
+      <div className="min-w-0 space-y-5 pb-24 xl:pb-0">
         <header className="flex items-center gap-1">
           <SidebarMenuButton />
           <Link href={`/week/${week.week}`} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -73,7 +75,7 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
         <SessionStrip blocks={day.blocks} checked={[...p.checked].filter((c) => c.startsWith(id + ":")).map((c) => c.slice(id.length + 1))} />
 
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">Work top to bottom</span> and tick each block as you finish it.
+          <span className="font-semibold text-foreground">Work top to bottom</span> and tick each block as you finish it — or use the timer and <span className="font-semibold text-foreground">Done</span> in the session bar.
           {day.blocks.some((b) => b.id === "lesson") && " Today's part of the lesson is right inside block 3 — read it, do its guitar task, answer its checkpoint, then carry on down."}
           {day.blocks.some((b) => b.anytime) && " Anki can be done any time today."}
         </p>
@@ -148,6 +150,14 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
           {prev ? <Link href={prev} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeftIcon className="size-4" /> Day {day.day - 1}</Link> : <span />}
           {next ? <Link href={next} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Day {day.day + 1} <ArrowRightIcon className="size-4" /></Link> : weekByNumber(week.week + 1) ? <Link href={`/week/${week.week + 1}`} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Week {week.week + 1} <ArrowRightIcon className="size-4" /></Link> : <Link href="/" className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Course home <ArrowRightIcon className="size-4" /></Link>}
         </nav>
+      </div>
+      <SessionPanel
+        dayId={id}
+        blocks={day.blocks.filter((b) => !b.optional && !b.anytime).map((b) => ({ id: b.id, title: b.title, minutes: b.minutes }))}
+        checked={[...p.checked].filter((c) => c.startsWith(id + ":")).map((c) => c.slice(id.length + 1))}
+        goal={day.goal}
+        yesterday={day.blocks.some((b) => b.showsYesterday) ? prevJournal?.nextQuestion || null : null}
+      />
       </div>
     </Shell>
   );

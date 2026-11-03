@@ -3,7 +3,8 @@ import type { Block } from "@/content/types";
 /**
  * The session as a timeline: each block's width is its share of the
  * minutes, ticked blocks fill in. Shows at a glance how the time splits
- * and how far through you are.
+ * and how far through you are. Hidden on wide screens, where the session
+ * panel shows the same timeline.
  */
 export function SessionStrip({ blocks, checked }: { blocks: Block[]; checked: string[] }) {
   const timed = blocks.filter((b) => !b.optional && !b.anytime && b.minutes > 0);
@@ -11,7 +12,7 @@ export function SessionStrip({ blocks, checked }: { blocks: Block[]; checked: st
   if (!total) return null;
   const done = new Set(checked);
   return (
-    <figure className="m-0">
+    <figure className="m-0 xl:hidden">
       <div className="flex gap-0.5 h-11 rounded-2xl overflow-hidden" role="img" aria-label={`Session plan: ${timed.map((b) => `${b.title} ${b.minutes} min`).join(", ")}`}>
         {timed.map((b) => (
           <a

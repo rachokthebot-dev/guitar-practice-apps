@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon } from "@phosphor-icons/react";
 
 /** A tick box backed by the Check table. Optimistic; the page refreshes to recount progress. */
 export function CheckToggle({ id, done, label }: { id: string; done: boolean; label: string }) {
   const [on, setOn] = useState(done);
+  // follow the server when something else (the session panel) ticks this block
+  useEffect(() => setOn(done), [done]);
   const [, start] = useTransition();
   const router = useRouter();
   return (
