@@ -1,0 +1,198 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Пять фигур, один аккорд</h2><span class="count">часть 1 из 4</span></div>
+  <p class="sec-intro">Пять открытых мажорных аккордов — C, A, G, E и D — это не пять несвязанных фигур. Каждая — переносимый рисунок, а вместе они покрывают весь гриф для любого аккорда.</p>
+  <div class="sec-body">
+    <p>
+      Сдвиньте открытую фигуру вверх по грифу и прижмите открытые струны первым пальцем (баррэ) — и она станет тем же
+      типом аккорда от нового основного тона. Фигура E на 3-м ладу — это G; фигура A на 3-м ладу — это C. У каждой
+      фигуры основной тон лежит на известной струне, так что её можно поставить по названию.
+    </p>
+
+    <div class="applet" id="ap-cg">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Перенесите любую фигуру CAGED на любой аккорд</div>
+      <div class="ap-sub">сдвиг = насколько основной тон фигуры ушёл от открытой позиции · каждая точка — звук аккорда</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="cg-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Аккорд</span><span class="cv" id="cg-r-v">C</span></div>
+            <input type="range" id="cg-r" min="0" max="7" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Фигура</span><span class="cv" id="cg-s-v">фигура A</span></div>
+            <input type="range" id="cg-s" min="0" max="4" step="1" value="1">
+            <div class="ch">C, A, G, E, D.</div>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="cg-play" type="button">▶ Сыграть боем</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Лады, струна 6 → 1</div><div class="rv" id="cg-ro-frets">—</div></div>
+            <div class="ro"><div class="rl">Окно</div><div class="rv" id="cg-ro-pos">—</div></div>
+            <div class="ro"><div class="rl">Нижний основной тон</div><div class="rv" id="cg-ro-root">—</div></div>
+            <div class="ro good"><div class="rl">Порядок вверх по грифу</div><div class="rv" id="cg-ro-order">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="cg-note"></p>
+    </div>
+    <div class="card trap">
+      <div class="label">Ошибка, которой стоит избегать</div>
+      <p><strong>Учить пять фигур как пять аккордов.</strong> Смысл — в цепочке: верхний край каждой фигуры делит ноты со следующей. Выучите их по порядку для одного аккорда, прежде чем куда-то переносить.</p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Для C сыграйте пять фигур по порядку вверх по грифу: C (открытая), A (3-й лад), G (5-й лад), E (8-й лад), D (10-й лад). Если полная аппликатура неудобна, упростите фигуру до трёх-четырёх верхних струн — важны ноты, а не баррэ.</p>
+    </div>
+    <div class="check" id="ck1"><span class="tag">контроль 01</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Фигуры CAGED · отвечайте по памяти</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Гамма вокруг каждой фигуры</h2><span class="count">часть 2 из 4</span></div>
+  <p class="sec-intro">Каждая фигура аккорда — скелет; мажорная гамма заполняет пространство вокруг. Пять фигур дают пять позиций гаммы, которые соединяют весь гриф.</p>
+  <div class="sec-body">
+
+    <div class="applet" id="ap-sb">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Мажорная гамма внутри фигуры аккорда</div>
+      <div class="ap-sub">окно фигуры плюс лад с каждой стороны · номер ступени на каждой ноте · закрашено = звук аккорда</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="sb-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тональность</span><span class="cv" id="sb-k-v">G мажор</span></div>
+            <input type="range" id="sb-k" min="0" max="5" step="1" value="1">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Фигура</span><span class="cv" id="sb-s-v">фигура E</span></div>
+            <input type="range" id="sb-s" min="0" max="4" step="1" value="3">
+          </div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Окно</div><div class="rv" id="sb-ro-win">—</div></div>
+            <div class="ro hero"><div class="rl">Нот гаммы в нём</div><div class="rv" id="sb-ro-n">—</div></div>
+            <div class="ro good"><div class="rl">Из них звуков аккорда</div><div class="rv" id="sb-ro-ct">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="sb-note"></p>
+    </div>
+    <div class="card accent">
+      <div class="label">Как заниматься позицией</div>
+      <p>Сыграйте фигуру аккорда. Потом гамму от нижнего основного тона до самой высокой ноты окна и обратно, <strong>называя номера ступеней</strong>. Потом медленно импровизируйте в окне, заканчивая каждую фразу на закрашенной точке.</p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">G мажор вокруг фигуры E (лады 2–6): сыграйте аккорд, потом гамму вверх и вниз, называя ступени, потом фразу из четырёх нот, которая заканчивается на 1, 3 или 5.</p>
+    </div>
+    <div class="check" id="ck2"><span class="tag">контроль 02</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Позиции гаммы · плюс вопрос из прошлого</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Детектив гармонии и снятие на слух</h2><span class="count">часть 3 из 4</span></div>
+  <p class="sec-intro">С этой недели каждая песня недели снимается на слух: её аккорды записываются цифрами, подбираются на слух и только потом проверяются.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Шаг</th><th>Что вы делаете</th><th>Инструмент</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Найдите дом: напойте ноту, на которой песня отдыхает.</td><td>ваш голос</td></tr>
+        <tr><td>2</td><td>Зациклите четыре такта; напойте бас; пропойте его ступени.</td><td>Shreddy (замедленно, высота сохранена)</td></tr>
+        <tr><td>3</td><td>Для каждой басовой ноты решите: мажор или минор; запишите цифры.</td><td>слух, потом гитара</td></tr>
+        <tr><td>4</td><td>Сыграйте свои цифры вместе с записью. Исправьте то, что не сходится.</td><td>гитара</td></tr>
+        <tr><td>5</td><td>Только потом сверьтесь с разбором.</td><td>Hooktheory TheoryTab</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card trap">
+      <div class="label">Проверяйте последним, а не первым</div>
+      <p>Если сначала посмотреть ответ, снятие превращается в чтение. Угадайте, сыграйте догадку, потом проверьте — учит именно догадка, даже неверная.</p>
+    </div>
+    <div class="card">
+      <div class="label">Если бас плохо слышно</div>
+      <p>Moises умеет выделить бас из микса. Shreddy замедляет любой фрагмент с сохранением высоты, так что для зацикливания он удобнее; если глушите дорожки в Shreddy, держите темп на 1,0×, потому что заглушённая при другом темпе дорожка сдвигает высоту.</p>
+    </div>
+    <div class="check" id="ck3"><span class="tag">контроль 03</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Метод детектива</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Четырёхаккордовые последовательности на слух</h2><span class="count">часть 4 из 4</span></div>
+  <p class="sec-intro">Большинство поп-припевов — это четыре диатонических аккорда. По басу и типу каждого аккорда их можно назвать.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Последовательность</th><th>Ступени баса</th><th>Типы</th></tr></thead>
+      <tbody>
+        <tr><td>I – V – vi – IV</td><td>1 5 6 4</td><td>маж маж мин маж</td></tr>
+        <tr><td>vi – IV – I – V</td><td>6 4 1 5</td><td>мин маж маж маж</td></tr>
+        <tr><td>I – vi – IV – V</td><td>1 6 4 5</td><td>маж мин маж маж</td></tr>
+        <tr><td>I – IV – vi – V</td><td>1 4 6 5</td><td>маж маж мин маж</td></tr>
+      </tbody>
+    </table></div>
+    <p>У двух из них одни и те же четыре аккорда в разном порядке: I – V – vi – IV и vi – IV – I – V. Песни, начинающиеся с vi, звучат минорно, пока припев не придёт на I.</p>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте I – V – vi – IV, а потом vi – IV – I – V в G фигурами CAGED в одной области грифа (около 3-го лада). Послушайте, как те же аккорды ощущаются иначе, когда петля начинается с vi.</p>
+    </div>
+    <div class="card">
+      <div class="label">Что проверяет замер недели 5</div>
+      <p>Обычные четыре плюс первая цифра <strong>снятия на слух</strong>: сколько тактов аккордов новой песни записано верно за 10 минут.</p>
+    </div>
+    <div class="check" id="ck4"><span class="tag">контроль 04</span>
+      <div class="ck-h">Последние контрольные вопросы</div>
+      <div class="ck-s">Гармония на слух · плюс вопросы из прошлого</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Тест главы</h2><span class="count">10 вопросов</span></div>
+  <p class="sec-intro">Вперемешку по всей неделе. Проходите в день 5, без подготовки.</p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">с оценкой</span>
+      <div class="ck-h">Вся неделя 5 вперемешку</div>
+      <div class="ck-s">без подсказок до сдачи</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>Что вычисляется, а что нет</h2></div>
+  <p class="sec-intro">Честная граница:</p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Модель</th><th>Действительно вычисляется</th><th>Допущения и упрощения</th></tr></thead>
+      <tbody>
+        <tr><td>CAGED</td><td>Сдвиг и лады каждой фигуры для выбранного аккорда; каждый звук аккорда на ладах 0–15; порядок фигур вверх по грифу.</td><td>Пять открытых фигур — стандартные аппликатуры (G с нотой верхней E на 3-м ладу). Полные шестиструнные аппликатуры при игре можно упрощать.</td></tr>
+        <tr><td>Гамма вокруг фигуры</td><td>Каждая нота гаммы в окне фигуры, её ступень и какие из них — звуки аккорда.</td><td>Окно — лады фигуры плюс по ладу с каждой стороны; реальные аппликатуры иногда растягиваются ещё на лад.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Скопировать ошибки как запрос</button>
+        <button class="btn ghost" id="btn-reset">Сбросить прогресс главы</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>
