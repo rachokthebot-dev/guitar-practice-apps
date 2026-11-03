@@ -1,0 +1,138 @@
+[
+ [
+  "var INV = ['root position', '1st inversion', '2nd inversion'];",
+  "var INV = ['основной вид', 'секстаккорд', 'квартсекстаккорд'];"
+ ],
+ [
+  "var ROLE = ['root', '3rd', '5th'];",
+  "var ROLE = ['основной тон', 'терция', 'квинта'];"
+ ],
+ [
+  "' · STRINGS ' + m.strings.join('-')",
+  "' · СТРУНЫ ' + m.strings.join('-')"
+ ],
+ [
+  "['R', '3', '5'][m.idx[i]]",
+  "['1', '3', '5'][m.idx[i]]"
+ ],
+ [
+  "txt(295, 38, 'root',",
+  "txt(295, 38, 'осн. тон',"
+ ],
+ [
+  "txt(295, 54, '3rd',",
+  "txt(295, 54, 'терция',"
+ ],
+ [
+  "txt(295, 70, '5th',",
+  "txt(295, 70, 'квинта',"
+ ],
+ [
+  "m.v ? m.v.frets.join(' · ') : 'none'",
+  "m.v ? m.v.frets.join(' · ') : 'нет'"
+ ],
+ [
+  "m.span + ' fret' + (m.span === 1 ? '' : 's')",
+  "m.span + ' ' + ruN(m.span, 'лад', 'лада', 'ладов')"
+ ],
+ [
+  "'No close voicing fits between frets 0 and 15 here.'",
+  "'Здесь тесное расположение не помещается между 0-м и 15-м ладами.'"
+ ],
+ [
+  "'<strong>' + m.name + ' in ' + INV[p.inv] + '</strong>: the lowest note is the ' + m.bassRole + ' (' + m.bass + '). Same three notes as root position, re-stacked. '",
+  "'<strong>' + m.name + ', ' + INV[p.inv] + '</strong>: нижняя нота — ' + m.bassRole + ' (' + m.bass + '). Те же три ноты, что в основном виде, переставленные. '"
+ ],
+ [
+  "'Cycle through the inversions and the shape climbs the neck — three shapes cover any triad in a 12-fret stretch.'",
+  "'Переберите обращения — и фигура поднимется по грифу: три фигуры покрывают любое трезвучие на 12 ладах.'"
+ ],
+ [
+  "'Chord charts write this as <strong>'",
+  "'В аккордовых схемах это пишут как <strong>'"
+ ],
+ [
+  "'</strong>: the chord, then the bass note.'",
+  "'</strong>: аккорд, потом басовая нота.'"
+ ],
+ [
+  "'An inversion is decided by which chord tone is lowest.'",
+  "'Обращение определяется тем, какой звук аккорда нижний.'"
+ ],
+ [
+  "return m.bass + ' is the ' + m.bassRole;",
+  "return m.bass + ' — ' + m.bassRole;"
+ ],
+ [
+  "'Stack the other two above it, each the next chord tone up.'",
+  "'Над ним — два других, каждый следующий звук аккорда выше.'"
+ ],
+ [
+  "'Put one note on each string of the set.'",
+  "'По одной ноте на каждую струну группы.'"
+ ],
+ [
+  "return m.v ? 'frets ' + m.v.frets.join(', ') : 'no fit';",
+  "return m.v ? 'лады ' + m.v.frets.join(', ') : 'не помещается';"
+ ],
+ [
+  "'Close voicings stay within a small stretch of the neck.'",
+  "'Тесные расположения умещаются в небольшом участке грифа.'"
+ ],
+ [
+  "return m.span + '-fret span';",
+  "return 'растяжка ' + m.span + ' ' + ruN(m.span, 'лад', 'лада', 'ладов');"
+ ],
+ [
+  "var QNAME = { maj: 'major', min: 'minor', dim: 'diminished', aug: 'augmented' };",
+  "var QNAME = { maj: 'мажорное', min: 'минорное', dim: 'уменьшённое', aug: 'увеличенное' };"
+ ],
+ [
+  "'THE CHORDS OF ' + m.key + ' MAJOR'",
+  "'АККОРДЫ ' + m.key + ' МАЖОРА'"
+ ],
+ [
+  "'major = UPPER-CASE · minor = lower-case · diminished = lower-case + °'",
+  "'мажор — ЗАГЛАВНЫЕ · минор — строчные · уменьш. — строчные + °'"
+ ],
+ [
+  "'EVERY OTHER SCALE NOTE FROM DEGREE ' + p.d",
+  "'ЧЕРЕЗ ОДНУ НОТУ ГАММЫ ОТ СТУПЕНИ ' + p.d"
+ ],
+ [
+  "el('dc-k-v').textContent = m.key + ' major';",
+  "el('dc-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "(m.t1 === 4 ? 'M3' : 'm3') + ' + ' + (m.t2 === 4 ? 'M3' : 'm3')",
+  "(m.t1 === 4 ? 'б3' : 'м3') + ' + ' + (m.t2 === 4 ? 'б3' : 'м3')"
+ ],
+ [
+  "'<strong>' + m.c.roman + ' in ' + m.key + ' is ' + m.c.name + '</strong>, a ' + QNAME[m.c.quality] + ' triad. ' +\n      'Change the key: the chord names change, the pattern of qualities — major, minor, minor, major, major, minor, diminished — never does. ' +\n      (m.sig.list.length ? m.key + ' major has ' + m.sig.list.length + ' ' + (m.sig.sharps ? 'sharp' : 'flat') + (m.sig.list.length > 1 ? 's' : '') + ': ' + m.sig.list.join(' ') + '.' : 'C major has no sharps or flats.')",
+  "'<strong>' + m.c.roman + ' в ' + m.key + ' — это ' + m.c.name + '</strong>, ' + QNAME[m.c.quality] + ' трезвучие. ' +\n      'Смените тональность: названия аккордов изменятся, а схема типов — мажор, минор, минор, мажор, мажор, минор, уменьшённый — никогда. ' +\n      (m.sig.list.length ? 'В ' + m.key + ' мажоре ' + m.sig.list.length + ' ' + (m.sig.sharps ? ruN(m.sig.list.length, 'диез', 'диеза', 'диезов') : ruN(m.sig.list.length, 'бемоль', 'бемоля', 'бемолей')) + ': ' + m.sig.list.join(' ') + '.' : 'В C мажоре нет ни диезов, ни бемолей.')"
+ ],
+ [
+  "'Start on a degree of the scale.'",
+  "'Начните со ступени гаммы.'"
+ ],
+ [
+  "return 'degree ' + m.c.degree + ': ' + m.c.root;",
+  "return m.c.degree + '-я ступень: ' + m.c.root;"
+ ],
+ [
+  "'Take every other scale note above it — no sharps or flats from outside the key.'",
+  "'Возьмите через одну ноты гаммы над ней — никаких диезов и бемолей извне тональности.'"
+ ],
+ [
+  "'Measure the two thirds; their sizes decide the quality.'",
+  "'Измерьте две терции: их размеры определяют тип.'"
+ ],
+ [
+  "return m.t1 + ' + ' + m.t2 + ' semitones';",
+  "return m.t1 + ' + ' + m.t2 + ' полутона';"
+ ],
+ [
+  "'Write it as a Roman numeral: the degree, with case and ° showing the quality.'",
+  "'Запишите римской цифрой: ступень, а регистр буквы и ° показывают тип.'"
+ ]
+]

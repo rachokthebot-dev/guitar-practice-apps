@@ -1,0 +1,217 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Струны 2 и 1: весь гриф</h2><span class="count">часть 1 из 4</span></div>
+  <p class="sec-intro">Последние две струны. Верхняя E — это басовая E на две октавы выше, так что она уже выучена.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Струна</th><th>0</th><th>1</th><th>3</th><th>5</th><th>6</th><th>8</th><th>10</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td><strong>2 (B)</strong></td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td></tr>
+        <tr><td><strong>1 (верхняя E)</strong></td><td>E</td><td>F</td><td>G</td><td>A</td><td>—</td><td>C</td><td>D</td><td>E</td></tr>
+      </tbody>
+    </table></div>
+    <p>На 1-й струне есть ещё B на 7-м ладу — в таблицу она не вошла, чтобы столбцы совпадали. 1-я струна совпадает с 6-й лад в лад.</p>
+    <div class="card accent">
+      <div class="label">Три способа проверить любую ноту</div>
+      <p>
+        <strong>Октавная фигура</strong> (через струну и на два лада выше — на три через пару G–B),
+        <strong>тот же лад на 6-й и 1-й струнах</strong> и <strong>12-й лад</strong> как снова открытая струна.
+        С этой недели замер по грифу охватывает все шесть струн.
+      </p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Назовите и сыграйте все натуральные ноты на 2-й струне от открытой B до 12-го лада. Потом выберите пять нот на 1-й струне и подтвердите каждую на 6-й струне на том же ладу.</p>
+    </div>
+    <div class="check" id="ck1"><span class="tag">контроль 01</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Две верхние струны · отвечайте по памяти</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Обращения: тот же аккорд, переставленный</h2><span class="count">часть 2 из 4</span></div>
+  <p class="sec-intro">Любое трезвучие можно расположить тремя способами. Выучите все три на каждой группе из трёх струн — и сыграете любое трезвучие в любом месте грифа.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Обращение</th><th>Нижняя нота</th><th>C мажор снизу вверх</th><th>Обозначение</th></tr></thead>
+      <tbody>
+        <tr><td>Основной вид</td><td>основной тон</td><td>C E G</td><td>C</td></tr>
+        <tr><td>Секстаккорд (1-е обращение)</td><td>терция</td><td>E G C</td><td>C/E</td></tr>
+        <tr><td>Квартсекстаккорд (2-е обращение)</td><td>квинта</td><td>G C E</td><td>C/G</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="applet" id="ap-in">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Любое трезвучие, любое обращение, любая группа струн</div>
+      <div class="ap-sub">сначала басовая нота · каждая следующая — ближайший звук аккорда выше · по ноте на струну</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="in-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Аккорд</span><span class="cv" id="in-r-v">C</span></div>
+            <input type="range" id="in-r" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="in-min">
+            <label for="in-min">Минор</label>
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Группа струн</span><span class="cv" id="in-set-v">3-2-1</span></div>
+            <input type="range" id="in-set" min="1" max="4" step="1" value="1">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Обращение</span><span class="cv" id="in-inv-v">основной вид</span></div>
+            <input type="range" id="in-inv" min="0" max="2" step="1" value="0">
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="in-play" type="button">▶ Сыграть</button></div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Снизу вверх</div><div class="rv" id="in-ro-stack">—</div></div>
+            <div class="ro"><div class="rl">Бас</div><div class="rv" id="in-ro-bass">—</div></div>
+            <div class="ro hero"><div class="rl">Лады, с нижней струны</div><div class="rv" id="in-ro-frets">—</div></div>
+            <div class="ro good"><div class="rl">Растяжка</div><div class="rv" id="in-ro-span">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="in-note"></p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">На струнах 3-2-1 сыграйте C в основном виде (5 · 5 · 3), секстаккорд (9 · 8 · 8) и квартсекстаккорд (открытый: 0 · 1 · 0). <strong>Перед каждым назовите басовую ноту.</strong> Потом то же для G по модели.</p>
+    </div>
+    <div class="check" id="ck2"><span class="tag">контроль 02</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Обращения · плюс вопрос про трезвучия</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Аккорды тональности</h2><span class="count">часть 3 из 4</span></div>
+  <p class="sec-intro">Постройте терции на каждой ноте мажорной гаммы — и получите семь аккордов, из которых сделано большинство песен в этой тональности.</p>
+  <div class="sec-body">
+    <div class="card accent">
+      <div class="label">Схема — в любой мажорной тональности</div>
+      <p><strong>I  ii  iii  IV  V  vi  vii°</strong> — мажор, минор, минор, мажор, мажор, минор, уменьшённый. Выучите схему один раз; тональность меняет только названия нот.</p>
+    </div>
+
+    <div class="applet" id="ap-dc">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Постройте аккорды любой мажорной тональности</div>
+      <div class="ap-sub">от каждой ступени — через одну ноту гаммы · тип — по двум терциям</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="dc-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тональность</span><span class="cv" id="dc-k-v">C мажор</span></div>
+            <input type="range" id="dc-k" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Ступень</span><span class="cv" id="dc-d-v">2</span></div>
+            <input type="range" id="dc-d" min="1" max="7" step="1" value="2">
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="dc-play" type="button">▶ Сыграть аккорд</button></div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Цифра</div><div class="rv" id="dc-ro-roman">—</div></div>
+            <div class="ro hero"><div class="rl">Аккорд</div><div class="rv" id="dc-ro-name">—</div></div>
+            <div class="ro"><div class="rl">Ноты</div><div class="rv" id="dc-ro-notes">—</div></div>
+            <div class="ro good"><div class="rl">Терции</div><div class="rv" id="dc-ro-thirds">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="dc-note"></p>
+    </div>
+    <div class="card trap">
+      <div class="label">Ошибка, которой стоит избегать</div>
+      <p><strong>Делать аккорд V минорным, а vii° — мажорным.</strong> Так бывает, когда аккорд строят по одной букве. Стройте от гаммы: в C аккорд на B — это B D F, малая терция плюс малая терция, уменьшённый.</p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте семь аккордов C трезвучиями на струнах 3-2-1, поднимаясь по грифу и называя вслух каждую римскую цифру. Потом G мажор. Если фигура в основном виде слишком далеко, берите обращение из модели.</p>
+    </div>
+    <div class="check" id="ck3"><span class="tag">контроль 03</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Диатонические аккорды · плюс вопросы из прошлого</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Ключевые знаки, все семь ступеней и уменьшённый</h2><span class="count">часть 4 из 4</span></div>
+  <p class="sec-intro">Три коротких темы: как назвать диезы или бемоли тональности, как слышать 6 и 7 и третий тип аккорда.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Диезы добавляются в порядке</th><th>Бемоли добавляются в порядке</th></tr></thead>
+      <tbody><tr><td><strong>F C G D A E B</strong> (у G — 1, у D — 2, у A — 3, у E — 4)</td><td><strong>B E A D G C F</strong> (у F — 1, у B♭ — 2, у E♭ — 3, у A♭ — 4)</td></tr></tbody>
+    </table></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ступень</th><th>Ощущается</th><th>Пропеть до дома</th></tr></thead>
+      <tbody>
+        <tr><td>6</td><td>неустойчиво, тянется вниз к 5</td><td>6 – 5 – … – 1</td></tr>
+        <tr><td>7</td><td>вводный тон, сильно тянет вверх</td><td>7 – 1 (на ступень вверх)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Уменьшённый</div>
+      <p>Две малые терции друг на друге: <strong>основной тон, ♭3, ♭5</strong>. Звучит тесно и неразрешённо. В мажорной тональности он встречается один раз — на 7-й ступени: это аккорд вводного тона, поэтому он так сильно тянет к I.</p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте B° (B D F) на струнах 3-2-1 на 4 · 3 · 1 и разрешите его в C (5 · 5 · 3). Слушайте нижнюю ноту: B поднимается на лад к C — так разрешается вводный тон, — а D переходит в E и F в G. Пропойте шаг B–C.</p>
+    </div>
+    <div class="card">
+      <div class="label">Что проверяет замер недели 3</div>
+      <p>Названия нот на всех шести струнах, все семь ступеней после каденции (20 нот) и десять аккордов: мажор, минор или уменьшённый.</p>
+    </div>
+    <div class="check" id="ck4"><span class="tag">контроль 04</span>
+      <div class="ck-h">Последние контрольные вопросы</div>
+      <div class="ck-s">Ключевые знаки, ступени 6 и 7, уменьшённый · плюс вопросы из прошлого</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Тест главы</h2><span class="count">10 вопросов</span></div>
+  <p class="sec-intro">Вперемешку по всей неделе. Проходите в день 5, без подготовки.</p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">с оценкой</span>
+      <div class="ck-h">Вся неделя 3 вперемешку</div>
+      <div class="ck-s">без подсказок до сдачи</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>Что вычисляется, а что нет</h2></div>
+  <p class="sec-intro">Расположения, типы аккордов и ключевые знаки выводятся, а не берутся из списка.</p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Модель</th><th>Действительно вычисляется</th><th>Допущения и упрощения</th></tr></thead>
+      <tbody>
+        <tr><td>Обращения</td><td>Тесное расположение на выбранных струнах, найденное перебором от самого низкого басового лада; роль басовой ноты; растяжка по ладам.</td><td>Только тесные расположения (каждая нота — следующий звук аккорда выше), лады 0–15, мажор и минор.</td></tr>
+        <tr><td>Аккорды тональности</td><td>Каждый аккорд — через одну ноту гаммы; его тип — по размерам терций; римская цифра; ключевые знаки.</td><td>Только мажорные тональности. Минорные тональности и септаккорды — позже.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Скопировать ошибки как запрос</button>
+        <button class="btn ghost" id="btn-reset">Сбросить прогресс главы</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>

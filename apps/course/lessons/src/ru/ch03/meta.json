@@ -1,0 +1,53 @@
+{
+ "id": "ch03",
+ "file": "ch03-whole-neck-chords-of-a-key.html",
+ "title": "Неделя 03 — Весь гриф и аккорды тональности",
+ "desc": "Струны 2 и 1, обращения трезвучий на каждой группе струн, семь аккордов мажорной тональности, ключевые знаки и все семь ступеней на слух.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Неделя 03",
+ "h1": "Каждая нота, каждое обращение, <em>семь</em> аккордов",
+ "intro": "На этой неделе карта заканчивается, трезвучия расходятся по всему грифу, и появляются семь аккордов, из которых построено большинство песен в тональности, — всё из наложения терций на гамму. Прочитайте часть, выполните задание на гитаре, затем ответьте на контрольные вопросы.",
+ "stats": "4 части · 2 живые модели · 4 блока контрольных вопросов · тест из 10 вопросов",
+ "herotag": "аккорды тональности",
+ "herosub": "одна и та же схема в любой мажорной тональности",
+ "next": "Дальше: <strong>Неделя 04 — Диатонические аккорды в пяти тональностях</strong>",
+ "toc": [
+  [
+   "c1",
+   "Струны 2 и 1",
+   "01"
+  ],
+  [
+   "c2",
+   "Обращения",
+   "02"
+  ],
+  [
+   "c3",
+   "Аккорды тональности",
+   "03"
+  ],
+  [
+   "c4",
+   "Знаки, 6 и 7, ум.",
+   "04"
+  ],
+  [
+   "quiz",
+   "Тест главы",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 150\" role=\"img\" aria-label=\"Семь аккордов C мажора: C, Dm, Em, F, G, Am и B уменьшённый, цветом по типу\"><text x=\"10\" y=\"18\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">АККОРДЫ C МАЖОРА</text><rect x=\"10\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#D97757\"/><text x=\"27.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#fff\">I</text><text x=\"27.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">C</text><rect x=\"49\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#E3DACC\"/><text x=\"66.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">ii</text><text x=\"66.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Dm</text><rect x=\"88\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#E3DACC\"/><text x=\"105.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">iii</text><text x=\"105.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Em</text><rect x=\"127\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#D97757\"/><text x=\"144.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#fff\">IV</text><text x=\"144.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">F</text><rect x=\"166\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#D97757\"/><text x=\"183.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#fff\">V</text><text x=\"183.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">G</text><rect x=\"205\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#E3DACC\"/><text x=\"222.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">vi</text><text x=\"222.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Am</text><rect x=\"244\" y=\"34\" width=\"35\" height=\"70\" rx=\"6\" fill=\"#F6F2EA\"/><rect x=\"244.75\" y=\"34.75\" width=\"33.5\" height=\"68.5\" rx=\"6\" fill=\"none\" stroke=\"#3D3D3A\" stroke-dasharray=\"2 2\"/><text x=\"261.5\" y=\"62\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"13\" fill=\"#3D3D3A\">vii°</text><text x=\"261.5\" y=\"84\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">B°</text><rect x=\"10\" y=\"122\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#D97757\"/><text x=\"25\" y=\"131\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#3D3D3A\">мажор</text><rect x=\"92\" y=\"122\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#E3DACC\"/><text x=\"107\" y=\"131\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#3D3D3A\">минор</text><rect x=\"174\" y=\"122\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#F6F2EA\" stroke=\"#3D3D3A\" stroke-dasharray=\"2 1.5\"/><text x=\"189\" y=\"131\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#3D3D3A\">уменьш.</text></svg>"
+}
