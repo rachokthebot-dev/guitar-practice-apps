@@ -639,7 +639,7 @@ footer .k { font-family: var(--serif); font-style: italic; color: var(--g700); f
 <footer>
   <div class="foot-grid">
     <div>
-      <div class="k">Guitar Theory & Ear · Week 02 of 05</div>
+      <div class="k">Guitar Theory & Ear · Week 02 of 09</div>
       <div style="margin-top:6px">Concepts are paraphrased and drilled; no source text, figures or problem sets are reproduced.</div>
     </div>
     <div style="text-align:right">
@@ -935,6 +935,78 @@ function keySignature(key) {
   if (sh.length) return { sharps: sh.length, flats: 0, list: SHARP_ORDER.slice(0, sh.length).map(function (l) { return l + '♯'; }) };
   return { sharps: 0, flats: fl.length, list: FLAT_ORDER.slice(0, fl.length).map(function (l) { return l + '♭'; }) };
 }
+
+/* ---------- voicings, CAGED, sevenths, pentatonics (Weeks 5–8) ----- */
+
+/* Close voicing search: the lowest bass fret where each next pitch class,
+ * taken as the next one above, lands on the next string within 0–15. */
+function voicing(pcs, strings) {
+  for (var f0 = 0; f0 <= 15; f0++) {
+    var m0 = OPEN_MIDI[strings[0]] + f0;
+    if (mod12(m0) !== pcs[0]) continue;
+    var mids = [m0], frets = [f0], ok = true;
+    for (var i = 1; i < pcs.length; i++) {
+      var m = mids[i - 1] + 1;
+      while (mod12(m) !== pcs[i]) m++;
+      var f = m - OPEN_MIDI[strings[i]];
+      if (f < 0 || f > 15) { ok = false; break; }
+      mids.push(m); frets.push(f);
+    }
+    if (ok) return { frets: frets, mids: mids };
+  }
+  return null;
+}
+
+/* The five open major-chord shapes, strings 6→1 (null = not played), and
+ * which string carries the lowest root. Moving a shape up n frets keeps
+ * its intervals, so every shape becomes a movable chord. */
+var CAGED = {
+  C: { frets: [null, 3, 2, 0, 1, 0], rootString: 5 },
+  A: { frets: [null, 0, 2, 2, 2, 0], rootString: 5 },
+  G: { frets: [3, 2, 0, 0, 0, 3], rootString: 6 },
+  E: { frets: [0, 2, 2, 1, 0, 0], rootString: 6 },
+  D: { frets: [null, null, 0, 2, 3, 2], rootString: 4 }
+};
+var CAGED_ORDER = ['C', 'A', 'G', 'E', 'D'];
+
+/* Where shape `s` sits for a major chord on root pitch class `pc`:
+ * the shift (0–11) from the open shape, and the moved frets. */
+function cagedShape(s, pc) {
+  var sh = CAGED[s], openRootFret = sh.frets[6 - sh.rootString];
+  var shift = mod12(pc - mod12(OPEN_MIDI[sh.rootString] + openRootFret));
+  return { shape: s, shift: shift, frets: sh.frets.map(function (f) { return f === null ? null : f + shift; }) };
+}
+
+var SEVENTH = {
+  maj7: { sym: 'maj7', thirds: [4, 3, 4] }, dom7: { sym: '7', thirds: [4, 3, 3] },
+  m7: { sym: 'm7', thirds: [3, 4, 3] }, m7b5: { sym: 'm7♭5', thirds: [3, 3, 4] }, dim7: { sym: '°7', thirds: [3, 3, 3] }
+};
+
+/* A seventh chord spelled in thirds: letters 0, 2, 4, 6 above the root. */
+function seventh(root, type) {
+  var t = SEVENTH[type].thirds, semi = 0, out = [root];
+  for (var i = 0; i < 3; i++) { semi += t[i]; out.push(spellAbove(root, semi, 2 * (i + 1))); }
+  return out;
+}
+
+function seventhTypeOf(notes) {
+  var t = [1, 2, 3].map(function (i) { return mod12(pcOf(notes[i]) - pcOf(notes[i - 1])); }).join(',');
+  for (var k in SEVENTH) if (SEVENTH[k].thirds.join(',') === t) return k;
+  return '?';
+}
+
+/* The seven seventh chords of a major key. */
+function diatonicSevenths(key) {
+  var s = majorScale(key).map(function (n) { return n.name; });
+  return s.map(function (root, i) {
+    var notes = [root, s[(i + 2) % 7], s[(i + 4) % 7], s[(i + 6) % 7]];
+    var type = seventhTypeOf(notes), r = ROMAN[i];
+    var roman = type === 'maj7' ? r + 'maj7' : type === 'dom7' ? r + '7' : type === 'm7' ? r.toLowerCase() + '7' : r.toLowerCase() + 'ø7';
+    return { degree: i + 1, root: root, notes: notes, type: type, roman: roman, name: root + SEVENTH[type].sym };
+  });
+}
+
+var PENTA = { major: [0, 2, 4, 7, 9], minor: [0, 3, 5, 7, 10] };
 
 </script>
 <script>

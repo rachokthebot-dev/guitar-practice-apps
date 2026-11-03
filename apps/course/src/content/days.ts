@@ -10,7 +10,10 @@ export const degrees = (set: string, keys?: string, timbre?: string) =>
 export const chordQuality = (q: string, timbre?: string) =>
   `/chordcraft/ear-training?mode=quality&q=${q}${timbre ? `&timbre=${timbre}` : ""}`;
 export const progressionEar = (level: "easy" | "medium" | "hard") => `/chordcraft/ear-training?mode=progression&level=${level}`;
-export const playProgression = (key: string, numerals: string, bpm = 80) => `/chordcraft?key=${key}&prog=${numerals}&bpm=${bpm}`;
+export const playProgression = (key: string, numerals: string, bpm = 80, level?: "basic" | "intermediate") =>
+  `/chordcraft?key=${key}&prog=${numerals}&bpm=${bpm}${level ? `&level=${level}` : ""}`;
+export const melodyEar = (len: number, top: 5 | 8, keys?: string, timbre?: string) =>
+  `/chordcraft/ear-training?mode=melody&len=${len}&top=${top}${keys ? `&keys=${keys}` : ""}${timbre ? `&timbre=${timbre}` : ""}`;
 export const metro = (bpm: number, timerSec: number) => `/metronome?bpm=${bpm}&timer=${timerSec}`;
 export const DRILL: Link = { label: "Random positions", href: "/course/benchmarks#drill" };
 

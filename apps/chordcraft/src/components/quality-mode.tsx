@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { PlayIcon, SkipForwardIcon } from "@phosphor-icons/react";
-import { QUALITIES, QUALITY_LABEL, chordName, makeQualityQuestion, playQuality, spellTriad, type Quality, type QualityQuestion } from "@/lib/qualities";
+import { QUALITIES, QUALITY_LABEL, SEVENTHS, TRIADS, chordName, makeQualityQuestion, playQuality, spellTriad, type Quality, type QualityQuestion } from "@/lib/qualities";
 import { TIMBRES, type Timbre } from "@/lib/degrees";
 
 export interface QualitySettings {
@@ -15,7 +15,9 @@ export function parseQualityParams(q: URLSearchParams): QualitySettings {
   const set = (q.get("q") ?? "maj,min").split(",").filter((x): x is Quality => (QUALITIES as string[]).includes(x));
   const t = q.get("timbre");
   const timbre = t === "vary" || (TIMBRES as string[]).includes(t ?? "") ? (t as Timbre | "vary") : "triangle";
-  return { set: set.length >= 2 ? QUALITIES.filter((x) => set.includes(x)) : ["maj", "min"], timbre };
+  // triads and sevenths are separate drills; if a link mixes them, keep the triads
+  const pure = set.every((x) => SEVENTHS.includes(x)) ? set : set.filter((x) => TRIADS.includes(x));
+  return { set: pure.length >= 2 ? QUALITIES.filter((x) => pure.includes(x)) : ["maj", "min"], timbre };
 }
 
 /** What each quality is made of, for the feedback line. */
@@ -24,6 +26,10 @@ const THIRDS: Record<Quality, string> = {
   min: "minor 3rd + major 3rd",
   dim: "minor 3rd + minor 3rd",
   aug: "major 3rd + major 3rd",
+  maj7: "major triad + major 7th",
+  dom7: "major triad + minor 7th",
+  m7: "minor triad + minor 7th",
+  m7b5: "diminished triad + minor 7th",
 };
 
 export function QualityMode({ initial }: { initial: QualitySettings }) {
@@ -43,6 +49,7 @@ export function QualityMode({ initial }: { initial: QualitySettings }) {
   const toggle = (x: Quality) =>
     setS((v) => {
       const set = v.set.includes(x) ? v.set.filter((y) => y !== x) : QUALITIES.filter((y) => y === x || v.set.includes(y));
+      // a drill is either triads or sevenths, never a mix
       return set.length >= 2 ? { ...v, set } : v;
     });
   const chip = (on: boolean) =>
@@ -53,9 +60,16 @@ export function QualityMode({ initial }: { initial: QualitySettings }) {
     <div className="space-y-6">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground w-14">Kind</span>
+          <div className="flex bg-muted rounded-2xl p-1">
+            <button onClick={() => setS({ ...s, set: ["maj", "min"] })} className={chip(!s.set.some((x) => SEVENTHS.includes(x)))}>Triads</button>
+            <button onClick={() => setS({ ...s, set: ["maj7", "dom7", "m7"] })} className={chip(s.set.some((x) => SEVENTHS.includes(x)))}>Sevenths</button>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground w-14">Chords</span>
           <div className="flex bg-muted rounded-2xl p-1">
-            {QUALITIES.map((x) => <button key={x} onClick={() => toggle(x)} className={chip(s.set.includes(x))} aria-pressed={s.set.includes(x)}>{QUALITY_LABEL[x]}</button>)}
+            {(s.set.some((x) => SEVENTHS.includes(x)) ? SEVENTHS : TRIADS).map((x) => <button key={x} onClick={() => toggle(x)} className={chip(s.set.includes(x))} aria-pressed={s.set.includes(x)}>{QUALITY_LABEL[x]}</button>)}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -66,7 +80,7 @@ export function QualityMode({ initial }: { initial: QualitySettings }) {
           </div>
         </div>
         <div className="flex items-center justify-between text-sm">
-          <p className="text-muted-foreground">One note at a time, then together. <span className="text-foreground font-medium">Sing the three notes, then answer.</span></p>
+          <p className="text-muted-foreground">One note at a time, then together. <span className="text-foreground font-medium">Sing the notes from the bottom, then answer.</span></p>
           <span className="shrink-0 tabular-nums font-bold">{score.correct}/{score.total}{score.total > 0 && <span className={`ml-1 text-xs font-normal ${pct >= 80 ? "text-green-400" : pct >= 60 ? "text-yellow-400" : "text-red-400"}`}>({pct}%)</span>}</span>
         </div>
       </div>

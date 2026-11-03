@@ -111,3 +111,49 @@ export function pathHome(degree: number): string {
   if (degree === 7) return "up one step to 1";
   return `down ${degree - 1} step${degree - 1 === 1 ? "" : "s"}: ` + Array.from({ length: degree }, (_, i) => degree - i).join("–");
 }
+
+/* ---------- melody dictation ------------------------------------- */
+
+export interface Melody {
+  key: string;
+  tonicMidi: number;
+  degrees: number[]; // 1–8, 8 = the tonic an octave up
+  timbre: Timbre;
+}
+
+const degreeSemis = (d: number) => (d === 8 ? 12 : MAJOR_DEGREE_SEMIS[d - 1]);
+
+/**
+ * A short diatonic melody: starts on 1, 3 or 5, mostly steps, the
+ * occasional leap within the range — the shape of real tunes.
+ */
+export function makeMelody(len: number, top: number, keys: string[], timbre: Timbre | "vary"): Melody {
+  const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+  const starts = [1, 3, 5].filter((d) => d <= top);
+  const out = [pick(starts)];
+  while (out.length < len) {
+    const prev = out[out.length - 1];
+    const options: number[] = [];
+    for (let d = 1; d <= top; d++) {
+      if (d === prev) continue;
+      const dist = Math.abs(d - prev);
+      // weight steps over leaps: a step four times as likely as a 3rd, leaps beyond a 5th excluded
+      const w = dist === 1 ? 4 : dist === 2 ? 2 : dist <= 4 ? 1 : 0;
+      for (let i = 0; i < w; i++) options.push(d);
+    }
+    out.push(pick(options));
+  }
+  const key = pick(keys);
+  const pc = pcOf(key);
+  // tonic between G3 and F♯4, so melodies up to the octave stay singable
+  return { key, tonicMidi: 60 + pc - (pc > 6 ? 12 : 0), degrees: out, timbre: timbre === "vary" ? pick(TIMBRES) : timbre };
+}
+
+export async function playMelody(m: Melody, withCadence = true) {
+  await ensureAudioContext();
+  const q: DegreeQuestion = { key: m.key, degree: 1, tonicMidi: m.tonicMidi - 12, noteMidi: m.tonicMidi, timbre: m.timbre };
+  const start = withCadence ? (await playCadence(q)) + 0.6 : 0;
+  const s = getSynth(m.timbre);
+  const t0 = Tone.now() + start;
+  m.degrees.forEach((d, i) => s.triggerAttackRelease(f(m.tonicMidi + degreeSemis(d)), 0.5, t0 + i * 0.6));
+}

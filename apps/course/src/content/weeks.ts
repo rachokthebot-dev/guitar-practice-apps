@@ -3,6 +3,10 @@ import { anki, close, degrees, lessonPart, metro, prime, run } from "./days";
 import { week2Cards, week2Days } from "./week02";
 import { week3Cards, week3Days } from "./week03";
 import { week4Cards, week4Days } from "./week04";
+import { week5Cards, week5Days } from "./week05";
+import { week6Cards, week6Days } from "./week06";
+import { week7Cards, week7Days } from "./week07";
+import { week8Cards, week8Days } from "./week08";
 import { fretsOf, majorScale, pcOf } from "@/lib/theory";
 
 const L1 = (day: number, part: string) => lessonPart("ch01-fretboard-scale-degrees.html", 1, day, part);
@@ -462,18 +466,54 @@ export const WEEKS: Week[] = [
     ready: true,
     days: week4Days,
   },
-  outline(5, "The neck as a map: CAGED and chord quality", "Harmony & function",
-    "Connect triads and scales across five positions, hear diminished chords, start Progression Detective and weekly transcription.",
-    ["Play one key's scale and triads in 5 positions", "Identify 4-chord diatonic progressions at 80%", "Transcribe one song's chords"]),
-  outline(6, "Seventh chords", "Harmony & function",
-    "maj7, 7, m7 and m7♭5 as drop-2 and drop-3 shapes; hearing seventh-chord colour.",
-    ["Spell and play the four 7th-chord types from any root", "Hear maj7 vs 7 vs m7 at 80%"]),
-  outline(7, "ii–V–I and chord tones", "Harmony & function",
-    "ii–V–I in six keys, pentatonic over chord tones, four-chord progressions by ear.",
-    ["Comp ii–V–I in 6 keys", "Land on chord tones over a ii–V–I"]),
-  outline(8, "Melody dictation and bass-first listening", "Harmony & function",
-    "Two- to four-bar melodies by ear, bass-first transcription, and the second monthly exam.",
-    ["Transcribe a simple melody in under 10 minutes", "Monthly exam recorded and compared"]),
+  {
+    week: 5,
+    title: "The neck as a map: CAGED",
+    phase: "Harmony & function",
+    summary: "The five CAGED shapes as movable chords, the major scale around each shape, Progression Detective and weekly transcription, and four-chord progressions by ear.",
+    doneWhen: ["Play the five shapes of any major chord in order up the neck", "Play a key's scale in two shape positions, saying degrees", "Transcribe one song's chorus chords"],
+    lesson: { chapter: "ch05", file: "ch05-caged-neck-map.html", items: 12 },
+    cards: week5Cards,
+    song: "A pop or rock song you have not analysed yet — this week you transcribe its chorus.",
+    ready: true,
+    days: week5Days,
+  },
+  {
+    week: 6,
+    title: "Seventh chords",
+    phase: "Harmony & function",
+    summary: "maj7, 7, m7 and m7♭5: how they are built, two movable grips that play all of them, the seventh chords of a key, and hearing seventh colour.",
+    doneWhen: ["Spell and play the four seventh types from any root", "Play the sevenths of C, G and F with the two grips", "Hear maj7 vs 7 vs m7 at 80%"],
+    lesson: { chapter: "ch06", file: "ch06-seventh-chords.html", items: 12 },
+    cards: week6Cards,
+    song: "A song with seventh chords — soul, jazz-pop or bossa nova.",
+    ready: true,
+    days: week6Days,
+  },
+  {
+    week: 7,
+    title: "ii–V–I and chord tones",
+    phase: "Harmony & function",
+    summary: "ii7–V7–Imaj7 in six keys, the guide tones that move by half steps, and soloing with the pentatonic aimed at chord tones.",
+    doneWhen: ["Comp ii – V – I in six keys", "Play the guide tones of ii – V – I in three keys", "Land on chord tones over a ii – V – I loop"],
+    lesson: { chapter: "ch07", file: "ch07-two-five-one.html", items: 12 },
+    cards: week7Cards,
+    song: "A jazz standard or soul tune with ii – V – I in it.",
+    ready: true,
+    days: week7Days,
+  },
+  {
+    week: 8,
+    title: "Melody dictation and bass-first listening",
+    phase: "Harmony & function",
+    summary: "A method for taking down melodies as degrees, steps and contour, two-pass transcription with the bass first, and the second monthly exam.",
+    doneWhen: ["Take down a 4-note melody by ear at 70%+", "Transcribe a chorus's chords and first melody phrase", "Second monthly exam recorded and compared"],
+    lesson: { chapter: "ch08", file: "ch08-melody-dictation.html", items: 12 },
+    cards: week8Cards,
+    song: "A song with a clear, singable melody.",
+    ready: true,
+    days: week8Days,
+  },
   outline(9, "Modes as colours: Dorian and Mixolydian", "Colour & vocabulary",
     "Hear the ♮6 of Dorian and the ♭7 of Mixolydian over a drone; the parent-scale view as a check.",
     ["Identify Dorian vs Mixolydian vamps by ear", "Improvise over each, landing on its colour note"]),

@@ -83,3 +83,54 @@ export function triadNotes(root: string, minor = false) {
     return letter + (d === 1 ? "♯" : d === -1 ? "♭" : d === 2 ? "𝄪" : d === -2 ? "𝄫" : "");
   });
 }
+
+/** A seventh chord spelled in thirds (letters 0, 2, 4, 6 up). */
+const SEVENTH_THIRDS: Record<string, number[]> = { maj7: [4, 3, 4], dom7: [4, 3, 3], m7: [3, 4, 3], m7b5: [3, 3, 4] };
+const SEVENTH_SYM: Record<string, string> = { maj7: "maj7", dom7: "7", m7: "m7", m7b5: "m7♭5" };
+
+export function seventhNotes(root: string, type: keyof typeof SEVENTH_THIRDS) {
+  const li = LETTERS.indexOf(root[0]);
+  let semi = 0;
+  const out = [root];
+  for (let i = 0; i < 3; i++) {
+    semi += SEVENTH_THIRDS[type][i];
+    const letter = LETTERS[(li + 2 * (i + 1)) % 7];
+    let d = mod12(pcOf(root) + semi - LETTER_PC[letter]);
+    if (d > 6) d -= 12;
+    out.push(letter + (d === 1 ? "♯" : d === -1 ? "♭" : d === 2 ? "𝄪" : d === -2 ? "𝄫" : ""));
+  }
+  return out;
+}
+
+/** The seventh chords of a major key: Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7. */
+export function diatonicSevenths(key: string) {
+  const s = majorScale(key);
+  return s.map((root, i) => {
+    const notes = [root, s[(i + 2) % 7], s[(i + 4) % 7], s[(i + 6) % 7]];
+    const thirds = [1, 2, 3].map((j) => mod12(pcOf(notes[j]) - pcOf(notes[j - 1]))).join(",");
+    const type = (Object.keys(SEVENTH_THIRDS).find((k) => SEVENTH_THIRDS[k].join(",") === thirds) ?? "dom7") as keyof typeof SEVENTH_THIRDS;
+    const r = ROMAN[i];
+    const roman = type === "maj7" ? r + "maj7" : type === "dom7" ? r + "7" : type === "m7" ? r.toLowerCase() + "7" : r.toLowerCase() + "ø7";
+    return { degree: i + 1, notes, type, roman, name: root + SEVENTH_SYM[type] };
+  });
+}
+
+/** The five open shapes (strings 6→1) and their root string — as in the lessons. */
+const CAGED_SHAPES: Record<string, { frets: (number | null)[]; rootString: number }> = {
+  C: { frets: [null, 3, 2, 0, 1, 0], rootString: 5 },
+  A: { frets: [null, 0, 2, 2, 2, 0], rootString: 5 },
+  G: { frets: [3, 2, 0, 0, 0, 3], rootString: 6 },
+  E: { frets: [0, 2, 2, 1, 0, 0], rootString: 6 },
+  D: { frets: [null, null, 0, 2, 3, 2], rootString: 4 },
+};
+
+/** The five CAGED shapes of a major chord, lowest first, with the fret each starts at. */
+export function cagedPositions(root: string) {
+  const pc = pcOf(root);
+  return Object.entries(CAGED_SHAPES)
+    .map(([shape, s]) => {
+      const openRoot = s.frets[6 - s.rootString]!;
+      return { shape, shift: mod12(pc - mod12(OPEN_MIDI[s.rootString] + openRoot)) };
+    })
+    .sort((a, b) => a.shift - b.shift);
+}

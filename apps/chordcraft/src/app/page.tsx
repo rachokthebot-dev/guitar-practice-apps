@@ -54,13 +54,15 @@ export default function Home() {
     setCustomProgressions(loadCustomProgressions());
   }, []);
 
-  // Deep links from the Course app: ?key=G&prog=I-V-vi-IV&bpm=80
+  // Deep links from the Course app: ?key=G&prog=I-V-vi-IV&bpm=80&level=intermediate
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const key = q.get("key");
     if (key && ALL_KEYS.includes(key)) setSelectedKey(key);
     const bpmParam = Number(q.get("bpm"));
     if (bpmParam >= 40 && bpmParam <= 240) setBpm(bpmParam);
+    const levelParam = q.get("level");
+    if (levelParam === "basic" || levelParam === "intermediate" || levelParam === "advanced") setComplexityLevel(levelParam);
     const prog = q.get("prog");
     if (prog) {
       const numerals = prog.split("-").filter(Boolean);

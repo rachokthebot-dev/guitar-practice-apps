@@ -6,16 +6,25 @@ import { TIMBRES, type Timbre } from "./degrees";
 // is a pair of stacked thirds, so the answer is about the sound of the
 // thirds, not the root.
 
-export type Quality = "maj" | "min" | "dim" | "aug";
-export const QUALITIES: Quality[] = ["maj", "min", "dim", "aug"];
-export const QUALITY_SEMIS: Record<Quality, [number, number, number]> = {
+export type Quality = "maj" | "min" | "dim" | "aug" | "maj7" | "dom7" | "m7" | "m7b5";
+export const TRIADS: Quality[] = ["maj", "min", "dim", "aug"];
+export const SEVENTHS: Quality[] = ["maj7", "dom7", "m7", "m7b5"];
+export const QUALITIES: Quality[] = [...TRIADS, ...SEVENTHS];
+export const QUALITY_SEMIS: Record<Quality, number[]> = {
   maj: [0, 4, 7],
   min: [0, 3, 7],
   dim: [0, 3, 6],
   aug: [0, 4, 8],
+  maj7: [0, 4, 7, 11],
+  dom7: [0, 4, 7, 10],
+  m7: [0, 3, 7, 10],
+  m7b5: [0, 3, 6, 10],
 };
-export const QUALITY_LABEL: Record<Quality, string> = { maj: "Major", min: "Minor", dim: "Diminished", aug: "Augmented" };
-const SUFFIX: Record<Quality, string> = { maj: "", min: "m", dim: "°", aug: "+" };
+export const QUALITY_LABEL: Record<Quality, string> = {
+  maj: "Major", min: "Minor", dim: "Diminished", aug: "Augmented",
+  maj7: "Major 7", dom7: "Dominant 7", m7: "Minor 7", m7b5: "Half-dim",
+};
+const SUFFIX: Record<Quality, string> = { maj: "", min: "m", dim: "°", aug: "+", maj7: "maj7", dom7: "7", m7: "m7", m7b5: "m7♭5" };
 
 const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -25,11 +34,12 @@ const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, 
 const ROOTS_MAJ = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 const ROOTS_MIN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"];
 const ROOTS_DIM = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
-const rootName = (pc: number, q: Quality) => (q === "min" ? ROOTS_MIN : q === "dim" ? ROOTS_DIM : ROOTS_MAJ)[pc];
+const rootName = (pc: number, q: Quality) =>
+  (q === "min" || q === "m7" ? ROOTS_MIN : q === "dim" || q === "m7b5" ? ROOTS_DIM : ROOTS_MAJ)[pc];
 const mod12 = (n: number) => ((n % 12) + 12) % 12;
 const acc = (d: number) => (d === 1 ? "♯" : d === -1 ? "♭" : d === 2 ? "𝄪" : d === -2 ? "𝄫" : "");
 
-/** The triad spelled in thirds: root, the letter two up, the letter four up. */
+/** The chord spelled in thirds: root, then every other letter (2, 4 and, for sevenths, 6 up). */
 export function spellTriad(rootPc: number, q: Quality): string[] {
   const root = rootName(rootPc, q);
   const li = LETTERS.indexOf(root[0]);
@@ -76,14 +86,14 @@ function getSynth(t: Timbre) {
   return synth;
 }
 
-/** Up the chord one note at a time, then all three together. */
+/** Up the chord one note at a time, then all together. */
 export async function playQuality(q: QualityQuestion) {
   await ensureAudioContext();
   const s = getSynth(q.timbre);
   const notes = QUALITY_SEMIS[q.quality].map((x) => Tone.Frequency(q.rootMidi + x, "midi").toFrequency());
   const t0 = Tone.now();
   notes.forEach((f, i) => s.triggerAttackRelease(f, 0.5, t0 + i * 0.45));
-  s.triggerAttackRelease(notes, 1.6, t0 + 3 * 0.45 + 0.2);
+  s.triggerAttackRelease(notes, 1.6, t0 + notes.length * 0.45 + 0.2);
 }
 
 export { TIMBRES };
