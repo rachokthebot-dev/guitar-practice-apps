@@ -1,0 +1,2060 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Неделя 01 — Гриф, мажорная гамма и ступени 1-3-5 · Теория и слух на гитаре</title>
+<meta name="description" content="Музыкальный алфавит, карта басовых струн, рисунок шагов мажорной гаммы и слышание 1, 3 и 5 в тональности — три живые модели, контрольные вопросы с повторением и тест.">
+<style>
+
+/* guide.css — design language lifted from local-models-blog (ivory/clay, serif
+ * headlines, mono eyebrows, 1.5px bordered paper cards), extended with the
+ * components a study guide needs: chunks, applets, checkpoints, quiz, progress.
+ * Light only, print-like, no dark mode — same as the blog.
+ */
+
+:root {
+  --ivory:  #FAF9F5;
+  --paper:  #FFFFFF;
+  --slate:  #141413;
+  --clay:   #D97757;
+  --clay-d: #B85C3E;
+  --oat:    #E3DACC;
+  --olive:  #788C5D;
+  --olive-d:#5A6B45;
+  --g100:   #F0EEE6;
+  --g200:   #E6E3DA;
+  --g300:   #D1CFC5;
+  --g500:   #87867F;
+  --g700:   #3D3D3A;
+  --serif: ui-serif, Georgia, "Times New Roman", Times, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--ivory); color: var(--slate);
+  font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px 140px; }
+
+/* ── masthead ─────────────────────────── */
+header.masthead { padding: 72px 0 48px; border-bottom: 1.5px solid var(--g300); margin-bottom: 12px; }
+.eyebrow {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--g500); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 12px;
+}
+.eyebrow::before { content: ""; width: 24px; height: 1.5px; background: var(--clay); }
+h1 {
+  font-family: var(--serif); font-weight: 500; font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.06; letter-spacing: -0.018em; margin: 0 0 8px; max-width: 20ch;
+}
+h1 em { font-style: italic; color: var(--clay); }
+.intro { font-size: 16.5px; color: var(--g700); margin: 22px 0 0; max-width: 660px; }
+.intro a, .sec-body a, footer a { color: var(--clay); text-decoration-color: var(--oat); text-underline-offset: 3px; }
+.intro a:hover, .sec-body a:hover { text-decoration-color: var(--clay); }
+.meta {
+  margin-top: 26px; font-family: var(--mono); font-size: 11.5px;
+  letter-spacing: 0.06em; color: var(--g500); text-transform: uppercase;
+}
+.hero-grid { display: grid; grid-template-columns: 1fr 320px; gap: 56px; align-items: end; }
+@media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
+.hero-fig {
+  background: var(--paper); border: 1.5px solid var(--slate); border-radius: 12px;
+  padding: 22px 22px 18px; box-shadow: 0 12px 32px rgba(20,20,19,.08); position: relative;
+}
+.hero-fig .tag {
+  position: absolute; top: -10px; left: 18px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase; background: var(--ivory);
+  padding: 2px 8px; border: 1.5px solid var(--slate); border-radius: 6px; color: var(--slate);
+}
+.hero-fig .fig-h {
+  font-family: var(--mono); font-size: 10.5px; color: var(--g500);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px;
+}
+.hero-fig svg { display: block; width: 100%; height: auto; }
+
+/* ── toc pills ────────────────────────── */
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 26px 0 0; }
+nav.toc a {
+  font-size: 12.5px; padding: 7px 14px; border: 1.5px solid var(--g300); border-radius: 999px;
+  text-decoration: none; color: var(--g700); background: var(--paper);
+  transition: border-color 120ms, color 120ms, background 120ms;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+nav.toc a .n { font-family: var(--mono); font-size: 10px; color: var(--g500); }
+nav.toc a:hover { border-color: var(--slate); color: var(--slate); }
+nav.toc a:hover .n { color: var(--clay); }
+nav.toc a.done { border-color: var(--olive); }
+nav.toc a.done .n { color: var(--olive-d); }
+
+/* ── section / chunk ──────────────────── */
+section { margin-top: 68px; scroll-margin-top: 20px; }
+.sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
+.sec-head .idx { font-family: var(--mono); font-size: 13px; color: var(--clay); font-weight: 600; width: 34px; flex-shrink: 0; }
+.sec-head h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 0; letter-spacing: -0.012em; }
+.sec-head .count {
+  font-family: var(--mono); font-size: 11px; color: var(--g500);
+  background: var(--g100); padding: 2px 8px; border-radius: 999px;
+}
+.sec-intro { font-size: 15px; color: var(--g700); max-width: 700px; margin: 0 0 32px 50px; }
+.sec-body { margin-left: 50px; }
+@media (max-width: 640px) { .sec-intro, .sec-body { margin-left: 0; } }
+
+h3 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 40px 0 14px; letter-spacing: -0.008em; }
+h4 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase; color: var(--g500); margin: 28px 0 10px; }
+p { margin: 0 0 14px; font-size: 15.5px; color: var(--g700); }
+p strong { color: var(--slate); font-weight: 600; }
+ul, ol { padding-left: 22px; margin: 0 0 16px; color: var(--g700); font-size: 15.5px; }
+li { margin-bottom: 6px; }
+li strong { color: var(--slate); }
+code { font-family: var(--mono); font-size: 13px; background: var(--g100); padding: 1.5px 6px; border-radius: 4px; color: var(--slate); }
+
+/* ── card / callout ───────────────────── */
+.card { background: var(--paper); border: 1.5px solid var(--g300); border-radius: 14px; padding: 24px 28px; margin: 18px 0 24px; }
+.card.accent { border-color: var(--slate); }
+.card.trap { border-color: var(--clay); background: linear-gradient(to right, #FCEEE3 0%, var(--paper) 55%); }
+.card .label {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.10em;
+  text-transform: uppercase; color: var(--clay); margin-bottom: 10px;
+}
+.card p:last-child, .card ul:last-child, .card ol:last-child { margin-bottom: 0; }
+
+/* ── tables ───────────────────────────── */
+.tbl-wrap { overflow-x: auto; margin: 8px 0 24px; border-radius: 10px; border: 1.5px solid var(--g200); background: var(--paper); }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.tbl th {
+  text-align: left; padding: 12px 14px; font-family: var(--mono); font-size: 10.5px;
+  font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g500);
+  background: var(--g100); border-bottom: 1.5px solid var(--g200);
+}
+table.tbl td { padding: 12px 14px; border-bottom: 1px solid var(--g100); vertical-align: top; color: var(--g700); }
+table.tbl tbody tr:last-child td { border-bottom: 0; }
+table.tbl tbody tr:hover td { background: var(--ivory); }
+table.tbl td strong { color: var(--slate); }
+table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12.5px; }
+
+/* ── applet ───────────────────────────── */
+.applet {
+  background: var(--paper); border: 1.5px solid var(--slate); border-radius: 14px;
+  padding: 26px 28px 22px; margin: 22px 0 30px; position: relative;
+  box-shadow: 0 12px 32px rgba(20,20,19,.06);
+}
+.applet > .tag {
+  position: absolute; top: -10px; left: 20px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase; background: var(--ivory);
+  padding: 2px 8px; border: 1.5px solid var(--slate); border-radius: 6px; color: var(--slate);
+}
+.applet .ap-title { font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--slate); margin: 2px 0 4px; }
+.applet .ap-sub { font-family: var(--mono); font-size: 10.5px; color: var(--g500); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 20px; }
+.ap-grid { display: grid; grid-template-columns: 1fr 300px; gap: 30px; align-items: start; }
+@media (max-width: 820px) { .ap-grid { grid-template-columns: 1fr; gap: 22px; } }
+.ap-fig svg { display: block; width: 100%; height: auto; }
+
+.ctrl { margin-bottom: 16px; }
+.ctrl .cl {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--g500); margin-bottom: 6px;
+}
+.ctrl .cv { font-size: 12.5px; color: var(--clay-d); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+.ctrl input[type=range] {
+  width: 100%; margin: 0; -webkit-appearance: none; appearance: none;
+  height: 6px; border-radius: 999px; background: var(--g200); cursor: pointer;
+}
+.ctrl input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--clay); border: 2px solid var(--paper); box-shadow: 0 1px 3px rgba(20,20,19,.28);
+  transition: transform 140ms var(--ease);
+}
+.ctrl input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); }
+.ctrl input[type=range]::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 50%; background: var(--clay);
+  border: 2px solid var(--paper); box-shadow: 0 1px 3px rgba(20,20,19,.28);
+}
+.ctrl input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--g200); }
+.ctrl input[type=range]:focus-visible { outline: 2px solid var(--slate); outline-offset: 3px; }
+.ctrl .ch { font-size: 12px; color: var(--g500); margin-top: 5px; line-height: 1.4; }
+.ctrl.toggle { display: flex; align-items: flex-start; gap: 10px; }
+.ctrl.toggle input { accent-color: var(--clay); margin-top: 3px; flex-shrink: 0; }
+.ctrl.toggle label { font-size: 13px; color: var(--g700); }
+
+.ro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 1.5px; background: var(--g200); border: 1.5px solid var(--g200); border-radius: 10px; overflow: hidden; margin-top: 18px; }
+.ro { background: var(--paper); padding: 11px 13px; }
+.ro .rl { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--g500); margin-bottom: 3px; }
+.ro .rv { font-family: var(--mono); font-size: 15px; color: var(--slate); font-variant-numeric: tabular-nums; }
+.ro.hero { background: linear-gradient(to bottom right, #FCEEE3, var(--paper)); }
+.ro.hero .rv { color: var(--clay-d); font-weight: 600; }
+.ro.good .rv { color: var(--olive-d); }
+.ap-note { font-size: 13.5px; color: var(--g700); margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--g200); }
+.ap-note strong { color: var(--slate); }
+
+/* ── checkpoint + quiz ────────────────── */
+.check {
+  background: var(--paper); border: 1.5px solid var(--clay); border-radius: 14px;
+  padding: 24px 28px; margin: 26px 0 30px; position: relative;
+}
+.check > .tag {
+  position: absolute; top: -10px; left: 20px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase; background: var(--ivory);
+  padding: 2px 8px; border: 1.5px solid var(--clay); border-radius: 6px; color: var(--clay-d);
+}
+.check .ck-h { font-family: var(--serif); font-size: 17px; font-weight: 500; margin: 2px 0 2px; }
+.check .ck-s { font-family: var(--mono); font-size: 10.5px; color: var(--g500); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 18px; }
+
+.q { padding: 18px 0; border-top: 1px solid var(--g200); }
+.q:first-of-type { border-top: 0; padding-top: 2px; }
+.q .qn { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g500); margin-bottom: 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.q .qn .pill { background: var(--g100); border-radius: 999px; padding: 2px 8px; color: var(--g700); }
+.q .qn .pill.recall { background: #FCEEE3; color: var(--clay-d); }
+.q .stem { font-size: 15.5px; color: var(--slate); margin-bottom: 14px; }
+.q .stem em { color: var(--clay-d); font-style: italic; }
+.opts { display: flex; flex-direction: column; gap: 7px; }
+.opt {
+  text-align: left; font-family: var(--sans); font-size: 14.5px; color: var(--g700);
+  background: var(--paper); border: 1.5px solid var(--g300); border-radius: 10px;
+  padding: 11px 15px; cursor: pointer; transition: border-color 120ms, background 120ms;
+  display: flex; gap: 11px; align-items: flex-start; line-height: 1.45;
+}
+.opt:hover:not(:disabled) { border-color: var(--slate); }
+.opt .k { font-family: var(--mono); font-size: 11px; color: var(--g500); padding-top: 2px; flex-shrink: 0; }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--olive); background: #F2F5EE; color: var(--slate); }
+.opt.right .k { color: var(--olive-d); }
+.opt.wrong { border-color: var(--clay); background: #FCEEE3; color: var(--slate); }
+.opt.wrong .k { color: var(--clay-d); }
+.opt.muted { opacity: 0.5; }
+
+.numrow { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+.numrow .pre { font-family: var(--mono); font-size: 14px; color: var(--g500); }
+.numrow input {
+  font-family: var(--mono); font-size: 14.5px; padding: 10px 13px; width: 160px;
+  border: 1.5px solid var(--g300); border-radius: 10px; background: var(--paper); color: var(--slate);
+}
+.numrow input:focus { outline: none; border-color: var(--slate); }
+.btn {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 10px 16px; border: 1.5px solid var(--slate); border-radius: 10px;
+  background: var(--slate); color: var(--ivory); cursor: pointer; transition: opacity 120ms;
+}
+.btn:hover { opacity: 0.84; }
+.btn.ghost { background: var(--paper); color: var(--g700); border-color: var(--g300); }
+.btn.ghost:hover { border-color: var(--slate); color: var(--slate); opacity: 1; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+.clsrow { display: grid; grid-template-columns: 1fr 210px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--g100); font-size: 14.5px; color: var(--g700); }
+.clsrow:last-child { border-bottom: 0; }
+@media (max-width: 640px) { .clsrow { grid-template-columns: 1fr; gap: 7px; } }
+.clsrow select {
+  font-family: var(--sans); font-size: 13.5px; padding: 8px 11px; border: 1.5px solid var(--g300);
+  border-radius: 9px; background: var(--paper); color: var(--slate); width: 100%;
+}
+.clsrow select:focus { outline: none; border-color: var(--slate); }
+.clsrow.right select { border-color: var(--olive); background: #F2F5EE; }
+.clsrow.wrong select { border-color: var(--clay); background: #FCEEE3; }
+
+.fb { margin-top: 13px; padding: 13px 16px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+.fb.ok { background: #F2F5EE; border-left: 3px solid var(--olive); color: var(--g700); }
+.fb.no { background: #FCEEE3; border-left: 3px solid var(--clay); color: var(--g700); }
+.fb strong { color: var(--slate); }
+.fb .vk { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 5px; color: var(--g500); }
+.ck-foot { margin-top: 20px; padding-top: 16px; border-top: 1.5px solid var(--g200); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ck-score { font-family: var(--mono); font-size: 12px; color: var(--g700); font-variant-numeric: tabular-nums; }
+.ck-score b { color: var(--slate); }
+
+/* ── progress rail ────────────────────── */
+.rail { position: sticky; top: 0; z-index: 20; background: rgba(250,249,245,.93); backdrop-filter: blur(8px); border-bottom: 1.5px solid var(--g200); padding: 11px 32px; }
+@media (max-width: 640px) { .wrap { padding-left: 18px; padding-right: 18px; } .rail { padding: 10px 18px; } table.tbl { font-size: 12.5px; } table.tbl th, table.tbl td { padding: 9px 8px; } }
+.rail-in { max-width: 1056px; margin: 0 auto; display: flex; align-items: center; gap: 16px; }
+.rail .rt { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g500); white-space: nowrap; }
+.rail .bar { flex: 1; height: 7px; background: var(--g200); border-radius: 999px; overflow: hidden; }
+.rail .bar i { display: block; height: 100%; width: 0; background: var(--clay); border-radius: 999px; transition: width 300ms; }
+.rail .rv { font-family: var(--mono); font-size: 11.5px; color: var(--clay-d); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+/* ── quiz result ──────────────────────── */
+.result { margin-top: 24px; }
+.result .rh { font-family: var(--serif); font-size: 24px; font-weight: 500; margin-bottom: 4px; }
+.chart { background: var(--paper); border: 1.5px solid var(--g200); border-radius: 12px; padding: 22px 26px 16px; margin: 18px 0 24px; }
+.chart .ch-title { font-family: var(--serif); font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+.chart .ch-sub { font-family: var(--mono); font-size: 10.5px; color: var(--g500); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 18px; }
+.chart .ch-row { display: grid; grid-template-columns: 190px 1fr 62px; align-items: center; gap: 16px; padding: 7px 0; font-size: 13.5px; }
+@media (max-width: 640px) { .chart .ch-row { grid-template-columns: 118px 1fr 50px; gap: 10px; font-size: 12.5px; } }
+.chart .ch-label { color: var(--g700); font-weight: 500; }
+.chart .ch-bar-wrap { position: relative; height: 20px; background: var(--g100); border-radius: 4px; overflow: hidden; }
+.chart .ch-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--oat); border-radius: 4px; transition: width 400ms; }
+.chart .ch-row.peak .ch-bar { background: var(--olive); }
+.chart .ch-row.weak .ch-bar { background: var(--clay); }
+.chart .ch-val { font-family: var(--mono); font-size: 12px; color: var(--g700); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── footer ───────────────────────────── */
+footer { margin-top: 90px; border-top: 1.5px solid var(--g300); padding-top: 32px; font-size: 13px; color: var(--g500); }
+footer .k { font-family: var(--serif); font-style: italic; color: var(--g700); font-size: 15px; }
+.foot-grid { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: baseline; }
+.ledger { margin-bottom: 30px; }
+.ledger table.tbl td:first-child { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--clay-d); white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ── motion + completion feedback ──────────
+ * Borrowed from thariqs.github.io/html-effectiveness/07-prototype-animation:
+ * one swappable --ease, a staggered 0/80/120 ms cadence (fill → check → text),
+ * a stroke-drawn checkmark, and collapse-on-settle so a finished checkpoint
+ * stops competing for attention. Clay = needs you, olive = settled.
+ */
+:root {
+  --ease: cubic-bezier(.34, 1.56, .64, 1);   /* spring, slight overshoot */
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* the drawn checkmark */
+.tick { width: 17px; height: 17px; flex-shrink: 0; margin-top: 1px; }
+.tick circle { fill: var(--olive); transform: scale(0); transform-origin: 50% 50%; animation: tickPop 260ms var(--ease) forwards; }
+.tick path { stroke: #fff; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round;
+             stroke-dasharray: 20; stroke-dashoffset: 20; animation: tickDraw 300ms var(--ease-out) 80ms forwards; }
+.tick.no circle { fill: var(--clay); }
+@keyframes tickPop  { to { transform: scale(1); } }
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+
+/* option settling into its answered state */
+.opt { transition: border-color 220ms var(--ease), background 220ms var(--ease), transform 220ms var(--ease), opacity 200ms linear; }
+.opt.right { transform: translateX(2px); }
+.opt.muted { opacity: .45; }
+
+/* feedback arrives after the option has settled (120 ms, their cadence) */
+.fb { animation: fbIn 300ms var(--ease-out) 120ms both; }
+@keyframes fbIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+/* a retired question collapses to a single strikethrough line */
+.q { transition: max-height 420ms var(--ease-out), opacity 300ms linear; overflow: hidden; max-height: 1400px; }
+.q.settled { max-height: 46px; opacity: .55; }
+.q.settled:hover { opacity: 1; }
+.q .qlabel { position: relative; display: none; font-size: 14px; color: var(--g700); align-items: center; gap: 9px; }
+.q.settled .qlabel { display: flex; }
+.q.settled .stem, .q.settled .opts, .q.settled .fb, .q.settled .numrow, .q.settled .clsrow { display: none; }
+.q .qlabel .txt { position: relative; }
+.q .qlabel .txt::after {
+  content: ""; position: absolute; left: 0; top: 52%; height: 1.5px; width: 0;
+  background: var(--g500); transition: width 340ms var(--ease-out) 120ms;
+}
+.q.settled .qlabel .txt::after { width: 100%; }
+.q .qlabel .re { font-family: var(--mono); font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--clay-d); background: #FCEEE3; border-radius: 999px; padding: 2px 7px; margin-left: auto; }
+
+/* ── applet step-through annotator ─────── */
+.steps { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--g200); }
+.steps-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.steps-h .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--g500); }
+.step {
+  display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 9px 12px; border-radius: 10px;
+  font-size: 14px; color: var(--g500); border: 1.5px solid transparent;
+  transition: background 260ms var(--ease-out), color 260ms var(--ease-out), border-color 260ms var(--ease-out), transform 260ms var(--ease);
+}
+.step .sn { font-family: var(--mono); font-size: 11px; color: var(--g300); padding-top: 2px; transition: color 260ms; }
+.step .sv { font-family: var(--mono); font-size: 12.5px; color: var(--clay-d); font-variant-numeric: tabular-nums; display: block; margin-top: 4px; opacity: 0; transition: opacity 300ms var(--ease-out) 90ms; }
+.step.on { background: var(--paper); border-color: var(--clay); color: var(--slate); transform: translateX(3px); }
+.step.on .sn { color: var(--clay); }
+.step.on .sv { opacity: 1; }
+.step.past { color: var(--g700); }
+.step.past .sn { color: var(--olive); }
+.step.past .sv { opacity: .8; color: var(--g500); }
+
+/* readout gets a ring while its step is live */
+.ro { transition: box-shadow 260ms var(--ease-out), background 260ms var(--ease-out); }
+.ro.lit { box-shadow: inset 0 0 0 1.5px var(--clay); background: #FDF6F1; }
+.ro.hero.lit { box-shadow: inset 0 0 0 1.5px var(--clay-d); }
+
+/* figure highlight layer */
+.ap-fig .dim { opacity: .22; transition: opacity 300ms var(--ease-out); }
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="background:#FCEEE3;border-bottom:1.5px solid #D97757;padding:16px 32px;font-family:system-ui,sans-serif;color:#141413">
+    <strong>Этой странице нужен JavaScript.</strong> Вопросы, тест и модели строятся в браузере — с отключёнными
+    скриптами вы увидите пустые карточки. Откройте её в обычной вкладке браузера.
+  </div>
+</noscript>
+
+<div class="rail">
+  <div class="rail-in">
+    <span class="rt">Неделя 01 · освоено</span>
+    <span class="bar"><i id="railbar"></i></span>
+    <span class="rv" id="railval">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Теория и слух на гитаре · Неделя 01</div>
+      <h1>Найти каждую ноту, прописать каждую гамму, <em>услышать</em> дом</h1>
+      <p class="intro">На этой неделе строится карта, на которой держится всё остальное: где ноты на двух басовых струнах, как устроена мажорная гамма и как звучат ступени 1, 3 и 5 внутри тональности. Прочитайте часть, затем ответьте на контрольные вопросы по памяти, прежде чем листать дальше.</p>
+      <div class="meta">4 части · 3 живые модели · 4 блока контрольных вопросов · тест из 10 вопросов</div>
+      <nav class="toc"><a href="#c1">Алфавит и шаги <span class="n">01</span></a><a href="#c2">Басовые струны <span class="n">02</span></a><a href="#c3">Мажорная гамма <span class="n">03</span></a><a href="#c4">Ступени <span class="n">04</span></a><a href="#quiz">Тест главы <span class="n">▸</span></a></nav>
+    </div>
+    <div class="hero-fig" aria-hidden="true">
+      <span class="tag">карта басовых струн</span>
+      <div class="fig-h">здесь живут основные тоны большинства аккордов</div>
+      <svg viewBox="0 0 290 158" role="img" aria-label="Натуральные ноты на 6-й и 5-й струнах, лады 0–12"><line x1="46" y1="60" x2="46" y2="134" stroke="#3D3D3A" stroke-width="3"/><line x1="65" y1="60" x2="65" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="84" y1="60" x2="84" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="103" y1="60" x2="103" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="122" y1="60" x2="122" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="141" y1="60" x2="141" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="160" y1="60" x2="160" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="179" y1="60" x2="179" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="198" y1="60" x2="198" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="217" y1="60" x2="217" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="236" y1="60" x2="236" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="255" y1="60" x2="255" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="274" y1="60" x2="274" y2="134" stroke="#D1CFC5" stroke-width="1"/><line x1="46" y1="118" x2="274" y2="118" stroke="#D1CFC5" stroke-width="2.2"/><text x="8" y="121" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#87867F">6</text><circle cx="33.0" cy="118" r="8" fill="#E3DACC"/><text x="33.0" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">E</text><circle cx="55.5" cy="118" r="8" fill="#D97757"/><text x="55.5" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#fff">F</text><circle cx="93.5" cy="118" r="8" fill="#E3DACC"/><text x="93.5" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">G</text><circle cx="131.5" cy="118" r="8" fill="#E3DACC"/><text x="131.5" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">A</text><circle cx="169.5" cy="118" r="8" fill="#E3DACC"/><text x="169.5" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">B</text><circle cx="188.5" cy="118" r="8" fill="#D97757"/><text x="188.5" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#fff">C</text><circle cx="226.5" cy="118" r="8" fill="#E3DACC"/><text x="226.5" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">D</text><circle cx="264.5" cy="118" r="8" fill="#E3DACC"/><text x="264.5" y="121.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">E</text><line x1="46" y1="76" x2="274" y2="76" stroke="#D1CFC5" stroke-width="1.8"/><text x="8" y="79" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#87867F">5</text><circle cx="33.0" cy="76" r="8" fill="#E3DACC"/><text x="33.0" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">A</text><circle cx="74.5" cy="76" r="8" fill="#E3DACC"/><text x="74.5" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">B</text><circle cx="93.5" cy="76" r="8" fill="#D97757"/><text x="93.5" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#fff">C</text><circle cx="131.5" cy="76" r="8" fill="#E3DACC"/><text x="131.5" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">D</text><circle cx="169.5" cy="76" r="8" fill="#E3DACC"/><text x="169.5" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">E</text><circle cx="188.5" cy="76" r="8" fill="#D97757"/><text x="188.5" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#fff">F</text><circle cx="226.5" cy="76" r="8" fill="#E3DACC"/><text x="226.5" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">G</text><circle cx="264.5" cy="76" r="8" fill="#E3DACC"/><text x="264.5" y="79.5" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#3D3D3A">A</text><text x="93.5" y="150" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#87867F">3</text><text x="131.5" y="150" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#87867F">5</text><text x="169.5" y="150" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#87867F">7</text><text x="207.5" y="150" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#87867F">9</text><text x="264.5" y="150" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#87867F">12</text><text x="8" y="22" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#87867F" letter-spacing="1">НАТУРАЛЬНЫЕ НОТЫ · СТРУНЫ 6 И 5</text><circle cx="12" cy="38" r="5" fill="#D97757"/><text x="22" y="41" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#3D3D3A">F и C стоят сразу после полутонов</text></svg>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Семь букв, двенадцать нот, два полутона</h2><span class="count">часть 1 из 4</span></div>
+  <p class="sec-intro">
+    Вся эта неделя держится на одном факте о музыкальном алфавите. Выучите его намертво — и гриф перестанет
+    быть 78 случайными позициями.
+  </p>
+  <div class="sec-body">
+    <p>
+      В музыке семь букв, <strong>A B C D E F G</strong>, а потом всё начинается сначала. Между большинством соседних
+      букв есть ещё одна нота — её называют диезом нижней буквы или бемолем верхней: C♯ — та же высота, что и D♭.
+      Получается <strong>12 разных нот</strong>, после чего рисунок повторяется.
+    </p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Расстояние</th><th>Название</th><th>На гитаре</th></tr></thead>
+      <tbody>
+        <tr><td>1 полутон</td><td><strong>Полутон</strong> (П)</td><td>Один лад</td></tr>
+        <tr><td>2 полутона</td><td><strong>Тон</strong> (Т)</td><td>Два лада</td></tr>
+        <tr><td>12 полутонов</td><td><strong>Октава</strong></td><td>Двенадцать ладов — снова та же буква</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Правило, которое нужно запомнить</div>
+      <p>
+        Каждая пара соседних букв отстоит на тон <strong>кроме E–F и B–C</strong> — между ними полутон.
+        Ни диеза, ни бемоля между ними нет.
+      </p>
+    </div>
+    <div class="card trap">
+      <div class="label">Ошибка, которой стоит избегать</div>
+      <p>
+        <strong>Считать буквы вместо шагов.</strong> От A до D — три буквы, но пять ладов
+        (A→B 2, B→C 1, C→D 2). Всегда считайте промежутки и следите за двумя полутонами.
+      </p>
+    </div>
+    <p>
+      В некоторых тональностях встретятся названия вроде E♯ и B♯. Это настоящие написания, но на грифе E♯ — тот же
+      лад, что F, а B♯ — тот же, что C.
+    </p>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте открытую 6-ю струну (E), потом 1-й лад (F): полутон. Потом 7-й лад (B) и 8-й (C): второй полутон. Потом с 3-го на 5-й лад (G на A): тон. <strong>Перед каждой парой скажите «полутон» или «тон».</strong></p>
+    </div>
+
+    <div class="check" id="ck1"><span class="tag">контроль 01</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Алфавит и два его полутона · отвечайте по памяти, а не листая вверх</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Карта двух басовых струн</h2><span class="count">часть 2 из 4</span></div>
+  <p class="sec-intro">
+    На 6-й и 5-й струнах лежит основной тон почти каждой аппликатуры аккорда, которую вы выучите, поэтому они
+    первые. Выучите там натуральные ноты — и сможете найти основной тон любого аккорда по названию.
+  </p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Струна</th><th>0</th><th>1</th><th>3</th><th>5</th><th>7</th><th>8</th><th>10</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td><strong>6 (басовая E)</strong></td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td></tr>
+        <tr><td><strong>5 (A)</strong></td><td>A</td><td>—</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      На 5-й струне есть ещё B на 2-м ладу — в таблицу она не вошла, чтобы столбцы совпадали. Не учите эту таблицу,
+      читая её. Используйте её, чтобы проверить себя после попытки по памяти.
+    </p>
+
+    <div class="applet" id="ap-fb">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Найдите любую ноту на грифе</div>
+      <div class="ap-sub">нота = открытая струна + лады · частота = 440 × 2<sup>(midi − 69)/12</sup></div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="fb-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Струна</span><span class="cv" id="fb-s-v">6</span></div>
+            <input type="range" id="fb-s" min="1" max="6" step="1" value="6">
+            <div class="ch">6-я — басовая E, самая толстая струна.</div>
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Лад</span><span class="cv" id="fb-f-v">3</span></div>
+            <input type="range" id="fb-f" min="0" max="12" step="1" value="3">
+            <div class="ch">Назовите ноту вслух <em>до того</em>, как посмотрите на показания.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="fb-nat">
+            <label for="fb-nat">Показать все натуральные ноты на 6-й и 5-й струнах <em>(это шпаргалка — сначала попробуйте без неё)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="fb-play" type="button">▶ Сыграть ноту</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Нота</div><div class="rv" id="fb-ro-note">—</div></div>
+            <div class="ro"><div class="rl">С октавой</div><div class="rv" id="fb-ro-name">—</div></div>
+            <div class="ro"><div class="rl">Частота</div><div class="rv" id="fb-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Октавная фигура</div><div class="rv" id="fb-ro-oct">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="fb-note"></p>
+    </div>
+
+    <div class="card">
+      <div class="label">Октавная фигура</div>
+      <p>
+        От 6-й или 5-й струны та же нота октавой выше — <strong>через струну и на два лада выше</strong>.
+        От 4-й или 3-й — через струну и на <strong>три</strong> лада выше, потому что струна B настроена на лад ниже,
+        чем требует рисунок. Это встроенный способ проверить ответ.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Выключите шпаргалку. Сыграйте все натуральные ноты на 6-й струне от открытой E до 12-го лада, <strong>называя каждую вслух до того, как сыграть</strong>, и сверяйтесь с моделью. Потом 5-я струна, от открытой A.</p>
+    </div>
+
+    <div class="check" id="ck2"><span class="tag">контроль 02</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Карта басовых струн · представьте гриф, потом отвечайте</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Мажорная гамма — это рисунок шагов</h2><span class="count">часть 3 из 4</span></div>
+  <p class="sec-intro">
+    Один рисунок из тонов и полутонов даёт любую мажорную гамму. На неделе 3 из неё строятся аккорды, поэтому
+    написание важно не меньше звучания.
+  </p>
+  <div class="sec-body">
+    <div class="card accent">
+      <div class="label">Рисунок</div>
+      <p>
+        <strong>Т Т П Т Т Т П.</strong> Начните с любой ноты и шагайте вверх: тон, тон, полутон, тон, тон, тон,
+        полутон. Полутоны всегда приходятся между ступенями 3–4 и 7–8.
+      </p>
+    </div>
+    <p>
+      C мажор — единственный без диезов и бемолей, потому что его полутоны попадают ровно на E–F и B–C.
+      Начните с любой другой ноты — и, чтобы сохранить рисунок, понадобятся знаки альтерации.
+    </p>
+
+    <div class="applet" id="ap-sc">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Пропишите любую мажорную гамму</div>
+      <div class="ap-sub">на каждом шаге — следующая буква · плюс диез или бемоль, дающий нужную высоту</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="sc-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тоника</span><span class="cv" id="sc-r-v">G</span></div>
+            <input type="range" id="sc-r" min="0" max="11" step="1" value="1">
+            <div class="ch">По порядку C, G, D, A, E, B, F♯, потом бемольные тональности обратно до F — каждый шаг добавляет один знак.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="sc-trap">
+            <label for="sc-trap">Называть каждую ноту на чёрной клавише диезом <em>(частая ошибка — включите в F)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="sc-play" type="button">▶ Сыграть вверх по басовой E</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Гамма</div><div class="rv" id="sc-ro-scale">—</div></div>
+            <div class="ro"><div class="rl">Знаки</div><div class="rv" id="sc-ro-acc">—</div></div>
+            <div class="ro good"><div class="rl">Букв задействовано</div><div class="rv" id="sc-ro-letters">—</div></div>
+            <div class="ro"><div class="rl">Лады на 6-й струне</div><div class="rv" id="sc-ro-frets">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="sc-note"></p>
+    </div>
+
+    <div class="card trap">
+      <div class="label">Ошибка, которой стоит избегать</div>
+      <p>
+        <strong>Прописывать по списку диезов.</strong> F мажор, записанный как F G A A♯ C D E, звучит верно, но
+        повторяет A и пропускает B. Каждая буква встречается ровно один раз, поэтому 4-я ступень F — это B♭.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Поставьте тонику G и сыграйте лады из показаний на басовой E (3 5 7 8 10 12 14 15), называя ноты. Потом сыграйте C мажор на 5-й струне от 3-го лада: <strong>промежутки между ладами те же</strong>, потому что рисунок тот же.</p>
+    </div>
+
+    <div class="check" id="ck3"><span class="tag">контроль 03</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Рисунок шагов и написание · плюс вопрос про алфавит</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Ступени: слышать ноты как роли</h2><span class="count">часть 4 из 4</span></div>
+  <p class="sec-intro">
+    Здесь начинается слуховая половина курса. Вы научитесь слышать каждую ноту как её роль в тональности, начиная
+    с трёх самых устойчивых: 1, 3 и 5.
+  </p>
+  <div class="sec-body">
+    <p>
+      Пронумеруйте мажорную гамму от 1 до 7 — это её <strong>ступени</strong>. Одна и та же ступень ощущается одинаково
+      в любой тональности: 3-я ступень — это E в C мажоре и B в G мажоре, но звучит она как «3» в обоих. Слышать эту
+      роль называется <strong>функциональным</strong> слушанием — именно так музыку и воспринимают на самом деле.
+    </p>
+
+    <div class="applet" id="ap-dg">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Что такое ступень — в любой тональности</div>
+      <div class="ap-sub">нота = тоника × 2<sup>полутоны/12</sup> · кнопка воспроизведения сначала задаёт тональность</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="dg-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тональность</span><span class="cv" id="dg-k-v">C мажор</span></div>
+            <input type="range" id="dg-k" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Ступень</span><span class="cv" id="dg-d-v">3</span></div>
+            <input type="range" id="dg-d" min="1" max="7" step="1" value="3">
+            <div class="ch">Нажмите воспроизведение и спойте ноту, прежде чем что-либо читать.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="dg-sine">
+            <label for="dg-sine">Другой звук <em>(та же ступень, новый тембр — роль не должна меняться)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="dg-play" type="button">▶ Каденция, потом нота</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Нота</div><div class="rv" id="dg-ro-note">—</div></div>
+            <div class="ro"><div class="rl">Полутонов от 1</div><div class="rv" id="dg-ro-semi">—</div></div>
+            <div class="ro"><div class="rl">Частота</div><div class="rv" id="dg-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Ощущается</div><div class="rv" id="dg-ro-fn">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="dg-note"></p>
+    </div>
+
+    <h4>Как устроено ежедневное упражнение</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Шаг</th><th>Что вы делаете</th><th>Зачем</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Слушаете каденцию</td><td>Она задаёт дом. У одинокой ноты ступени нет.</td></tr>
+        <tr><td>2</td><td><strong>Поёте ноту</strong>, прежде чем ответить</td><td>Слышать и воспроизводить высоту — разные навыки, так что тренируете оба.</td></tr>
+        <tr><td>3</td><td>Пропеваете по ступеням вниз (или вверх) до 1, считая</td><td>Число спетых шагов и называет ступень.</td></tr>
+        <tr><td>4</td><td>Отвечаете, потом проверяете</td><td>Догадка с последующей обратной связью — так и работает предтест.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card">
+      <div class="label">Что проверяет замер недели 1</div>
+      <p>
+        Двадцать нот после каденции в случайных тональностях, каждая — 1, 3 или 5. Запишите процент на странице
+        «Замеры». И засеките время, за которое назовёте 20 случайных позиций на 6-й и 5-й струнах. Это ваши исходные
+        цифры: неделя 4 задаёт те же вопросы, так что их можно будет сравнить.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Нажмите <strong>Каденция, потом нота</strong>. Спойте ноту, пропойте вниз до 1, затем найдите ноту на 6-й или 5-й струне. Сделайте так для ступеней 1, 3 и 5 в двух разных тональностях.</p>
+    </div>
+
+    <div class="check" id="ck4"><span class="tag">контроль 04</span>
+      <div class="ck-h">Последние контрольные вопросы</div>
+      <div class="ck-s">Ступени · плюс вопросы из всей главы</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Тест главы</h2><span class="count">10 вопросов</span></div>
+  <p class="sec-intro">
+    Вперемешку, а не по темам: смешивание помогает различать похожее, хотя и кажется труднее.
+    Проходите в день 5, без подготовки и не перечитывая.
+  </p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">с оценкой</span>
+      <div class="ck-h">Вся неделя 1 вперемешку</div>
+      <div class="ck-s">без подсказок до сдачи</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>Что вычисляется, а что нет</h2></div>
+  <p class="sec-intro">
+    Каждое название ноты, лад и частота на этой странице вычисляются, а не берутся из таблицы. Честная граница:
+  </p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Модель</th><th>Действительно вычисляется</th><th>Допущения и упрощения</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Гриф</td>
+          <td>Нота на любой струне и ладу в стандартном строе; номер октавы; частота в 12-ступенном равномерно
+              темперированном строе; позиция октавной фигуры.</td>
+          <td>Стандартный строй (E A D G B E) при A4 = 440 Гц. Настоящая струна от нажима пальца немного завышает;
+              модель это не учитывает.</td>
+        </tr>
+        <tr>
+          <td>Пропись гаммы</td>
+          <td>Семь нот по рисунку Т Т П Т Т Т П; верное побуквенное написание; число знаков;
+              лады вдоль 6-й струны.</td>
+          <td>Только мажорная гамма. Минорные гаммы и лады — на неделях 9–12.</td>
+        </tr>
+        <tr>
+          <td>Слушатель ступеней</td>
+          <td>Нота ступени в любой тональности, её расстояние в полутонах и частота; аккорды каденции.</td>
+          <td>«Устойчивая» и «неустойчивая» — привычные учебные ярлыки для того, как ступени ощущаются в мажоре, модель
+              их не измеряет. Звуки — простые синтезированные волны, а не гитара.</td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <div class="card">
+      <div class="label">Как устроено повторение</div>
+      <p>
+        Вопрос, где вы ошиблись, возвращается в следующем же блоке контрольных вопросов; верно отвеченный — через два
+        блока; ответили верно дважды — он уходит в тест. Ответы сохраняются в базу данных приложения «Курс», так что
+        они следуют за вами между iPad и любым другим устройством, где открыт курс.
+      </p>
+      <p style="margin-bottom:0">
+        Ежедневные интервалы — работа Anki: кнопка ниже копирует всё, в чём вы ошиблись, в виде запроса.
+      </p>
+    </div>
+
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Скопировать ошибки как запрос</button>
+        <button class="btn ghost" id="btn-reset">Сбросить прогресс главы</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="k">Теория и слух на гитаре · Неделя 01 из 13</div>
+      <div style="margin-top:6px">Понятия пересказаны своими словами и закреплены упражнениями; никакие тексты, рисунки или задачи из источников не воспроизводятся.</div>
+    </div>
+    <div style="text-align:right">
+      <div>Дальше: <strong>Неделя 02 — Интервалы, трезвучия и ступени 1–5</strong></div>
+      <div style="margin-top:6px"><a href="index.html">← все главы</a></div>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+/* ===================================================================
+ * Chapter 01 — four live models, a step-through annotator, and the
+ * within-material retrieval schedule. Plain ES5-ish JS in IIFEs, no
+ * dependencies, no build step. Opens from file://, deploys to any
+ * static host. Every displayed number comes out of a compute() below.
+ * =================================================================== */
+'use strict';
+
+/* ---------- tiny helpers ------------------------------------------ */
+function $(s, r) { return (r || document).querySelector(s); }
+function el(id) { return document.getElementById(id); }
+function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+function pct(n, d) { return (n * 100).toFixed(d === undefined ? 0 : d) + '%'; }
+function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+function kg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + ' kg' : Math.round(g) + ' g'; }
+
+/* A scale factory: domain -> pixel range. */
+function scale(d0, d1, p0, p1) {
+  return function (v) { return p0 + (v - d0) / (d1 - d0) * (p1 - p0); };
+}
+var AX = '#D1CFC5', INK = '#3D3D3A', FAINT = '#87867F',
+    CLAY = '#D97757', CLAYD = '#B85C3E', OAT = '#E3DACC', OLIVE = '#788C5D', G100 = '#F0EEE6';
+function txt(x, y, s, o) {
+  o = o || {};
+  return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'start') +
+    '" font-family="ui-monospace,Menlo,monospace" font-size="' + (o.s || 9) + '" fill="' + (o.f || INK) +
+    '"' + (o.ls ? ' letter-spacing="' + o.ls + '"' : '') + '>' + s + '</text>';
+}
+function line(x1, y1, x2, y2, c, w, dash) {
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+    '" stroke="' + c + '" stroke-width="' + (w || 1.5) + '"' +
+    (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linecap="round"/>';
+}
+function rect(x, y, w, h, f, r) {
+  return '<rect x="' + x + '" y="' + y + '" width="' + Math.max(0, w) + '" height="' + Math.max(0, h) +
+    '" fill="' + f + '" rx="' + (r === undefined ? 3 : r) + '"/>';
+}
+function svg(vb, body) {
+  return '<svg viewBox="' + vb + '" role="img">' + body + '</svg>';
+}
+
+/* ---------- the step-through annotator ---------------------------- *
+ * Each applet gets a numbered walkthrough. Advancing a step lights the
+ * readouts that step is about and fills in the live value, so the reader
+ * is told which number to look at and why, in order.
+ */
+function Stepper(host, defs, recompute) {
+  var box = document.createElement('div');
+  box.className = 'steps';
+  box.innerHTML =
+    '<div class="steps-h"><span class="lbl">Покажи по шагам</span>' +
+    '<button class="btn ghost" data-a="prev">‹ назад</button>' +
+    '<button class="btn ghost" data-a="next">дальше ›</button>' +
+    '<span class="ck-score" data-k="pos"></span></div>' +
+    defs.map(function (d, i) {
+      return '<div class="step" data-i="' + i + '"><span class="sn">' +
+        String(i + 1).padStart(2, '0') + '</span><span>' + d.t +
+        '<span class="sv"></span></span></div>';
+    }).join('');
+  host.appendChild(box);
+
+  var rows = box.querySelectorAll('.step'), pos = -1;
+  function paint() {
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].className = 'step' + (i === pos ? ' on' : i < pos ? ' past' : '');
+    }
+    $('[data-k=pos]', box).textContent = pos < 0 ? '' : (pos + 1) + ' / ' + rows.length;
+    // clear every lit readout in this applet, then light the live step's
+    var lits = host.querySelectorAll('.ro.lit');
+    for (var j = 0; j < lits.length; j++) lits[j].classList.remove('lit');
+    if (pos >= 0 && defs[pos].lit) {
+      defs[pos].lit.forEach(function (id) { var n = el(id); if (n) n.closest('.ro').classList.add('lit'); });
+    }
+    values();
+  }
+  function values() {
+    var m = recompute();
+    for (var i = 0; i < rows.length; i++) {
+      var sv = $('.sv', rows[i]);
+      sv.textContent = (i <= pos && defs[i].v) ? defs[i].v(m) : '';
+    }
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    pos = clamp(pos + (b.dataset.a === 'next' ? 1 : -1), -1, rows.length - 1);
+    paint();
+  });
+  box.addEventListener('click', function (e) {
+    var r = e.target.closest('.step'); if (!r) return;
+    pos = +r.dataset.i; paint();
+  });
+  return { refresh: values, paint: paint };
+}
+</script>
+<script>
+'use strict';
+/* =================================================================
+ * MUSIC — shared theory and sound for every chapter.
+ *
+ * Course-specific, so it lives beside helpers.js rather than in it:
+ * the engine files stay exactly as the skill ships them. build.py
+ * inlines this after helpers.js.
+ *
+ * Everything here is real arithmetic: 12-tone equal temperament from
+ * A4 = 440 Hz, standard guitar tuning, scales spelled letter by letter.
+ * ================================================================= */
+var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+var LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+var SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+var FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+/* Strings numbered the way guitarists do: 6 is the low E. MIDI numbers. */
+var OPEN_MIDI = { 6: 40, 5: 45, 4: 50, 3: 55, 2: 59, 1: 64 };
+var OPEN_NAME = { 6: 'E', 5: 'A', 4: 'D', 3: 'G', 2: 'B', 1: 'E' };
+
+/* Whole and half steps of the major scale, in semitones. */
+var MAJOR_STEPS = [2, 2, 1, 2, 2, 2, 1];
+var MAJOR_DEGREE_SEMIS = [0, 2, 4, 5, 7, 9, 11];
+
+function mod12(n) { return ((n % 12) + 12) % 12; }
+
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function hz(f) { return f.toFixed(1).replace('.', ',') + ' Гц'; }
+/* Russian plural: ruN(5, 'лад', 'лада', 'ладов') → 'ладов'. */
+function ruN(n, one, few, many) { var k = Math.abs(n) % 100, j = k % 10; return k > 10 && k < 20 ? many : j === 1 ? one : j > 1 && j < 5 ? few : many; }
+
+/* "B♭" / "Bb" / "F♯" / "F#" → pitch class 0–11. */
+function pcOf(name) {
+  var pc = LETTER_PC[name.charAt(0)];
+  for (var i = 1; i < name.length; i++) {
+    var c = name.charAt(i);
+    if (c === '♯' || c === '#') pc++;
+    else if (c === '♭' || c === 'b') pc--;
+  }
+  return mod12(pc);
+}
+
+function accidental(n) {
+  return n === 0 ? '' : n === 1 ? '♯' : n === 2 ? '𝄪' : n === -1 ? '♭' : n === -2 ? '𝄫' : '?';
+}
+
+/* The note at a string and fret. */
+function noteAt(string, fret) {
+  var midi = OPEN_MIDI[string] + fret;
+  var pc = mod12(midi);
+  return {
+    midi: midi, pc: pc,
+    sharp: SHARP_NAMES[pc], flat: FLAT_NAMES[pc],
+    natural: SHARP_NAMES[pc].length === 1,
+    octave: Math.floor(midi / 12) - 1,
+    freq: midiToFreq(midi)
+  };
+}
+
+/* Every fret 0..maxFret on a string where pitch class pc sits. */
+function fretsOf(string, pc, maxFret) {
+  var out = [];
+  for (var f = 0; f <= maxFret; f++) if (mod12(OPEN_MIDI[string] + f) === pc) out.push(f);
+  return out;
+}
+
+/* A major scale spelled properly: seven consecutive letters, each used
+ * once, with whatever accidental lands it on the right pitch. */
+function majorScale(root) {
+  var rootPc = pcOf(root), li = LETTERS.indexOf(root.charAt(0)), out = [], pc = rootPc;
+  for (var d = 0; d < 7; d++) {
+    var letter = LETTERS[(li + d) % 7];
+    var diff = mod12(pc - LETTER_PC[letter]);
+    if (diff > 6) diff -= 12;                     // −1 is a flat, not 11 sharps
+    out.push({ letter: letter, acc: diff, name: letter + accidental(diff), pc: pc });
+    pc = mod12(pc + MAJOR_STEPS[d]);
+  }
+  return out;
+}
+
+/* The same pitches named from the sharps-only list — the beginner's
+ * spelling, which repeats letters and skips others. */
+function majorScaleSharpsOnly(root) {
+  var pc = pcOf(root), out = [];
+  for (var d = 0; d < 7; d++) {
+    out.push({ name: SHARP_NAMES[pc], letter: SHARP_NAMES[pc].charAt(0), pc: pc });
+    pc = mod12(pc + MAJOR_STEPS[d]);
+  }
+  return out;
+}
+
+/* ---------- sound ------------------------------------------------- *
+ * One AudioContext, created on the first tap (iPad Safari will not
+ * start audio outside a user gesture). Timbre is the oscillator type,
+ * so the same drill can be heard in more than one colour.
+ */
+var Sound = (function () {
+  var ctx = null;
+  function c() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, at, dur, type, gain) {
+    var a = c(); if (!a) return;
+    var t = a.currentTime + (at || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'triangle';
+    o.frequency.value = freq;
+    var peak = gain || 0.18;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function chord(midis, at, dur, type) {
+    midis.forEach(function (m) { tone(midiToFreq(m), at, dur, type, 0.12); });
+  }
+  /* I–IV–V–I in a key whose tonic is MIDI number `tonic`. Returns the
+   * time it takes, so a caller can place a note after it. */
+  function cadence(tonic, type) {
+    var I = [0, 4, 7], IV = [5, 9, 12], V = [-1, 2, 7], step = 0.7;
+    [I, IV, V, I].forEach(function (ch, i) {
+      chord(ch.map(function (s) { return tonic + s; }), i * step, step * 0.95, type);
+    });
+    return 4 * step;
+  }
+  return { tone: tone, chord: chord, cadence: cadence, ready: c };
+})();
+
+/* ---------- intervals and chords (Weeks 2–4) ---------------------- */
+
+/* name, semitones, and how many letters up the upper note is spelled */
+var INTERVALS = {
+  m2: { name: 'малая секунда', semi: 1, letters: 1 },  M2: { name: 'большая секунда', semi: 2, letters: 1 },
+  m3: { name: 'малая терция', semi: 3, letters: 2 },  M3: { name: 'большая терция', semi: 4, letters: 2 },
+  P4: { name: 'чистая кварта', semi: 5, letters: 3 }, TT: { name: 'тритон', semi: 6, letters: 3 },
+  P5: { name: 'чистая квинта', semi: 7, letters: 4 }, m6: { name: 'малая секста', semi: 8, letters: 5 },
+  M6: { name: 'большая секста', semi: 9, letters: 5 },  m7: { name: 'малая септима', semi: 10, letters: 6 },
+  M7: { name: 'большая септима', semi: 11, letters: 6 }, P8: { name: 'октава', semi: 12, letters: 7 }
+};
+
+/* Spell the note `semi` semitones and `letters` letter-names above `name`. */
+function spellAbove(name, semi, letters) {
+  var li = LETTERS.indexOf(name.charAt(0));
+  var letter = LETTERS[(li + letters) % 7];
+  var d = mod12(pcOf(name) + semi - LETTER_PC[letter]);
+  if (d > 6) d -= 12;
+  return letter + accidental(d);
+}
+
+var TRIAD = { maj: [['M3', 4, 2], ['P5', 7, 4]], min: [['m3', 3, 2], ['P5', 7, 4]], dim: [['m3', 3, 2], ['d5', 6, 4]] };
+
+/* A triad spelled in thirds from its root. */
+function triad(root, q) {
+  return [root].concat(TRIAD[q].map(function (t) { return spellAbove(root, t[1], t[2]); }));
+}
+
+/* The quality of three stacked notes, from the sizes of their thirds. */
+function qualityOf(a, b, c) {
+  var t1 = mod12(pcOf(b) - pcOf(a)), t2 = mod12(pcOf(c) - pcOf(b));
+  return t1 === 4 && t2 === 3 ? 'maj' : t1 === 3 && t2 === 4 ? 'min' : t1 === 3 && t2 === 3 ? 'dim' : t1 === 4 && t2 === 4 ? 'aug' : '?';
+}
+
+var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+/* The seven chords of a major key: every other scale note, stacked. */
+function diatonicTriads(key) {
+  var s = majorScale(key).map(function (n) { return n.name; });
+  return s.map(function (root, i) {
+    var notes = [root, s[(i + 2) % 7], s[(i + 4) % 7]];
+    var q = qualityOf(notes[0], notes[1], notes[2]);
+    var rn = q === 'maj' ? ROMAN[i] : ROMAN[i].toLowerCase() + (q === 'dim' ? '°' : '');
+    return { degree: i + 1, root: root, notes: notes, quality: q, roman: rn,
+             name: root + (q === 'min' ? 'm' : q === 'dim' ? '°' : '') };
+  });
+}
+
+/* The sharps or flats in a major key, in key-signature order. */
+var SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'], FLAT_ORDER = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+function keySignature(key) {
+  var s = majorScale(key), sh = s.filter(function (n) { return n.acc > 0; }), fl = s.filter(function (n) { return n.acc < 0; });
+  if (sh.length) return { sharps: sh.length, flats: 0, list: SHARP_ORDER.slice(0, sh.length).map(function (l) { return l + '♯'; }) };
+  return { sharps: 0, flats: fl.length, list: FLAT_ORDER.slice(0, fl.length).map(function (l) { return l + '♭'; }) };
+}
+
+/* ---------- voicings, CAGED, sevenths, pentatonics (Weeks 5–8) ----- */
+
+/* Close voicing search: the lowest bass fret where each next pitch class,
+ * taken as the next one above, lands on the next string within 0–15. */
+function voicing(pcs, strings) {
+  for (var f0 = 0; f0 <= 15; f0++) {
+    var m0 = OPEN_MIDI[strings[0]] + f0;
+    if (mod12(m0) !== pcs[0]) continue;
+    var mids = [m0], frets = [f0], ok = true;
+    for (var i = 1; i < pcs.length; i++) {
+      var m = mids[i - 1] + 1;
+      while (mod12(m) !== pcs[i]) m++;
+      var f = m - OPEN_MIDI[strings[i]];
+      if (f < 0 || f > 15) { ok = false; break; }
+      mids.push(m); frets.push(f);
+    }
+    if (ok) return { frets: frets, mids: mids };
+  }
+  return null;
+}
+
+/* The five open major-chord shapes, strings 6→1 (null = not played), and
+ * which string carries the lowest root. Moving a shape up n frets keeps
+ * its intervals, so every shape becomes a movable chord. */
+var CAGED = {
+  C: { frets: [null, 3, 2, 0, 1, 0], rootString: 5 },
+  A: { frets: [null, 0, 2, 2, 2, 0], rootString: 5 },
+  G: { frets: [3, 2, 0, 0, 0, 3], rootString: 6 },
+  E: { frets: [0, 2, 2, 1, 0, 0], rootString: 6 },
+  D: { frets: [null, null, 0, 2, 3, 2], rootString: 4 }
+};
+var CAGED_ORDER = ['C', 'A', 'G', 'E', 'D'];
+
+/* Where shape `s` sits for a major chord on root pitch class `pc`:
+ * the shift (0–11) from the open shape, and the moved frets. */
+function cagedShape(s, pc) {
+  var sh = CAGED[s], openRootFret = sh.frets[6 - sh.rootString];
+  var shift = mod12(pc - mod12(OPEN_MIDI[sh.rootString] + openRootFret));
+  return { shape: s, shift: shift, frets: sh.frets.map(function (f) { return f === null ? null : f + shift; }) };
+}
+
+var SEVENTH = {
+  maj7: { sym: 'maj7', thirds: [4, 3, 4] }, dom7: { sym: '7', thirds: [4, 3, 3] },
+  m7: { sym: 'm7', thirds: [3, 4, 3] }, m7b5: { sym: 'm7♭5', thirds: [3, 3, 4] }, dim7: { sym: '°7', thirds: [3, 3, 3] }
+};
+
+/* A seventh chord spelled in thirds: letters 0, 2, 4, 6 above the root. */
+function seventh(root, type) {
+  var t = SEVENTH[type].thirds, semi = 0, out = [root];
+  for (var i = 0; i < 3; i++) { semi += t[i]; out.push(spellAbove(root, semi, 2 * (i + 1))); }
+  return out;
+}
+
+function seventhTypeOf(notes) {
+  var t = [1, 2, 3].map(function (i) { return mod12(pcOf(notes[i]) - pcOf(notes[i - 1])); }).join(',');
+  for (var k in SEVENTH) if (SEVENTH[k].thirds.join(',') === t) return k;
+  return '?';
+}
+
+/* The seven seventh chords of a major key. */
+function diatonicSevenths(key) {
+  var s = majorScale(key).map(function (n) { return n.name; });
+  return s.map(function (root, i) {
+    var notes = [root, s[(i + 2) % 7], s[(i + 4) % 7], s[(i + 6) % 7]];
+    var type = seventhTypeOf(notes), r = ROMAN[i];
+    var roman = type === 'maj7' ? r + 'maj7' : type === 'dom7' ? r + '7' : type === 'm7' ? r.toLowerCase() + '7' : r.toLowerCase() + 'ø7';
+    return { degree: i + 1, root: root, notes: notes, type: type, roman: roman, name: root + SEVENTH[type].sym };
+  });
+}
+
+var PENTA = { major: [0, 2, 4, 7, 9], minor: [0, 3, 5, 7, 10] };
+
+/* ---------- modes, borrowed chords, secondary dominants (Weeks 9–12) */
+
+var MODES = ['ionian', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian'];
+var MODE_NAME = { ionian: 'ионийский', dorian: 'дорийский', phrygian: 'фригийский', lydian: 'лидийский', mixolydian: 'миксолидийский', aeolian: 'эолийский', locrian: 'локрийский' };
+var MODE_DEGREE = { ionian: 0, dorian: 1, phrygian: 2, lydian: 3, mixolydian: 4, aeolian: 5, locrian: 6 };
+var MAJOR_KEYS_BY_PC = { 0: 'C', 7: 'G', 2: 'D', 9: 'A', 4: 'E', 11: 'B', 6: 'F♯', 1: 'D♭', 8: 'A♭', 3: 'E♭', 10: 'B♭', 5: 'F' };
+
+/* A mode = its parent major scale, started on another degree. */
+function modeNotes(tonic, mode) {
+  var deg = MODE_DEGREE[mode];
+  var parentPc = mod12(pcOf(tonic) - MAJOR_DEGREE_SEMIS[deg]);
+  var parent = MAJOR_KEYS_BY_PC[parentPc];
+  // if the parent's spelling of the tonic differs (e.g. A♯ for B♭), respell the parent enharmonically
+  var sc = majorScale(parent).map(function (n) { return n.name; });
+  if (sc[deg] !== tonic) {
+    var alt = { 'F♯': 'G♭', 'D♭': 'C♯', 'G♭': 'F♯', 'C♯': 'D♭', 'B': 'C♭', 'C♭': 'B' }[parent];
+    if (alt) { var sc2 = majorScale(alt).map(function (n) { return n.name; }); if (sc2[deg] === tonic) { parent = alt; sc = sc2; } }
+  }
+  return { parent: parent, notes: sc.slice(deg).concat(sc.slice(0, deg)) };
+}
+
+/* Each note's degree label against the major scale on the same tonic: 1 2 ♭3 … */
+function modeFormula(tonic, notes) {
+  return notes.map(function (n, i) {
+    var semi = mod12(pcOf(n) - pcOf(tonic)), d = semi - MAJOR_DEGREE_SEMIS[i];
+    if (d > 6) d -= 12; if (d < -6) d += 12;
+    return (d < 0 ? '♭' : d > 0 ? '♯' : '') + (i + 1);
+  });
+}
+
+/* Triads on every degree of any 7-note scale, quality from the thirds. */
+function scaleTriads(notes) {
+  return notes.map(function (r, i) {
+    var t = [r, notes[(i + 2) % 7], notes[(i + 4) % 7]], q = qualityOf(t[0], t[1], t[2]);
+    return { root: r, notes: t, quality: q, name: r + (q === 'min' ? 'm' : q === 'dim' ? '°' : q === 'aug' ? '+' : '') };
+  });
+}
+
+/* The dominant 7th that resolves to `target` (a note name): built a perfect 5th above it. */
+function secondaryDominant(target) {
+  var root = spellAbove(target, 7, 4);
+  return { root: root, notes: seventh(root, 'dom7'), name: root + '7' };
+}
+
+</script>
+<script>
+'use strict';
+'use strict';
+/* =================================================================
+ * MODEL 1 — the fretboard locator. String + fret in, note out, from
+ * standard tuning and equal temperament — nothing is looked up.
+ * ================================================================= */
+(function () {
+  var X0 = 34, FW = 25, Y0 = 30, SG = 18;          // nut x, fret width, top string y, string gap
+  function fx(f) { return f === 0 ? X0 - 12 : X0 + (f - 0.5) * FW; }
+  function sy(s) { return Y0 + (s - 1) * SG; }
+
+  function compute(p) {
+    var n = noteAt(p.string, p.fret);
+    // the octave shape: the same note one octave up, two strings over
+    var os = p.string - 2, of = null;
+    if (os >= 1) {
+      of = n.midi + 12 - OPEN_MIDI[os];
+      if (of < 0 || of > 15) of = null;
+    }
+    return {
+      n: n,
+      label: n.natural ? n.sharp : n.sharp + ' / ' + n.flat,
+      sci: (n.natural ? n.sharp : n.sharp) + n.octave,
+      octString: os, octFret: of
+    };
+  }
+
+  function draw(p, m) {
+    var b = [], s, f;
+    b.push(txt(X0, 16, 'ЛАДЫ 0–12 · 1-Я СТРУНА (ВЕРХНЯЯ E) СВЕРХУ', { s: 8, f: FAINT, ls: 0.8 }));
+    [3, 5, 7, 9].forEach(function (k) { b.push('<circle cx="' + fx(k) + '" cy="' + (sy(3) + SG / 2) + '" r="3.5" fill="' + G100 + '"/>'); });
+    b.push('<circle cx="' + fx(12) + '" cy="' + (sy(2) + SG / 2) + '" r="3.5" fill="' + G100 + '"/>');
+    b.push('<circle cx="' + fx(12) + '" cy="' + (sy(4) + SG / 2) + '" r="3.5" fill="' + G100 + '"/>');
+    for (f = 0; f <= 12; f++) b.push(line(X0 + f * FW, sy(1), X0 + f * FW, sy(6), f === 0 ? INK : AX, f === 0 ? 3 : 1));
+    for (s = 1; s <= 6; s++) {
+      b.push(line(X0, sy(s), X0 + 12 * FW, sy(s), AX, 1 + (s - 1) * 0.25));
+      b.push(txt(10, sy(s) + 3, OPEN_NAME[s], { a: 'middle', s: 8.5, f: FAINT }));
+    }
+    for (f = 1; f <= 12; f++) b.push(txt(fx(f), sy(6) + 18, String(f), { a: 'middle', s: 7.5, f: FAINT }));
+    if (p.naturals) {
+      [6, 5].forEach(function (st) {
+        for (var k = 0; k <= 12; k++) {
+          var nn = noteAt(st, k);
+          if (!nn.natural) continue;
+          b.push('<circle cx="' + fx(k) + '" cy="' + sy(st) + '" r="6.5" fill="' + OAT + '"/>');
+          b.push(txt(fx(k), sy(st) + 3, nn.sharp, { a: 'middle', s: 7.5, f: INK }));
+        }
+      });
+    }
+    if (m.octFret !== null) {
+      b.push('<circle cx="' + fx(m.octFret) + '" cy="' + sy(m.octString) + '" r="7" fill="none" stroke="' + OLIVE + '" stroke-width="2"/>');
+    }
+    b.push('<circle cx="' + fx(p.fret) + '" cy="' + sy(p.string) + '" r="8" fill="' + CLAYD + '"/>');
+    b.push(txt(fx(p.fret), sy(p.string) + 3.5, m.n.sharp, { a: 'middle', s: 8, f: '#fff' }));
+    return svg('0 0 360 150', b.join(''));
+  }
+
+  function params() {
+    return { string: +el('fb-s').value, fret: +el('fb-f').value, naturals: el('fb-nat').checked };
+  }
+  var st;
+  function render() {
+    var p = params(), m = compute(p);
+    el('fb-s-v').textContent = p.string + ' (' + OPEN_NAME[p.string] + ')';
+    el('fb-f-v').textContent = p.fret === 0 ? 'откр.' : String(p.fret);
+    el('fb-fig').innerHTML = draw(p, m);
+    el('fb-ro-note').textContent = m.label;
+    el('fb-ro-name').textContent = m.sci;
+    el('fb-ro-hz').textContent = hz(m.n.freq);
+    el('fb-ro-oct').textContent = m.octFret === null ? 'за грифом' : m.octString + '-я струна · ' + m.octFret + '-й лад';
+    var note;
+    if (p.fret === 12) {
+      note = '<strong>12-й лад — снова открытая струна, на октаву выше</strong>: та же буква, двойная частота (' + hz(m.n.freq) + ' против ' + hz(m.n.freq / 2) + '). Всё, что вы выучите на ладах 0–11, выше повторяется.';
+    } else if (!m.n.natural) {
+      note = '<strong>' + m.label + '</strong> — у этой ноты два названия. Какое писать, зависит от тональности (почему — в третьей части главы), но лад в любом случае один.';
+    } else if ((p.string === 6 || p.string === 5) && (m.n.sharp === 'F' || m.n.sharp === 'C')) {
+      note = '<strong>' + m.n.sharp + ' всего на лад выше ' + (m.n.sharp === 'F' ? 'E' : 'B') + '</strong>. E–F и B–C — два натуральных полутона, единственные места, где две буквы соседствуют на грифе.';
+    } else if (m.octFret !== null) {
+      note = 'Оливковое кольцо — это <strong>октавная фигура</strong>: та же нота на октаву выше, через струну, ' + (p.string >= 5 ? 'на два лада выше' : 'на три лада выше — струна B сдвигает фигуру на один') + '. Проверяйте ею ноту, в которой не уверены.';
+    } else {
+      note = 'На двух верхних струнах октавная фигура уходит за гриф. Используйте 12-й лад: это всегда открытая струна на октаву выше.';
+    }
+    el('fb-note').innerHTML = note;
+    if (st) st.refresh();
+  }
+  ['s', 'f'].forEach(function (k) { el('fb-' + k).addEventListener('input', render); });
+  el('fb-nat').addEventListener('change', render);
+  el('fb-play').addEventListener('click', function () { var m = compute(params()); Sound.tone(m.n.freq, 0, 1.2); });
+  st = Stepper(el('ap-fb'), [
+    { t: 'Каждый лад повышает звук на <strong>полутон</strong>. Считайте вверх от буквы открытой струны.', lit: ['fb-ro-note'], v: function (m) { return m.label; } },
+    { t: 'Равномерная темперация делает каждый лад одним и тем же отношением, 2<sup>1/12</sup>. Двенадцать таких удваивают частоту.', lit: ['fb-ro-hz'], v: function (m) { return hz(m.n.freq); } },
+    { t: 'Научное название добавляет номер октавы, чтобы различать G2 и G3.', lit: ['fb-ro-name'], v: function (m) { return m.sci; } },
+    { t: 'Октавная фигура даёт второе место, где проверить ту же букву.', lit: ['fb-ro-oct'], v: function (m) { return m.octFret === null ? 'здесь за грифом' : m.octString + '-я струна, ' + m.octFret + '-й лад'; } }
+  ], function () { return compute(params()); });
+  render();
+})();
+
+/* =================================================================
+ * MODEL 2 — the scale speller. A root and the step pattern in; the
+ * seven notes out, spelled one letter each. The trap switch names
+ * the same pitches from the sharps-only list instead.
+ * ================================================================= */
+(function () {
+  var ROOTS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+
+  function compute(p) {
+    var root = ROOTS[p.root];
+    var notes = p.sharpsOnly ? majorScaleSharpsOnly(root) : majorScale(root);
+    var counts = {};
+    notes.forEach(function (n) { counts[n.letter] = (counts[n.letter] || 0) + 1; });
+    var twice = Object.keys(counts).filter(function (k) { return counts[k] > 1; });
+    var missing = LETTERS.filter(function (l) { return !counts[l]; });
+    var sharps = 0, flats = 0;
+    notes.forEach(function (n) { if (n.name.indexOf('♯') >= 0) sharps++; if (n.name.indexOf('♭') >= 0) flats++; });
+    // the scale along the low E string, from the lowest root fret
+    var f0 = fretsOf(6, pcOf(root), 11)[0], frets = [f0];
+    MAJOR_STEPS.forEach(function (s) { frets.push(frets[frets.length - 1] + s); });
+    return {
+      root: root, notes: notes, twice: twice, missing: missing,
+      used: 7 - missing.length, sharps: sharps, flats: flats, frets: frets
+    };
+  }
+
+  function draw(p, m) {
+    var b = [], x0 = 10, w = 43, bw = 33;
+    b.push(txt(x0, 12, 'РИСУНОК ШАГОВ · Т Т П Т Т Т П', { s: 8, f: FAINT, ls: 0.8 }));
+    m.notes.concat([{ name: m.notes[0].name }]).forEach(function (n, i) {
+      var x = x0 + i * w, bad = p.sharpsOnly && m.twice.indexOf(n.name.charAt(0)) >= 0 && i < 7;
+      var ends = i === 0 || i === 7;
+      b.push(rect(x, 24, bw, 30, ends ? CLAY : bad ? '#F3D9CE' : OAT, 6));
+      b.push(txt(x + bw / 2, 43.5, n.name, { a: 'middle', s: 11, f: ends ? '#fff' : INK }));
+      b.push(txt(x + bw / 2, 68, String(i === 7 ? 1 : i + 1), { a: 'middle', s: 8, f: FAINT }));
+      if (i < 7) {   // the step sits in the gap it describes
+        var half = MAJOR_STEPS[i] === 1;
+        b.push(txt(x + bw + (w - bw) / 2, 43, half ? 'П' : 'Т', { a: 'middle', s: 8.5, f: half ? CLAYD : FAINT }));
+      }
+    });
+    b.push(txt(x0, 92, 'ВДОЛЬ БАСОВОЙ E · НОМЕРА ЛАДОВ', { s: 8, f: FAINT, ls: 0.8 }));
+    var lo = m.frets[0], hi = m.frets[7], fxs = scale(lo - 0.6, hi + 0.6, x0 + 6, 350);
+    b.push(line(x0 + 6, 110, 350, 110, AX, 1.5));
+    for (var f = lo; f <= hi; f++) b.push(line(fxs(f), 104, fxs(f), 116, G100, 1));
+    m.frets.forEach(function (f, i) {
+      var ends = i === 0 || i === 7;
+      b.push('<circle cx="' + fxs(f).toFixed(1) + '" cy="110" r="6" fill="' + (ends ? CLAYD : INK) + '"/>');
+      b.push(txt(fxs(f), 130, String(f), { a: 'middle', s: 8, f: FAINT }));
+    });
+    return svg('0 0 360 140', b.join(''));
+  }
+
+  function params() { return { root: +el('sc-r').value, sharpsOnly: el('sc-trap').checked }; }
+  var st;
+  function render() {
+    var p = params(), m = compute(p);
+    el('sc-r-v').textContent = m.root;
+    el('sc-fig').innerHTML = draw(p, m);
+    el('sc-ro-scale').textContent = m.notes.map(function (n) { return n.name; }).join(' ');
+    el('sc-ro-acc').textContent = m.sharps ? m.sharps + '♯' : m.flats ? m.flats + '♭' : 'нет';
+    el('sc-ro-letters').textContent = m.used + ' из 7' + (m.twice.length ? ' · дважды: ' + m.twice.join(', ') : '');
+    el('sc-ro-frets').textContent = m.frets.join(' ');
+    var note;
+    if (p.sharpsOnly && m.twice.length) {
+      note = '<strong>Сломанное написание.</strong> Если называть каждую ноту на чёрной клавише диезом, ' + m.twice.join(', ') + ' встречается дважды, а ' + m.missing.join(', ') + ' нет совсем. Звучит так же, но теперь у 4-й и 3-й ступеней одна буква, и ни один аккорд на этой гамме не пропишется верно. Правило: одна буква на ступень.';
+    } else if (p.sharpsOnly) {
+      note = 'В ' + m.root + ' названия «только диезами» случайно оказываются верными — поэтому ошибка выживает в диезных тональностях. Переключитесь на F или B♭ и посмотрите, как она ломается.';
+    } else if (m.sharps + m.flats === 0) {
+      note = '<strong>В C мажоре нет ни диезов, ни бемолей</strong> — это белые клавиши. Любая другая мажорная гамма — тот же рисунок шагов от другой ноты, поэтому ей нужны знаки, чтобы полутоны остались между 3–4 и 7–8.';
+    } else {
+      note = 'Тот же рисунок, новое начало: <strong>' + m.root + ' мажору</strong> нужно ' + (m.sharps ? m.sharps + ' ' + ruN(m.sharps, 'диез', 'диеза', 'диезов') : m.flats + ' ' + ruN(m.flats, 'бемоль', 'бемоля', 'бемолей')) + ', чтобы полутоны остались между ступенями 3–4 и 7–8. Каждая буква по-прежнему встречается ровно один раз.';
+    }
+    el('sc-note').innerHTML = note;
+    if (st) st.refresh();
+  }
+  el('sc-r').addEventListener('input', render);
+  el('sc-trap').addEventListener('change', render);
+  el('sc-play').addEventListener('click', function () {
+    var m = compute(params()), base = OPEN_MIDI[6] + m.frets[0];
+    m.frets.forEach(function (f, i) { Sound.tone(midiToFreq(base + (f - m.frets[0])), i * 0.42, 0.5); });
+  });
+  st = Stepper(el('ap-sc'), [
+    { t: 'Начните с тоники и пройдите рисунок: тон, тон, полутон, тон, тон, тон, полутон.', lit: ['sc-ro-scale'], v: function (m) { return m.notes.map(function (n) { return n.name; }).join(' '); } },
+    { t: 'Каждому шагу — <strong>следующая буква</strong>, плюс тот диез или бемоль, что даёт нужную высоту.', lit: ['sc-ro-letters'], v: function (m) { return 'задействовано букв: ' + m.used + ' из 7'; } },
+    { t: 'Посчитайте знаки. Это число — ключевые знаки, с которыми вы встретитесь на неделе 3.', lit: ['sc-ro-acc'], v: function (m) { return m.sharps ? m.sharps + ' ' + ruN(m.sharps, 'диез', 'диеза', 'диезов') : m.flats ? m.flats + ' ' + ruN(m.flats, 'бемоль', 'бемоля', 'бемолей') : 'без знаков'; } },
+    { t: 'На одной струне рисунок — это буквально промежутки ладов: +2 +2 +1 +2 +2 +2 +1.', lit: ['sc-ro-frets'], v: function (m) { return 'лады ' + m.frets.join(', '); } }
+  ], function () { return compute(params()); });
+  render();
+})();
+
+/* =================================================================
+ * MODEL 3 — the degree listener. A key and a scale degree in; the
+ * note, its distance from home, its pitch and its pull out. The play
+ * button sets the key with a cadence first, the way the ear drills do.
+ * ================================================================= */
+(function () {
+  var KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+  var PULL = {
+    1: ['дом', 'самая устойчивая нота — здесь всё разрешается'],
+    2: ['неустойчивая', 'тянется вниз к 1'],
+    3: ['устойчивая', 'звук тонического аккорда'],
+    4: ['неустойчивая', 'тянется вниз к 3'],
+    5: ['устойчивая', 'звук тонического аккорда'],
+    6: ['неустойчивая', 'тянется вниз к 5'],
+    7: ['неустойчивая', 'вводный тон — тянет вверх к 1']
+  };
+
+  function compute(p) {
+    var key = KEYS[p.key], tonicMidi = 48 + pcOf(key);   // tonic in octave 3
+    var semi = MAJOR_DEGREE_SEMIS[p.deg - 1];
+    var name = majorScale(key)[p.deg - 1].name;
+    return {
+      key: key, tonic: tonicMidi, semi: semi, name: name,
+      freq: midiToFreq(tonicMidi + semi), tonicFreq: midiToFreq(tonicMidi),
+      fn: PULL[p.deg][0], why: PULL[p.deg][1]
+    };
+  }
+
+  function draw(p, m) {
+    var b = [], x = scale(0, 12, 30, 330);
+    b.push(txt(30, 16, 'ПОЛУТОНОВ ОТ ТОНИКИ · ' + m.key + ' МАЖОР', { s: 8, f: FAINT, ls: 0.8 }));
+    b.push(line(30, 60, 330, 60, AX, 1.5));
+    for (var s = 0; s <= 12; s++) b.push(line(x(s), 56, x(s), 64, AX));
+    var scaleNotes = majorScale(m.key);
+    MAJOR_DEGREE_SEMIS.concat([12]).forEach(function (sm, i) {
+      var d = i === 7 ? 1 : i + 1, on = d === p.deg && (i < 7 || p.deg === 1);
+      var stable = d === 1 || d === 3 || d === 5;
+      if (i === 7 && p.deg === 1) on = false;
+      b.push('<circle cx="' + x(sm) + '" cy="60" r="' + (on ? 11 : 8) + '" fill="' + (on ? CLAYD : stable ? OAT : '#FFFFFF') + '" stroke="' + (stable || on ? 'none' : INK) + '" stroke-width="1.2"/>');
+      b.push(txt(x(sm), 63.5, String(d), { a: 'middle', s: on ? 10 : 8.5, f: on ? '#fff' : INK }));
+      b.push(txt(x(sm), 86, i === 7 ? scaleNotes[0].name : scaleNotes[i].name, { a: 'middle', s: 8, f: FAINT }));
+    });
+    b.push(rect(30, 104, 9, 9, OAT, 2), txt(43, 112, 'устойчивые (1 3 5)', { s: 8, f: INK }));
+    b.push('<rect x="156.5" y="104.5" width="8" height="8" rx="2" fill="#FFFFFF" stroke="' + INK + '" stroke-width="1.2"/>', txt(169, 112, 'неустойчивые — хотят двигаться', { s: 8, f: INK }));
+    return svg('0 0 360 125', b.join(''));
+  }
+
+  function params() { return { key: +el('dg-k').value, deg: +el('dg-d').value, sine: el('dg-sine').checked }; }
+  var st;
+  function render() {
+    var p = params(), m = compute(p);
+    el('dg-k-v').textContent = m.key + ' мажор';
+    el('dg-d-v').textContent = String(p.deg);
+    el('dg-fig').innerHTML = draw(p, m);
+    el('dg-ro-note').textContent = m.name;
+    el('dg-ro-semi').textContent = String(m.semi);
+    el('dg-ro-hz').textContent = hz(m.freq);
+    el('dg-ro-fn').textContent = m.fn;
+    el('dg-note').innerHTML = '<strong>' + p.deg + '-я ступень в ' + m.key + ' — это ' + m.name + '</strong>, на ' + m.semi + ' ' + ruN(m.semi, 'полутон', 'полутона', 'полутонов') + ' выше ' + m.key + '. После каденции она звучит как <em>' + m.fn + '</em>: ' + m.why + '. Смените тональность — изменится название ноты, но не ощущение ' + p.deg + '-й ступени. Именно это ощущение вы и тренируете.';
+    if (st) st.refresh();
+  }
+  ['k', 'd'].forEach(function (k) { el('dg-' + k).addEventListener('input', render); });
+  el('dg-sine').addEventListener('change', render);
+  el('dg-play').addEventListener('click', function () {
+    var p = params(), m = compute(p), type = p.sine ? 'sine' : 'triangle';
+    var t = Sound.cadence(m.tonic, type);
+    Sound.tone(m.freq, t + 0.5, 1.4, type, 0.22);
+  });
+  st = Stepper(el('ap-dg'), [
+    { t: 'Каденция I–IV–V–I говорит слуху, где дом. Без неё у отдельной ноты нет ступени.', lit: ['dg-ro-note'], v: function (m) { return m.key + ' — дом'; } },
+    { t: 'Ступень — это расстояние от дома в полутонах вдоль мажорной гаммы.', lit: ['dg-ro-semi'], v: function (m) { return 'на ' + m.semi + ' ' + ruN(m.semi, 'полутон', 'полутона', 'полутонов') + ' вверх'; } },
+    { t: 'Её высота — частота тоники, умноженная на 2<sup>полутоны/12</sup>.', lit: ['dg-ro-hz'], v: function (m) { return hz(m.tonicFreq) + ' × 2^(' + m.semi + '/12) = ' + hz(m.freq); } },
+    { t: 'И её <strong>тяготение</strong>: 1, 3 и 5 покоятся, остальные тянутся к ним. Назовите тяготение — и назовёте ступень.', lit: ['dg-ro-fn'], v: function (m) { return m.fn + ' — ' + m.why; } }
+  ], function () { return compute(params()); });
+  render();
+})();
+
+</script>
+<script>
+'use strict';
+var CHAPTER = {"id": "ch01", "title": "Неделя 01 — Гриф, мажорная гамма и ступени 1-3-5", "num": "Неделя 01", "anchors": ["c2", "c3", "c4", "quiz"], "navTicks": {"#c1": 1, "#c2": 2, "#c3": 3, "#c4": 4}, "course": "Теория и слух на гитаре", "source": "", "key": "course"};
+'use strict';
+/* =================================================================
+ * THE ITEM BANK — Week 1 (Russian). Same ids, homes, topics and
+ * answers as the English bank.
+ * ================================================================= */
+var TOPICS = ['Алфавит и шаги', 'Карта грифа', 'Мажорная гамма', 'Ступени'];
+
+var BANK = [
+  /* ---- checkpoint 1: the alphabet and the two half steps ---- */
+  { id: 'ab1', home: 1, topic: 1, type: 'mcq', short: 'Натуральные полутоны',
+    stem: 'Какая пара натуральных нот на любой струне стоит всего в <em>одном ладу</em> друг от друга?',
+    opts: [
+      { t: 'B и C', ok: true },
+      { t: 'G и A', why: 'Между ними G♯/A♭, так что от G до A два лада — тон. Соседи только E–F и B–C.' },
+      { t: 'C и D', why: 'Между ними C♯/D♭: тон, два лада.' },
+      { t: 'D и E', why: 'Между ними D♯/E♭: тон. Полутон идёт сразу после E, на E–F.' }
+    ] },
+  { id: 'ab2', home: 1, topic: 1, type: 'numeric', short: 'Ладов от A до D',
+    stem: 'На одной струне сколько ладов вверх от A до следующей D?',
+    answer: 5, tol: 0,
+    why: 'A→B — 2, B→C — 1, C→D — 2: <strong>5 ладов</strong>. Если считать буквы (A, B, C, D), выйдет 3 или 4 — классическая ошибка. Считайте промежутки и помните о полутоне B–C.' },
+  { id: 'ab3', home: 1, topic: 1, type: 'mcq', short: 'Полутон выше E',
+    stem: 'Какая нота на полутон (один лад) выше E?',
+    opts: [
+      { t: 'F', ok: true },
+      { t: 'F♯', why: 'F♯ на два лада выше E — это тон. Между E и F нет ноты на чёрной клавише, поэтому следующий же лад — F.' },
+      { t: 'E♭', why: 'E♭ на лад <em>ниже</em> E. Вверх по грифу — значит вверх по высоте.' },
+      { t: 'D♯', why: 'D♯ — тот же лад, что E♭: на лад ниже E, а не выше.' }
+    ] },
+
+  /* ---- checkpoint 2: the fretboard map ---- */
+  { id: 'fb1', home: 2, topic: 2, type: 'mcq', short: 'A на басовой E',
+    stem: 'На каком ладу басовой струны E (6-й) находится A?',
+    opts: [
+      { t: '5-й лад', ok: true },
+      { t: '3-й лад', why: 'Если считать буквы E, F, G, A, выйдет 3, но E→F — 1 лад, а F→G и G→A — по 2. На 3-м ладу G.' },
+      { t: '7-й лад', why: 'На 7-м ладу 6-й струны — B. Возможно, вы вспомнили приём настройки, где 5-й лад одной струны совпадает со следующей открытой.' },
+      { t: '4-й лад', why: '4-й лад — G♯/A♭, на один лад меньше.' }
+    ] },
+  { id: 'fb2', home: 2, topic: 2, type: 'mcq', short: 'Октавная фигура от 5-й струны',
+    stem: 'C — на 5-й струне, 3-й лад. Где по октавной фигуре C на октаву выше?',
+    opts: [
+      { t: '3-я струна, 5-й лад', ok: true },
+      { t: '4-я струна, 5-й лад', why: 'Соседняя струна и на два лада выше — это квинта, а не октава: там G. Октавная фигура перескакивает через струну.' },
+      { t: '3-я струна, 6-й лад', why: 'Лишний лад нужен, только когда фигура пересекает струну B (от 4-й или 3-й). С 5-й на 3-ю — на два лада выше.' },
+      { t: '1-я струна, 8-й лад', why: 'Это C, но на две октавы выше. Октавная фигура приходит через одну струну, а не через три.' }
+    ] },
+  { id: 'fb3', home: 2, topic: 2, type: 'classify', short: 'Натуральные ноты на басовых струнах',
+    stem: 'Распределите позиции. Натуральные ноты — это семь букв без диезов и бемолей.',
+    cats: ['Натуральная нота', 'Диез / бемоль'],
+    rows: [
+      { t: '6-я струна, 8-й лад', cat: 'Натуральная нота' },
+      { t: '6-я струна, 6-й лад', cat: 'Диез / бемоль' },
+      { t: '5-я струна, 2-й лад', cat: 'Натуральная нота' },
+      { t: '5-я струна, 4-й лад', cat: 'Диез / бемоль' },
+      { t: '5-я струна, 10-й лад', cat: 'Натуральная нота' }
+    ],
+    why: '6-я струна: E0 F1 G3 A5 B7 C8 D10 E12, значит, 8-й лад — C, а 6-й — A♯/B♭. 5-я струна: A0 B2 C3 D5 E7 F8 G10 A12, значит, 2-й лад — B, 10-й — G, а 4-й — C♯/D♭.' },
+
+  /* ---- checkpoint 3: the major scale ---- */
+  { id: 'sc1', home: 3, topic: 3, type: 'mcq', short: 'Диезы D мажора',
+    stem: 'В D мажоре два диеза. Какие?',
+    opts: [
+      { t: 'F♯ и C♯', ok: true },
+      { t: 'Только F♯', why: 'Это G мажор. В D 7-я ступень — C, и её нужно повысить до C♯, чтобы от 7 к 8 был полутон.' },
+      { t: 'F♯ и G♯', why: 'С G♯ между ступенями 3 и 4 остался бы тон. D мажору нужен полутон F♯–G, так что G остаётся натуральной.' },
+      { t: 'C♯ и G♯', why: 'C♯ и G♯ есть в A мажоре — вместе с F♯. В D мажоре только F♯ и C♯.' }
+    ] },
+  { id: 'sc2', home: 3, topic: 3, type: 'mcq', short: 'Пропись F мажора',
+    stem: 'Какой вариант — верно прописанный F мажор?',
+    opts: [
+      { t: 'F G A B♭ C D E', ok: true },
+      { t: 'F G A A♯ C D E', why: 'Высоты те же, написание сломано: A два раза, B нет. Одна буква на ступень, поэтому 4-я — B♭, а не A♯.' },
+      { t: 'F G A B C D E', why: 'С B натуральной 3→4 становится тоном, а 4→5 — полутоном. Это другая гамма (лидийский лад, неделя 10), а не F мажор.' },
+      { t: 'F G A B♭ C D E♭', why: 'С E♭ шаг от 7 к 8 становится тоном. Мажорная гамма заканчивается полутоном E→F.' }
+    ] },
+  { id: 'sc3', home: 3, topic: 3, type: 'numeric', short: '5-я ступень G вдоль 6-й струны',
+    stem: 'G — на 3-м ладу басовой E. Если идти по мажорной гамме вверх по той же струне, на каком ладу будет 5-я ступень?',
+    answer: 10, tol: 0,
+    why: 'От 3-го лада прибавьте первые четыре шага, Т Т П Т = 2 + 2 + 1 + 2 = 7, — получится <strong>10-й лад</strong>: D, квинта G. Если прибавить четыре тона (11-й лад), пропадёт полутон между 3 и 4.' },
+
+  /* ---- checkpoint 4: scale degrees ---- */
+  { id: 'dg1', home: 4, topic: 4, type: 'mcq', short: 'Зачем сначала каденция',
+    stem: 'Упражнения на ступени проигрывают короткую последовательность аккордов (каденцию) перед проверяемой нотой. Зачем?',
+    opts: [
+      { t: 'Ступень — это роль ноты в тональности, поэтому слух сначала должен услышать, где дом', ok: true },
+      { t: 'Чтобы измерить интервал от верхней ноты последнего аккорда', why: 'Так упражнение снова превращается в подсчёт интервалов. Смысл — услышать ноту относительно тональности в целом, ведь так музыку и слышат.' },
+      { t: 'Чтобы сообщить буквенное название тональности', why: 'Название не нужно. Каденция даёт ощущение дома — поэтому одно и то же упражнение работает в любой тональности.' },
+      { t: 'Чтобы разогреть слух перед настоящей проверкой', why: 'Каденция — не разминка. Без неё у отдельной ноты вообще нет ступени.' }
+    ] },
+  { id: 'dg2', home: 4, topic: 4, type: 'mcq', short: '3-я ступень в G',
+    stem: 'Какая нота — 3-я ступень G мажора?',
+    opts: [
+      { t: 'B', ok: true },
+      { t: 'A', why: 'A — 2-я ступень. 1-я — сама G.' },
+      { t: 'C', why: 'C — 4-я ступень, на полутон выше B.' },
+      { t: 'B♭', why: 'B♭ — <em>малая</em> терция (♭3), она принадлежит G минору, а не G мажору.' }
+    ] },
+  { id: 'dg3', home: 4, topic: 4, type: 'classify', short: 'Устойчивые и неустойчивые ступени',
+    stem: 'После каденции распределите ступени по ощущению.',
+    cats: ['Устойчивая', 'Неустойчивая'],
+    rows: [
+      { t: '1', cat: 'Устойчивая' },
+      { t: '2', cat: 'Неустойчивая' },
+      { t: '3', cat: 'Устойчивая' },
+      { t: '5', cat: 'Устойчивая' },
+      { t: '7', cat: 'Неустойчивая' },
+      { t: '4', cat: 'Неустойчивая' }
+    ],
+    why: '1, 3 и 5 — звуки тонического аккорда, поэтому они покоятся. 2 тянется к 1, 4 тянется к 3, а 7 — вводный тон — тянет сильнее всех, вверх к 1.' }
+];
+
+/* ---- quiz: the same ideas, unfamiliar clothes ---- */
+var QUIZ = [
+  { id: 'q1', topic: 1, type: 'numeric', short: 'Ладов от B до E',
+    stem: 'На одной струне сколько ладов вверх от B до следующей E?',
+    answer: 5, tol: 0,
+    why: 'B→C — 1, C→D — 2, D→E — 2: <strong>5 ладов</strong>. Подсчёт букв даёт 3; если забыть полутон B–C, выйдет 6.' },
+  { id: 'q2', topic: 2, type: 'mcq', short: '5-я струна, 7-й лад',
+    stem: 'Какая нота на 5-й струне, 7-м ладу?',
+    opts: [
+      { t: 'E', ok: true },
+      { t: 'D', why: 'D — на 5-м ладу 5-й струны. Ориентиры: A0, B2, C3, D5, E7.' },
+      { t: 'F', why: 'F — 8-й лад, сразу за E, через полутон E–F.' },
+      { t: 'E♭', why: 'E♭ (D♯) — 6-й лад.' }
+    ] },
+  { id: 'q3', topic: 3, type: 'mcq', short: 'Пропись A мажора',
+    stem: 'Какой вариант — A мажор?',
+    opts: [
+      { t: 'A B C♯ D E F♯ G♯', ok: true },
+      { t: 'A B C♯ D E F♯ G', why: 'С G натуральной от 7 к 8 остаётся тон. Повысьте её до G♯.' },
+      { t: 'A B C D E F G', why: 'Это A натуральный минор — 3-я, 6-я и 7-я понижены.' },
+      { t: 'A B D♭ D E G♭ A♭', why: 'Высоты верны, но написание пропускает C, F и G и повторяет D и A. Одна буква на ступень.' }
+    ] },
+  { id: 'q4', topic: 3, type: 'mcq', short: 'Тональность B♭ мажор',
+    stem: 'Какое утверждение о B♭ мажоре верно?',
+    opts: [
+      { t: 'В нём два бемоля: B♭ и E♭', ok: true },
+      { t: 'В нём один бемоль: B♭', why: 'Один бемоль (B♭) — это F мажор. В B♭ 4-я ступень — E♭.' },
+      { t: 'В нём A♯ и D♯', why: 'Это те же высоты, названные по списку диезов. В B♭ мажоре это должны быть B♭ и E♭, чтобы каждая буква встречалась один раз.' },
+      { t: 'В нём три бемоля: B♭, E♭ и A♭', why: 'Три бемоля — это E♭ мажор. В B♭ мажоре 7-я ступень — A натуральная.' }
+    ] },
+  { id: 'q5', topic: 4, type: 'mcq', short: 'Нота, которая хочет вверх',
+    stem: 'Над бурдоном C вы поёте ноту, которой будто непременно нужно подняться к C. Какая это, скорее всего, ступень?',
+    opts: [
+      { t: '7 (B), вводный тон', ok: true },
+      { t: '2 (D)', why: '2 неустойчива, но тянется <em>вниз</em> к 1.' },
+      { t: '4 (F)', why: '4 тянется вниз к 3, а не вверх к 1.' },
+      { t: '5 (G)', why: '5 устойчива — она входит в тонический аккорд, ей не нужно двигаться.' }
+    ] },
+  { id: 'q6', topic: 2, type: 'numeric', short: 'Ладов до удвоения частоты',
+    stem: 'Каждый лад умножает частоту на одно и то же отношение. Через сколько ладов частота удваивается?',
+    answer: 12, tol: 0,
+    why: 'Каждый лад — ×2<sup>1/12</sup>, значит, 12 ладов дают ×2: <strong>12</strong>, октава. Поэтому 12-й лад — снова открытая струна.' },
+  { id: 'q7', topic: 3, type: 'classify', short: 'Ноты D мажора',
+    stem: 'Входит ли каждая нота в гамму D мажор?',
+    cats: ['Есть в D мажоре', 'Нет в D мажоре'],
+    rows: [
+      { t: 'F♯', cat: 'Есть в D мажоре' },
+      { t: 'F', cat: 'Нет в D мажоре' },
+      { t: 'C♯', cat: 'Есть в D мажоре' },
+      { t: 'G', cat: 'Есть в D мажоре' },
+      { t: 'G♯', cat: 'Нет в D мажоре' }
+    ],
+    why: 'D мажор — D E F♯ G A B C♯. F натуральная и G♯ — каждая в одном ладу от ноты гаммы, поэтому их легко перепутать.' },
+  { id: 'q8', topic: 2, type: 'mcq', short: 'Октавная фигура от G',
+    stem: 'G — на 6-й струне, 3-й лад. Где по октавной фигуре G на октаву выше?',
+    opts: [
+      { t: '4-я струна, 5-й лад', ok: true },
+      { t: '4-я струна, 6-й лад', why: 'Лишний лад нужен, только когда фигура пересекает струну B. С 6-й на 4-ю — на два лада выше.' },
+      { t: '5-я струна, 5-й лад', why: 'Соседняя струна и на два лада выше — это D, квинта над G, а не октава.' },
+      { t: '4-я струна, 3-й лад', why: 'Тот же лад через струну — это F, а не G. Фигура сдвигается на два лада вверх.' }
+    ] },
+  { id: 'q9', topic: 1, type: 'mcq', short: 'Какая пара с нотой между',
+    stem: 'Между какой парой натуральных нот есть нота с диезом/бемолем?',
+    opts: [
+      { t: 'F и G', ok: true },
+      { t: 'E и F', why: 'E–F — один из двух натуральных полутонов, между ними ничего нет.' },
+      { t: 'B и C', why: 'B–C — второй натуральный полутон. Ноты на чёрной клавише между ними нет.' }
+    ] },
+  { id: 'q10', topic: 4, type: 'mcq', short: '5-я ступень E мажора',
+    stem: 'Какая нота — 5-я ступень E мажора?',
+    opts: [
+      { t: 'B', ok: true },
+      { t: 'A', why: 'A — 4-я ступень E мажора.' },
+      { t: 'C♯', why: 'C♯ — 6-я ступень.' },
+      { t: 'G♯', why: 'G♯ — 3-я ступень.' }
+    ] }
+];
+
+</script>
+<script>
+'use strict';
+'use strict';
+/* =================================================================
+ * STORE + ENGINE
+ *
+ * The schedule is deliberately plain: an item you miss returns at the
+ * next checkpoint, one you get right returns two checkpoints later, and
+ * two correct recalls retire it to the quiz. No expanding-interval
+ * cleverness, because meta-analysis puts expanding vs uniform spacing
+ * at g = 0.034 — indistinguishable. Successful retrievals are what
+ * count, so the schedule just makes sure they happen, spaced.
+ * ================================================================= */
+/* ---------- answer-position scrambling ---------------------------
+ * Items are authored with the correct option first — easy to read in the
+ * source, and a free pass if it ships that way: a learner who notices can
+ * score full marks by always picking A.
+ *
+ * Two properties are wanted at once. The correct answer must land in each
+ * position about equally often across the chapter, so no single letter is
+ * worth guessing; and the sequence of positions must not be guessable
+ * either, so a round-robin A, B, C, D is out. So: deal out a balanced
+ * multiset of target slots, shuffle THAT, and give each item the slot it
+ * draws. Everything is seeded off the chapter and item ids, so a learner
+ * sees the same layout on every reload and when an item returns later.
+ * ================================================================= */
+(function scramble() {
+  function rng(seed) {
+    var h = 2166136261, n = 0;                      // FNV-1a over the seed
+    for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () {                            // splitmix32: each draw mixed on its own,
+      var z = (h + Math.imul(++n, 0x9E3779B9)) | 0; // so short, similar ids don't correlate
+      z = Math.imul(z ^ (z >>> 16), 0x21F0AAAD);
+      z = Math.imul(z ^ (z >>> 15), 0x735A2D97);
+      return ((z ^ (z >>> 15)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(a, r) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* Group by option count first: a three-option item cannot take slot 3,
+   * and folding it back with % would bias position 0. */
+  var groups = {};
+  BANK.concat(typeof QUIZ === 'undefined' ? [] : QUIZ).forEach(function (q) {
+    if (q.type !== 'mcq') return;
+    (groups[q.opts.length] = groups[q.opts.length] || []).push(q);
+  });
+
+  Object.keys(groups).forEach(function (key) {
+    var n = +key, group = groups[key];
+    var slots = group.map(function (_, i) { return i % n; });
+    shuffle(slots, rng(CHAPTER.id + ':slots:' + n));
+    group.forEach(function (q, k) {
+      var right = null, rest = [];
+      q.opts.forEach(function (o) { if (o.ok && !right) right = o; else rest.push(o); });
+      if (!right) return;                           // malformed item; the verifier reports it
+      shuffle(rest, rng(q.id));
+      rest.splice(slots[k], 0, right);
+      q.opts = rest;
+    });
+  });
+})();
+
+var Store = (function () {
+  var KEY = CHAPTER.key + '.' + CHAPTER.id + '.v1', db;
+  try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { db = {}; }
+  if (!db.items) db.items = {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+  return {
+    get: function (id) { return db.items[id] || null; },
+    record: function (id, ok, tick) {
+      var it = db.items[id] || (db.items[id] = { box: 0, last: -9, seen: 0 });
+      it.seen++; it.last = tick;
+      it.box = !ok ? 1 : (it.box >= 2 ? 3 : 2);
+      save(); return it.box;
+    },
+    /* which previously-seen items are due to come back at this checkpoint */
+    dueAt: function (tick) {
+      return BANK.filter(function (q) {
+        var it = db.items[q.id];
+        if (!it || it.box === 0 || it.box === 3 || it.last >= tick) return false;
+        var gap = tick - it.last;
+        return (it.box === 1 && gap >= 1) || (it.box === 2 && gap >= 2);
+      });
+    },
+    /* Fraction of the bank answered correctly and not outstanding.
+     * This used to need box 3 — two successful recalls — which no item
+     * homed at the last two checkpoints can ever reach, because there is
+     * no later checkpoint to bring it back. A flawless run topped out at
+     * 69%. Box 2 and box 3 both mean "got it right and nothing is owed";
+     * the schedule still uses the distinction, the bar no longer does. */
+    mastery: function () {
+      var done = 0;
+      BANK.forEach(function (q) {
+        var it = db.items[q.id];
+        if (it && it.box >= 2) done += 1;
+      });
+      return done / BANK.length;
+    },
+    missed: function () {
+      return BANK.concat(typeof QUIZ === 'undefined' ? [] : QUIZ).filter(function (q) {
+        var it = db.items[q.id]; return it && it.box === 1;
+      });
+    },
+    quizResult: function (r) { if (r !== undefined) { db.quiz = r; save(); } return db.quiz; },
+    nuke: function () { db = { items: {} }; save(); }
+  };
+})();
+
+/* ---------- rendering one question ------------------------------- */
+var TICK = '<svg class="tick" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/>' +
+           '<path d="M5.5 10.5 L8.8 13.6 L14.5 6.9"/></svg>';
+var XMARK = '<svg class="tick no" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/>' +
+            '<path d="M6.5 6.5 L13.5 13.5 M13.5 6.5 L6.5 13.5"/></svg>';
+
+function renderQ(q, n, isReview) {
+  var h = '<div class="q" data-id="' + q.id + '">';
+  h += '<div class="qn"><span>' + (typeof n === 'number' ? String(n).padStart(2, '0') : n) + '</span>' +
+       '<span class="pill">' + TOPICS[q.topic - 1] + '</span>' +
+       (isReview ? '<span class="pill recall">повторение</span>' : '') + '</div>';
+  h += '<div class="qlabel"><span class="mk"></span><span class="txt">' + q.short + '</span>' +
+       (isReview ? '<span class="re">повтор</span>' : '') + '</div>';
+  h += '<div class="stem">' + q.stem + '</div>';
+
+  if (q.type === 'mcq') {
+    h += '<div class="opts">';
+    q.opts.forEach(function (o, i) {
+      h += '<button class="opt" data-i="' + i + '"><span class="k">' +
+           'ABCD'[i] + '</span><span>' + o.t + '</span></button>';
+    });
+    h += '</div>';
+  } else if (q.type === 'numeric') {
+    h += '<div class="numrow">' + (q.pre ? '<span class="pre">' + q.pre + '</span>' : '') +
+         '<input type="text" inputmode="decimal" placeholder="ваш ответ" aria-label="ответ">' +
+         '<button class="btn" data-a="check">Проверить</button></div>';
+  } else if (q.type === 'classify') {
+    q.rows.forEach(function (r, i) {
+      h += '<div class="clsrow" data-i="' + i + '"><span>' + r.t + '</span><select>' +
+           '<option value="">— выберите —</option>' +
+           q.cats.map(function (c) { return '<option>' + c + '</option>'; }).join('') +
+           '</select></div>';
+    });
+    h += '<div class="numrow" style="margin-top:12px"><button class="btn" data-a="check">Проверить всё</button></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function num(s) { return parseFloat(String(s).replace(/[$,\s]/g, '')); }
+
+/* Grade one question node. Returns true/false, or null if unanswered. */
+function grade(node, q, pick) {
+  if (q.type === 'mcq') {
+    if (pick === undefined || pick === null) return null;
+    return !!q.opts[pick].ok;
+  }
+  if (q.type === 'numeric') {
+    var v = num($('input', node).value);
+    if (isNaN(v)) return null;
+    return Math.abs(v - q.answer) <= (q.tol || 0);
+  }
+  if (q.type === 'classify') {
+    var rows = node.querySelectorAll('.clsrow'), all = true, any = false;
+    for (var i = 0; i < rows.length; i++) {
+      var sel = $('select', rows[i]).value;
+      if (sel) any = true; else all = false;
+      if (sel !== q.rows[+rows[i].dataset.i].cat) all = false;
+    }
+    return any ? all : null;
+  }
+  return null;
+}
+
+/* Paint the answered state. */
+function reveal(node, q, ok, pick, showWhy, review) {
+  node.querySelectorAll('.opt').forEach(function (b, i) {
+    b.disabled = true;
+    if (q.opts[i].ok) b.classList.add('right');
+    else if (i === pick) b.classList.add('wrong');
+    else b.classList.add('muted');
+  });
+  if (q.type === 'classify') {
+    node.querySelectorAll('.clsrow').forEach(function (r) {
+      var sel = $('select', r), want = q.rows[+r.dataset.i].cat;
+      if (review) {
+        // no stored per-row answer, so just show the key
+        sel.value = want;
+        if (ok) r.classList.add('right');
+      } else {
+        r.classList.add(sel.value === want ? 'right' : 'wrong');
+        if (sel.value !== want) {
+          var o = document.createElement('option');
+          o.textContent = '✓ ' + want; o.disabled = true; sel.appendChild(o);
+        }
+      }
+      sel.disabled = true;
+    });
+  }
+  node.querySelectorAll('input,button[data-a=check]').forEach(function (n) { n.disabled = true; });
+  $('.mk', node).innerHTML = ok ? TICK : XMARK;
+
+  if (showWhy) {
+    var why = '';
+    if (ok) {
+      why = '<span class="vk">верно</span>' + (q.why ? q.why :
+        (q.type === 'mcq' && q.opts.find(function (o) { return o.ok; }).why) || 'Именно так.');
+    } else {
+      var mine = q.type === 'mcq' && pick != null ? q.opts[pick] : null;
+      why = '<span class="vk">не совсем</span>' +
+        (mine && mine.why ? mine.why + ' ' : '') +
+        (q.why ? q.why : (q.type === 'mcq' ? '<strong>' + q.opts.find(function (o) { return o.ok; }).t + '</strong> — верный ответ.' : ''));
+      if (q.type === 'numeric' && !q.why) why += ' Ответ: <strong>' + q.answer + '</strong>.';
+    }
+    var fb = document.createElement('div');
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = why;
+    node.appendChild(fb);
+  }
+}
+
+/* ---------- a checkpoint ----------------------------------------- */
+function mountCheckpoint(ckId, tick) {
+  var host = $('#' + ckId + ' .ck-body');
+  /* fresh = never attempted, so this is its debut. prior = already attempted
+   * here, shown collapsed for review but NOT re-asked; it returns through the
+   * due queue at a later checkpoint, which is the whole point of the spacing. */
+  var fresh = BANK.filter(function (q) { return q.home === tick && !Store.get(q.id); });
+  var prior = BANK.filter(function (q) { return q.home === tick && Store.get(q.id); });
+  var due = Store.dueAt(tick).filter(function (q) { return q.home !== tick; });
+  var live = fresh.concat(due);
+
+  var html = '';
+  if (!live.length) {
+    html += '<p style="margin:0 0 6px">' + TICK + ' Здесь нового нет — вы уже ответили на всё, что впервые появляется ' +
+      'в этих контрольных вопросах. Пропущенные вопросы вернутся ниже по странице.</p>';
+  }
+  html += live.map(function (q, i) { return renderQ(q, i + 1, q.home !== tick); }).join('');
+  html += prior.map(function (q) { return renderQ(q, '✓', false); }).join('');
+  if (live.length) {
+    html += '<div class="ck-foot"><span class="ck-score"><b data-k="done">0</b> / ' + live.length +
+      ' отвечено' + (due.length ? ' · возвращено из прошлых частей: ' + due.length : '') +
+      '</span><a href="#' + nextAnchor(tick) + '" class="btn ghost">Читать дальше ›</a></div>';
+  }
+  host.innerHTML = html;
+
+  var answered = 0;
+  live.forEach(function (q) {
+    var node = $('[data-id="' + q.id + '"]', host);
+    function finish(ok, pick) {
+      reveal(node, q, ok, pick, true);
+      Store.record(q.id, ok, tick);
+      answered++;
+      var d = $('[data-k=done]', host); if (d) d.textContent = answered;
+      railUpdate();
+      if (ok) setTimeout(function () { node.classList.add('settled'); }, 1400);
+    }
+    if (q.type === 'mcq') {
+      node.querySelectorAll('.opt').forEach(function (b) {
+        b.addEventListener('click', function () { finish(!!q.opts[+b.dataset.i].ok, +b.dataset.i); });
+      });
+    } else {
+      var btn = $('[data-a=check]', node);
+      btn.addEventListener('click', function () {
+        var g = grade(node, q);
+        if (g === null) {
+          btn.textContent = 'Сначала ответьте';
+          setTimeout(function () { btn.textContent = q.type === 'classify' ? 'Проверить всё' : 'Проверить'; }, 1200);
+          return;
+        }
+        finish(g);
+      });
+      var inp = $('input', node);
+      if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+    }
+    $('.qlabel', node).addEventListener('click', function () { node.classList.remove('settled'); });
+  });
+
+  /* collapsed review stubs for what was answered here on an earlier visit */
+  prior.forEach(function (q) {
+    var nodes = host.querySelectorAll('[data-id="' + q.id + '"]');
+    var node = nodes[nodes.length - 1];
+    var it = Store.get(q.id), ok = it.box >= 2;
+    reveal(node, q, ok, null, true, true);
+    node.classList.add('settled');
+    var lab = $('.qlabel', node);
+    var tagEl = document.createElement('span');
+    tagEl.className = 're';
+    var canReturn = it.last + 2 <= CHAPTER.anchors.length;
+    tagEl.textContent = !ok ? 'снова в очереди' : (it.box === 3 || !canReturn) ? 'усвоено' : 'вернётся позже';
+    lab.appendChild(tagEl);
+    lab.addEventListener('click', function () { node.classList.remove('settled'); });
+  });
+}
+function nextAnchor(tick) { return CHAPTER.anchors[tick - 1] || 'quiz'; }
+
+/* ---------- the chapter quiz ------------------------------------- */
+(function mountQuiz() {
+  var host = $('#bigquiz .ck-body');
+  if (!host || typeof QUIZ === 'undefined' || !QUIZ.length) return;   // chapter built without a quiz
+  host.innerHTML = QUIZ.map(function (q, i) { return renderQ(q, i + 1, false); }).join('') +
+    '<div class="ck-foot"><span class="ck-score" data-k="prog">0 / ' + QUIZ.length + ' отвечено</span>' +
+    '<button class="btn" data-a="submit">Сдать все ' + QUIZ.length + '</button></div>';
+
+  var picks = {};
+  QUIZ.forEach(function (q) {
+    var node = $('[data-id="' + q.id + '"]', host);
+    if (q.type === 'mcq') {
+      node.querySelectorAll('.opt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          node.querySelectorAll('.opt').forEach(function (o) { o.classList.remove('right'); o.style.borderColor = ''; });
+          b.style.borderColor = 'var(--slate)';
+          picks[q.id] = +b.dataset.i;
+          prog();
+        });
+      });
+    } else if (q.type === 'numeric') {
+      $('[data-a=check]', node).remove();
+      $('input', node).addEventListener('input', prog);
+    } else {
+      $('[data-a=check]', node).closest('.numrow').remove();
+      node.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', prog); });
+    }
+  });
+  function attempted() {
+    return QUIZ.filter(function (q) {
+      var node = $('[data-id="' + q.id + '"]', host);
+      return grade(node, q, picks[q.id]) !== null;
+    }).length;
+  }
+  function prog() { $('[data-k=prog]', host).textContent = attempted() + ' / ' + QUIZ.length + ' отвечено'; }
+
+  $('[data-a=submit]', host).addEventListener('click', function () {
+    var byFnd = {}, right = 0;
+    QUIZ.forEach(function (q) {
+      var node = $('[data-id="' + q.id + '"]', host);
+      var ok = grade(node, q, picks[q.id]) === true;
+      reveal(node, q, ok, picks[q.id], true);
+      Store.record(q.id, ok, 99);
+      if (ok) right++;
+      var f = TOPICS[q.topic - 1];
+      byFnd[f] = byFnd[f] || { n: 0, k: 0 };
+      byFnd[f].n++; if (ok) byFnd[f].k++;
+    });
+    this.disabled = true;
+    Store.quizResult({ right: right, of: QUIZ.length, at: Date.now() });
+    railUpdate();
+
+    var rows = Object.keys(byFnd).map(function (f) {
+      var d = byFnd[f], r = d.k / d.n;
+      return '<div class="ch-row ' + (r === 1 ? 'peak' : r < 0.5 ? 'weak' : '') + '">' +
+        '<span class="ch-label">' + f + '</span>' +
+        '<span class="ch-bar-wrap"><i class="ch-bar" style="width:' + (r * 100) + '%"></i></span>' +
+        '<span class="ch-val">' + d.k + '/' + d.n + '</span></div>';
+    }).join('');
+    var weak = Object.keys(byFnd).filter(function (f) { return byFnd[f].k < byFnd[f].n; });
+    var res = el('qresult');
+    res.hidden = false;
+    res.innerHTML = '<div class="rh">' + right + ' из ' + QUIZ.length + ' — ' +
+      Math.round(right / QUIZ.length * 100) + '%</div>' +
+      '<p>' + (right === QUIZ.length
+        ? 'Всё верно. Вернитесь к этому тесту через три дня, а не перечитывайте главу: работу делает перерыв, а перечитывание кажется полезным, но почти ничего не добавляет.'
+        : 'Прочитайте объяснение к каждому вопросу, где ошиблись, и только потом идите дальше. Затем откройте главу снова через два-три дня: распределённое вспоминание выигрывает у повторения подряд примерно на g = 0,74 — это самый большой эффект во всём курсе.') + '</p>' +
+      '<div class="chart"><div class="ch-title">Где вы сейчас — по темам</div>' +
+      '<div class="ch-sub">самые слабые — первыми в очереди на повторение</div>' + rows + '</div>' +
+      (weak.length ? '<p><strong>Повторяйте в таком порядке:</strong> ' + weak.join(', ') + '.</p>' : '');
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  prog();
+})();
+
+/* ---------- rail, export, reset ---------------------------------- */
+function railUpdate() {
+  var m = Store.mastery();
+  el('railbar').style.width = (m * 100).toFixed(1) + '%';
+  el('railval').textContent = Math.round(m * 100) + '%';
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    var t = CHAPTER.navTicks[a.getAttribute('href')];
+    if (!t) return;
+    var set = BANK.filter(function (q) { return q.home === t; });
+    var allDone = set.length && set.every(function (q) { var it = Store.get(q.id); return it && it.box >= 2; });
+    a.classList.toggle('done', !!allDone);
+  });
+}
+
+CHAPTER.anchors.forEach(function (_, i) { mountCheckpoint('ck' + (i + 1), i + 1); });
+railUpdate();
+
+/* The export pattern from the HTML-effectiveness post: turn what the page
+ * knows back into something you can paste into a prompt. */
+var SUBJECT = CHAPTER.course + (CHAPTER.source ? ' (' + CHAPTER.source + ')' : '');
+el('btn-export').addEventListener('click', function () {
+  var m = Store.missed();
+  var txt = m.length
+    ? 'Я изучаю ' + SUBJECT + ', ' + CHAPTER.title + '.\n' +
+      'В этих вопросах я ошибся(-лась) и пока не ответил(а) на них заново верно:\n\n' +
+      m.map(function (q, i) {
+        return (i + 1) + '. [' + TOPICS[q.topic - 1] + '] ' + q.short + '\n   ' +
+               q.stem.replace(/<[^>]+>/g, '');
+      }).join('\n\n') +
+      '\n\nПогоняй меня только по ним, по одному вопросу за раз, с вариантами сложнее исходных. ' +
+      'Не объясняй заново то, что я ответил(а) верно.'
+    : 'Я изучаю ' + SUBJECT + ', ' + CHAPTER.title + ', и у меня нет неотработанных ошибок. ' +
+      'Проверь меня на самых сложных, экзаменационного уровня применениях этой главы.';
+  navigator.clipboard.writeText(txt).then(function () {
+    el('export-note').textContent = m.length
+      ? 'Скопировано — пропущенных вопросов: ' + m.length + '. Можно вставлять в Claude.'
+      : 'Скопировано — ошибок нет, поэтому запрос просит материал посложнее.';
+  }, function () {
+    el('export-note').textContent = 'Браузер заблокировал буфер обмена. Выделите текст и скопируйте вручную.';
+  });
+});
+
+el('btn-reset').addEventListener('click', function () {
+  if (!confirm('Стереть весь прогресс по разделу «' + CHAPTER.num + '»? Это нельзя отменить.')) return;
+  Store.nuke();
+  location.reload();
+});
+</script>
+</body>
+</html>

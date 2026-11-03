@@ -789,6 +789,8 @@ function mod12(n) { return ((n % 12) + 12) % 12; }
 function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
 function hz(f) { return f.toFixed(1).replace('.', ',') + ' Гц'; }
+/* Russian plural: ruN(5, 'лад', 'лада', 'ладов') → 'ладов'. */
+function ruN(n, one, few, many) { var k = Math.abs(n) % 100, j = k % 10; return k > 10 && k < 20 ? many : j === 1 ? one : j > 1 && j < 5 ? few : many; }
 
 /* "B♭" / "Bb" / "F♯" / "F#" → pitch class 0–11. */
 function pcOf(name) {

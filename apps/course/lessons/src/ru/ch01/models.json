@@ -1,0 +1,198 @@
+[
+ [
+  "'FRETS 0–12 · STRING 1 (HIGH E) ON TOP'",
+  "'ЛАДЫ 0–12 · 1-Я СТРУНА (ВЕРХНЯЯ E) СВЕРХУ'"
+ ],
+ [
+  "p.fret === 0 ? 'open' : String(p.fret)",
+  "p.fret === 0 ? 'откр.' : String(p.fret)"
+ ],
+ [
+  "m.octFret === null ? 'off the neck' : 'string ' + m.octString + ' · fret ' + m.octFret",
+  "m.octFret === null ? 'за грифом' : m.octString + '-я струна · ' + m.octFret + '-й лад'"
+ ],
+ [
+  "'<strong>Fret 12 is the open string again, an octave up</strong> — the same letter, double the frequency (' + hz(m.n.freq) + ' vs ' + hz(m.n.freq / 2) + '). Everything you learn on frets 0–11 repeats above it.'",
+  "'<strong>12-й лад — снова открытая струна, на октаву выше</strong>: та же буква, двойная частота (' + hz(m.n.freq) + ' против ' + hz(m.n.freq / 2) + '). Всё, что вы выучите на ладах 0–11, выше повторяется.'"
+ ],
+ [
+  "'</strong> has two names. Which one you write depends on the key — Chapter 1’s third chunk shows why — but the fret is the same either way.'",
+  "'</strong> — у этой ноты два названия. Какое писать, зависит от тональности (почему — в третьей части главы), но лад в любом случае один.'"
+ ],
+ [
+  "' sits only one fret above ' + (m.n.sharp === 'F' ? 'E' : 'B') + '</strong>. E–F and B–C are the two natural half steps — the only places two letter names are neighbours on the neck.'",
+  "' всего на лад выше ' + (m.n.sharp === 'F' ? 'E' : 'B') + '</strong>. E–F и B–C — два натуральных полутона, единственные места, где две буквы соседствуют на грифе.'"
+ ],
+ [
+  "'The olive ring is the <strong>octave shape</strong>: the same note one octave up, two strings over, ' + (p.string >= 5 ? 'two frets up' : 'three frets up — the B string shifts the shape by one') + '. Use it to check a note you are unsure of.'",
+  "'Оливковое кольцо — это <strong>октавная фигура</strong>: та же нота на октаву выше, через струну, ' + (p.string >= 5 ? 'на два лада выше' : 'на три лада выше — струна B сдвигает фигуру на один') + '. Проверяйте ею ноту, в которой не уверены.'"
+ ],
+ [
+  "'On the top two strings the octave shape runs off the neck. Use fret 12 instead: it is always the open string an octave up.'",
+  "'На двух верхних струнах октавная фигура уходит за гриф. Используйте 12-й лад: это всегда открытая струна на октаву выше.'"
+ ],
+ [
+  "'Each fret raises the pitch by one <strong>half step</strong> (one semitone). Count up from the open string’s letter.'",
+  "'Каждый лад повышает звук на <strong>полутон</strong>. Считайте вверх от буквы открытой струны.'"
+ ],
+ [
+  "'Equal temperament makes every fret the same ratio, 2<sup>1/12</sup>. Twelve of them double the frequency.'",
+  "'Равномерная темперация делает каждый лад одним и тем же отношением, 2<sup>1/12</sup>. Двенадцать таких удваивают частоту.'"
+ ],
+ [
+  "'The scientific name adds the octave number, so G2 and G3 are told apart.'",
+  "'Научное название добавляет номер октавы, чтобы различать G2 и G3.'"
+ ],
+ [
+  "'The octave shape gives you a second place to check the same letter.'",
+  "'Октавная фигура даёт второе место, где проверить ту же букву.'"
+ ],
+ [
+  "m.octFret === null ? 'off the neck here' : 'string ' + m.octString + ', fret ' + m.octFret",
+  "m.octFret === null ? 'здесь за грифом' : m.octString + '-я струна, ' + m.octFret + '-й лад'"
+ ],
+ [
+  "'THE STEP PATTERN · W W H W W W H'",
+  "'РИСУНОК ШАГОВ · Т Т П Т Т Т П'"
+ ],
+ [
+  "half ? 'H' : 'W'",
+  "half ? 'П' : 'Т'"
+ ],
+ [
+  "'ALONG THE LOW E STRING · FRET NUMBERS'",
+  "'ВДОЛЬ БАСОВОЙ E · НОМЕРА ЛАДОВ'"
+ ],
+ [
+  "m.flats + '♭' : 'none';",
+  "m.flats + '♭' : 'нет';"
+ ],
+ [
+  "m.used + ' of 7' + (m.twice.length ? ' · ' + m.twice.join(', ') + ' twice' : '')",
+  "m.used + ' из 7' + (m.twice.length ? ' · дважды: ' + m.twice.join(', ') : '')"
+ ],
+ [
+  "'<strong>Broken spelling.</strong> Naming every black-key note as a sharp gives ' + m.twice.join(', ') + ' twice and no ' + m.missing.join(', ') + '. The sound is identical, but now the 4th and the 3rd share a letter and no chord built on this scale will spell right. One letter per degree is the rule.'",
+  "'<strong>Сломанное написание.</strong> Если называть каждую ноту на чёрной клавише диезом, ' + m.twice.join(', ') + ' встречается дважды, а ' + m.missing.join(', ') + ' нет совсем. Звучит так же, но теперь у 4-й и 3-й ступеней одна буква, и ни один аккорд на этой гамме не пропишется верно. Правило: одна буква на ступень.'"
+ ],
+ [
+  "'In ' + m.root + ' the sharps-only names happen to be correct, which is why the mistake survives in sharp keys. Switch to F or B♭ and watch it break.'",
+  "'В ' + m.root + ' названия «только диезами» случайно оказываются верными — поэтому ошибка выживает в диезных тональностях. Переключитесь на F или B♭ и посмотрите, как она ломается.'"
+ ],
+ [
+  "'<strong>C major has no sharps or flats</strong> — it is the white keys. Every other major scale is the same step pattern started somewhere else, so it needs accidentals to keep the half steps between 3–4 and 7–8.'",
+  "'<strong>В C мажоре нет ни диезов, ни бемолей</strong> — это белые клавиши. Любая другая мажорная гамма — тот же рисунок шагов от другой ноты, поэтому ей нужны знаки, чтобы полутоны остались между 3–4 и 7–8.'"
+ ],
+ [
+  "'Same pattern, new start: <strong>' + m.root + ' major</strong> needs ' + (m.sharps ? m.sharps + ' sharp' + (m.sharps > 1 ? 's' : '') : m.flats + ' flat' + (m.flats > 1 ? 's' : '')) + ' to keep the half steps between degrees 3–4 and 7–8. Each letter still appears exactly once.'",
+  "'Тот же рисунок, новое начало: <strong>' + m.root + ' мажору</strong> нужно ' + (m.sharps ? m.sharps + ' ' + ruN(m.sharps, 'диез', 'диеза', 'диезов') : m.flats + ' ' + ruN(m.flats, 'бемоль', 'бемоля', 'бемолей')) + ', чтобы полутоны остались между ступенями 3–4 и 7–8. Каждая буква по-прежнему встречается ровно один раз.'"
+ ],
+ [
+  "'Start on the root and walk the pattern: whole, whole, half, whole, whole, whole, half.'",
+  "'Начните с тоники и пройдите рисунок: тон, тон, полутон, тон, тон, тон, полутон.'"
+ ],
+ [
+  "'Give each step the <strong>next letter</strong>, then add whatever sharp or flat makes it the right pitch.'",
+  "'Каждому шагу — <strong>следующая буква</strong>, плюс тот диез или бемоль, что даёт нужную высоту.'"
+ ],
+ [
+  "return m.used + ' of 7 letters used';",
+  "return 'задействовано букв: ' + m.used + ' из 7';"
+ ],
+ [
+  "'Count the accidentals. That number is the key signature you will meet in Week 3.'",
+  "'Посчитайте знаки. Это число — ключевые знаки, с которыми вы встретитесь на неделе 3.'"
+ ],
+ [
+  "m.sharps ? m.sharps + ' sharp(s)' : m.flats ? m.flats + ' flat(s)' : 'no accidentals'",
+  "m.sharps ? m.sharps + ' ' + ruN(m.sharps, 'диез', 'диеза', 'диезов') : m.flats ? m.flats + ' ' + ruN(m.flats, 'бемоль', 'бемоля', 'бемолей') : 'без знаков'"
+ ],
+ [
+  "'On one string the pattern is literally the fret gaps: +2 +2 +1 +2 +2 +2 +1.'",
+  "'На одной струне рисунок — это буквально промежутки ладов: +2 +2 +1 +2 +2 +2 +1.'"
+ ],
+ [
+  "return 'frets ' + m.frets.join(', ');",
+  "return 'лады ' + m.frets.join(', ');"
+ ],
+ [
+  "1: ['home', 'the most stable note — everything resolves here']",
+  "1: ['дом', 'самая устойчивая нота — здесь всё разрешается']"
+ ],
+ [
+  "2: ['tense', 'leans down to 1']",
+  "2: ['неустойчивая', 'тянется вниз к 1']"
+ ],
+ [
+  "3: ['stable', 'part of the tonic chord']",
+  "3: ['устойчивая', 'звук тонического аккорда']"
+ ],
+ [
+  "4: ['tense', 'leans down to 3']",
+  "4: ['неустойчивая', 'тянется вниз к 3']"
+ ],
+ [
+  "5: ['stable', 'part of the tonic chord']",
+  "5: ['устойчивая', 'звук тонического аккорда']"
+ ],
+ [
+  "6: ['tense', 'leans down to 5']",
+  "6: ['неустойчивая', 'тянется вниз к 5']"
+ ],
+ [
+  "7: ['tense', 'the leading tone — pulls up to 1']",
+  "7: ['неустойчивая', 'вводный тон — тянет вверх к 1']"
+ ],
+ [
+  "'SEMITONES ABOVE THE TONIC · ' + m.key + ' MAJOR'",
+  "'ПОЛУТОНОВ ОТ ТОНИКИ · ' + m.key + ' МАЖОР'"
+ ],
+ [
+  "'stable (1 3 5)'",
+  "'устойчивые (1 3 5)'"
+ ],
+ [
+  "'tense — wants to move'",
+  "'неустойчивые — хотят двигаться'"
+ ],
+ [
+  "el('dg-k-v').textContent = m.key + ' major';",
+  "el('dg-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "'<strong>Degree ' + p.deg + ' in ' + m.key + ' is ' + m.name + '</strong>, ' + m.semi + ' semitone' + (m.semi === 1 ? '' : 's') + ' above ' + m.key + '. Heard after a cadence it sounds <em>' + m.fn + '</em> — ' + m.why + '. Change the key and the note name changes, but the feeling of degree ' + p.deg + ' does not. That feeling is what you are training.'",
+  "'<strong>' + p.deg + '-я ступень в ' + m.key + ' — это ' + m.name + '</strong>, на ' + m.semi + ' ' + ruN(m.semi, 'полутон', 'полутона', 'полутонов') + ' выше ' + m.key + '. После каденции она звучит как <em>' + m.fn + '</em>: ' + m.why + '. Смените тональность — изменится название ноты, но не ощущение ' + p.deg + '-й ступени. Именно это ощущение вы и тренируете.'"
+ ],
+ [
+  "'The cadence I–IV–V–I tells your ear where home is. Without it, a single note has no degree.'",
+  "'Каденция I–IV–V–I говорит слуху, где дом. Без неё у отдельной ноты нет ступени.'"
+ ],
+ [
+  "return m.key + ' is home';",
+  "return m.key + ' — дом';"
+ ],
+ [
+  "'The degree is a distance from home, counted in semitones along the major scale.'",
+  "'Ступень — это расстояние от дома в полутонах вдоль мажорной гаммы.'"
+ ],
+ [
+  "return m.semi + ' semitones up';",
+  "return 'на ' + m.semi + ' ' + ruN(m.semi, 'полутон', 'полутона', 'полутонов') + ' вверх';"
+ ],
+ [
+  "'Its pitch is the tonic’s frequency times 2<sup>semitones/12</sup>.'",
+  "'Её высота — частота тоники, умноженная на 2<sup>полутоны/12</sup>.'"
+ ],
+ [
+  "'And its <strong>pull</strong>: 1, 3 and 5 rest; the others lean toward them. Name the pull and you can name the degree.'",
+  "'И её <strong>тяготение</strong>: 1, 3 и 5 покоятся, остальные тянутся к ним. Назовите тяготение — и назовёте ступень.'"
+ ],
+ [
+  "'<rect x=\"130.5\" y=\"104.5\"",
+  "'<rect x=\"156.5\" y=\"104.5\""
+ ],
+ [
+  "txt(143, 112,",
+  "txt(169, 112,"
+ ]
+]

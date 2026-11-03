@@ -183,7 +183,7 @@
   "music.js": [
     [
       "function hz(f) { return f.toFixed(1) + ' Hz'; }",
-      "function hz(f) { return f.toFixed(1).replace('.', ',') + ' Гц'; }"
+      "function hz(f) { return f.toFixed(1).replace('.', ',') + ' Гц'; }\n/* Russian plural: ruN(5, 'лад', 'лада', 'ладов') → 'ладов'. */\nfunction ruN(n, one, few, many) { var k = Math.abs(n) % 100, j = k % 10; return k > 10 && k < 20 ? many : j === 1 ? one : j > 1 && j < 5 ? few : many; }"
     ],
     [
       "name: 'minor 2nd'",
