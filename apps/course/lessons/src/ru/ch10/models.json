@@ -1,0 +1,82 @@
+[
+ [
+  "ionian: 'the major scale itself', dorian: 'natural minor with a raised 6', phrygian: 'natural minor with a lowered 2',\n  lydian: 'major with a raised 4', mixolydian: 'major with a lowered 7', aeolian: 'the natural minor scale', locrian: 'minor with ♭2 and ♭5 — rarely used as a home'",
+  "ionian: 'сама мажорная гамма', dorian: 'натуральный минор с повышенной 6-й', phrygian: 'натуральный минор с пониженной 2-й',\n  lydian: 'мажор с повышенной 4-й', mixolydian: 'мажор с пониженной 7-й', aeolian: 'натуральная минорная гамма', locrian: 'минор с ♭2 и ♭5 — домом почти не бывает'"
+ ],
+ [
+  "m.tonic + ' ' + MODE_NAME[m.mode].toUpperCase() + ' AGAINST ' + m.tonic + ' MAJOR'",
+  "m.tonic + ' ' + MODE_NAME[m.mode].toUpperCase() + ' ПРОТИВ ' + m.tonic + ' МАЖОРА'"
+ ],
+ [
+  "txt(x0 - 6, 44, 'major',",
+  "txt(x0 - 6, 44, 'мажор',"
+ ],
+ [
+  "'Clay = changed from major. Parent scale: ' + m.parent + ' major.'",
+  "'Терракота = отличие от мажора. Родительская гамма: ' + m.parent + ' мажор.'"
+ ],
+ [
+  "el('md-ro-parent').textContent = m.parent + ' major';",
+  "el('md-ro-parent').textContent = m.parent + ' мажор';"
+ ],
+ [
+  "'<strong>' + m.tonic + ' ' + MODE_NAME[m.mode] + '</strong> is ' + MODE_COLOUR_TXT[m.mode] + '. It uses the notes of ' + m.parent + ' major, but with ' + m.tonic + ' as home. ' +\n      (m.colourNote ? 'Its colour note is <strong>' + m.colourNote + '</strong> (' + m.colour + '): lean on it over a ' + m.tonic + ' drone and the mode announces itself.' : '')",
+  "'<strong>' + m.tonic + ' ' + MODE_NAME[m.mode] + '</strong> — это ' + MODE_COLOUR_TXT[m.mode] + '. Он использует ноты ' + m.parent + ' мажора, но дом в нём — ' + m.tonic + '. ' +\n      (m.colourNote ? 'Его характерная нота — <strong>' + m.colourNote + '</strong> (' + m.colour + '): опирайтесь на неё над бурдоном ' + m.tonic + ', и лад заявит о себе.' : '')"
+ ],
+ [
+  "'A mode uses the notes of a parent major scale…'",
+  "'Лад использует ноты родительской мажорной гаммы…'"
+ ],
+ [
+  "return m.parent + ' major';",
+  "return m.parent + ' мажор';"
+ ],
+ [
+  "'…started from a different note, which becomes home.'",
+  "'…начатой с другой ноты, которая становится домом.'"
+ ],
+ [
+  "'Compare it with the major scale on the same home note.'",
+  "'Сравните его с мажорной гаммой от той же тоники.'"
+ ],
+ [
+  "'The degree that differs from plain major or minor is the colour.'",
+  "'Ступень, которая отличается от обычного мажора или минора, и есть краска.'"
+ ],
+ [
+  "m.key + ' MAJOR BORROWING ' + m.pk.label + ' FROM ' + m.key + ' MINOR'",
+  "m.key + ' МАЖОР ЗАИМСТВУЕТ ' + m.pk.label + ' ИЗ ' + m.key + ' МИНОРА'"
+ ],
+ [
+  "[[m.replaces, 'in ' + m.key + ' major', 40], [m.c, 'borrowed ' + m.pk.label, 200]]",
+  "[[m.replaces, 'в ' + m.key + ' мажоре', 40], [m.c, 'заимствованный ' + m.pk.label, 200]]"
+ ],
+ [
+  "'Clay notes come from the parallel minor; the rest are already in ' + m.key + ' major.'",
+  "'Терракота — из одноимённого минора; прочее уже есть в ' + m.key + ' мажоре.'"
+ ],
+ [
+  "el('bc-k-v').textContent = m.key + ' major';",
+  "el('bc-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "'<strong>' + m.pk.label + ' in ' + m.key + ' is ' + m.c.name + '</strong>, borrowed from ' + m.key + ' minor. Its outside note' + (m.borrowed.length > 1 ? 's' : '') + ' (' + m.borrowed.join(', ') + ') ' +\n      (m.borrowed.length > 1 ? 'are' : 'is') + ' what you hear as the sudden darker colour — the same home, a minor shadow.'",
+  "'<strong>' + m.pk.label + ' в ' + m.key + ' — это ' + m.c.name + '</strong>, заимствованный из ' + m.key + ' минора. ' + (m.borrowed.length > 1 ? 'Его внетональные ноты' : 'Его внетональная нота') + ' (' + m.borrowed.join(', ') + ') ' +\n      '— это и есть внезапно потемневшая краска: тот же дом, минорная тень.'"
+ ],
+ [
+  "'Build the chord on the same degree of the parallel minor (same home note, minor scale).'",
+  "'Постройте аккорд на той же ступени одноимённого минора (та же тоника, минорная гамма).'"
+ ],
+ [
+  "'Spell it.'",
+  "'Пропишите его.'"
+ ],
+ [
+  "'Find the note(s) that are not in the major key.'",
+  "'Найдите ноты, которых нет в мажорной тональности.'"
+ ],
+ [
+  "'That is the chord it stands in for.'",
+  "'А это аккорд, который он заменяет.'"
+ ]
+]
