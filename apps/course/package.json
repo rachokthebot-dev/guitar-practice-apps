@@ -10,7 +10,8 @@
     "lessons": "python3 lessons/build.py",
     "verify:lessons": "node scripts/verify-lessons.mjs",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "prisma migrate dev",
+    "check:ru": "tsx scripts/check-ru-content.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.17.2",

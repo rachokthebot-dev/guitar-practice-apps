@@ -2,6 +2,9 @@ import type { Lang } from "@/i18n/lang";
 import { STARTER_CARDS, WEEKS } from "./weeks";
 import { SETUP } from "./setup";
 import { METRICS } from "./benchmarks";
+import * as ru from "./ru/weeks";
+import { SETUP as RU_SETUP } from "./ru/setup";
+import { METRICS as RU_METRICS } from "./ru/benchmarks";
 
 /**
  * The course content in one language. Both languages share every id (weeks,
@@ -16,7 +19,6 @@ export interface CourseContent {
 }
 
 const EN: CourseContent = { weeks: WEEKS, setup: SETUP, metrics: METRICS, starterCards: STARTER_CARDS };
-let RU: CourseContent = EN; // replaced once the Russian content is registered below
+const RU: CourseContent = { weeks: ru.WEEKS, setup: RU_SETUP, metrics: RU_METRICS, starterCards: ru.STARTER_CARDS };
 
-export function registerRussian(c: CourseContent) { RU = c; }
 export const contentFor = (lang: Lang): CourseContent => (lang === "ru" ? RU : EN);
