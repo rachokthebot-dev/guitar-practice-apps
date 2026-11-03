@@ -1,0 +1,146 @@
+[
+ [
+  "var CH6_NAME = { maj7: 'major 7th chord', dom7: 'dominant 7th chord', m7: 'minor 7th chord', m7b5: 'half-diminished (m7♭5)' };",
+  "var CH6_NAME = { maj7: 'большой мажорный септаккорд', dom7: 'доминантсептаккорд', m7: 'малый минорный септаккорд', m7b5: 'полууменьшённый септаккорд (m7♭5)' };"
+ ],
+ [
+  "labels = ['R', '3', '5', '7'];",
+  "labels = ['1', '3', '5', '7'];"
+ ],
+ [
+  "m.name + ' · BUILT IN THIRDS'",
+  "m.name + ' · ПО ТЕРЦИЯМ'"
+ ],
+ [
+  "txt(304, y(12) + 3, 'octave',",
+  "txt(304, y(12) + 3, 'октава',"
+ ],
+ [
+  "m.below + ' below'",
+  "'на ' + m.below + ' ниже'"
+ ],
+ [
+  "x === 4 ? 'M3' : 'm3'",
+  "x === 4 ? 'б3' : 'м3'"
+ ],
+ [
+  "(m.top === 11 ? 'major 7th' : 'minor 7th') + ' (' + m.top + ')'",
+  "(m.top === 11 ? 'большая септима' : 'малая септима') + ' (' + m.top + ')'"
+ ],
+ [
+  "m.below + ' semitone' + (m.below === 1 ? '' : 's')",
+  "m.below + ' ' + ruN(m.below, 'полутон', 'полутона', 'полутонов')"
+ ],
+ [
+  "'<strong>' + m.name + '</strong>, a ' + CH6_NAME[m.type] + ': ' + m.notes.join(' ') + '. ' +",
+  "'<strong>' + m.name + '</strong> — ' + CH6_NAME[m.type] + ': ' + m.notes.join(' ') + '. ' +"
+ ],
+ [
+  "'Its 7th sits a half step under the octave — that rub is the soft, “dreamy” colour of maj7.'",
+  "'Его септима на полутон ниже октавы — это трение и даёт мягкую, «мечтательную» краску maj7.'"
+ ],
+ [
+  "'Its 7th sits a whole step under the octave. '",
+  "'Его септима на тон ниже октавы. '"
+ ],
+ [
+  "'With a major triad underneath, that is the dominant 7th: the chord that wants to resolve.'",
+  "'С мажорным трезвучием внизу это доминантсептаккорд — аккорд, который хочет разрешиться.'"
+ ],
+ [
+  "'On a minor triad it sounds mellow and settled.'",
+  "'На минорном трезвучии он звучит мягко и спокойно.'"
+ ],
+ [
+  "'On a diminished triad it is the vii chord of a major key.'",
+  "'На уменьшённом трезвучии это аккорд vii мажорной тональности.'"
+ ],
+ [
+  "'Start with the triad: root, 3rd, 5th.'",
+  "'Начните с трезвучия: основной тон, терция, квинта.'"
+ ],
+ [
+  "'Stack one more third on top: that is the 7th.'",
+  "'Положите сверху ещё одну терцию — это септима.'"
+ ],
+ [
+  "return m.th.join(' + ') + ' semitones';",
+  "return m.th.join(' + ') + ' (полутоны)';"
+ ],
+ [
+  "'Measure the 7th from the root.'",
+  "'Измерьте септиму от основного тона.'"
+ ],
+ [
+  "return m.top + ' semitones';",
+  "return m.top + ' ' + ruN(m.top, 'полутон', 'полутона', 'полутонов');"
+ ],
+ [
+  "'Or, easier to find on the guitar: how far below the octave it sits.'",
+  "'Или, что на гитаре найти проще: насколько она ниже октавы.'"
+ ],
+ [
+  "return m.below + ' below the root’s octave';",
+  "return 'на ' + m.below + ' ниже октавы основного тона';"
+ ],
+ [
+  "name: 'root on string 6 (drop-3)'",
+  "name: 'основной тон на 6-й струне (drop-3)'"
+ ],
+ [
+  "name: 'root on string 5 (drop-2)'",
+  "name: 'основной тон на 5-й струне (drop-2)'"
+ ],
+ [
+  "var ROLE = ['R', '3', '5', '7'];",
+  "var ROLE = ['1', '3', '5', '7'];"
+ ],
+ [
+  "'No fit between frets 0 and 15.'",
+  "'Не помещается между 0-м и 15-м ладами.'"
+ ],
+ [
+  "'<strong>' + m.name + '</strong>, ' + m.g.name + ': bottom to top ' + m.stack + '. ' +\n      'Change the chord type and only one or two fingers move — the root stays put. That is why two grips, one per bass string, cover every seventh chord.'",
+  "'<strong>' + m.name + '</strong>, ' + m.g.name + ': снизу вверх ' + m.stack + '. ' +\n      'Смените тип аккорда — и сдвинутся только один-два пальца, основной тон остаётся на месте. Поэтому двух аппликатур, по одной на басовую струну, хватает на любой септаккорд.'"
+ ],
+ [
+  "'Put the root on the bass string of the grip.'",
+  "'Поставьте основной тон на басовую струну аппликатуры.'"
+ ],
+ [
+  "return m.root + ' on string ' + m.g.strings[0];",
+  "return m.root + ' на ' + m.g.strings[0] + '-й струне';"
+ ],
+ [
+  "'Stack the other three chord tones in the grip’s order, one per string.'",
+  "'Остальные три звука аккорда — в порядке аппликатуры, по одному на струну.'"
+ ],
+ [
+  "'The middle string under the grip is skipped (root on 6) or the top string is left off (root on 5).'",
+  "'Средняя струна под аппликатурой пропускается (бас на 6-й) или верхняя не играется (бас на 5-й).'"
+ ],
+ [
+  "'THE SEVENTH CHORDS OF ' + m.key + ' MAJOR'",
+  "'СЕПТАККОРДЫ ' + m.key + ' МАЖОРА'"
+ ],
+ [
+  "el('ds-k-v').textContent = m.key + ' major';",
+  "el('ds-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "'<strong>' + m.c.roman + ' in ' + m.key + ' is ' + m.c.name + '</strong>. The pattern is the same in every major key: two maj7 chords (I and IV), one dominant 7 (V), three m7 (ii, iii, vi) and one m7♭5 (vii). Only V is a dominant 7th — which is why a 7 chord announces “this is the V”.'",
+  "'<strong>' + m.c.roman + ' в ' + m.key + ' — это ' + m.c.name + '</strong>. Схема одинакова в любой мажорной тональности: два maj7 (I и IV), один доминантсептаккорд (V), три m7 (ii, iii, vi) и один m7♭5 (vii). Доминантсептаккорд — только V, поэтому аккорд 7 объявляет: «это V».'"
+ ],
+ [
+  "'Pick a degree of the key.'",
+  "'Выберите ступень тональности.'"
+ ],
+ [
+  "'Take every other scale note, four deep.'",
+  "'Возьмите ноты гаммы через одну, четыре в глубину.'"
+ ],
+ [
+  "'Read the type off the thirds, and write the numeral.'",
+  "'Определите тип по терциям и запишите цифру.'"
+ ]
+]
