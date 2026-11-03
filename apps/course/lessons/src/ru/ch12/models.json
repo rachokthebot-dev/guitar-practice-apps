@@ -1,0 +1,82 @@
+[
+ [
+  "'3rd'",
+  "'терция'"
+ ],
+ [
+  "'7th'",
+  "'септима'"
+ ],
+ [
+  "m.pr.name + ' IN ' + m.key + ' · ONE NOTE PER CHORD'",
+  "m.pr.name + ' В ' + m.key + ' · ПО НОТЕ НА АККОРД'"
+ ],
+ [
+  "el('tg-k-v').textContent = m.key + ' major';",
+  "el('tg-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "el('tg-ro-total').textContent = m.total + ' semitones';",
+  "el('tg-ro-total').textContent = m.total + ' ' + ruN(m.total, 'полутон', 'полутона', 'полутонов');"
+ ],
+ [
+  "'Landing on <strong>' + m.path.join(' → ') + '</strong> — a 3rd or 7th on every chord — the line moves only ' + m.total + ' semitones in total. Play just these notes, one per bar, and the changes are audible with no chords at all. Then decorate the line; never lose it.'",
+  "'Приземляясь на <strong>' + m.path.join(' → ') + '</strong> — терцию или септиму на каждом аккорде, — линия сдвигается всего на ' + m.total + ' ' + ruN(m.total, 'полутон', 'полутона', 'полутонов') + ' в сумме. Сыграйте только эти ноты, по одной на такт, — и гармония слышна вообще без аккордов. Потом украшайте линию, но никогда её не теряйте.'"
+ ],
+ [
+  "'Spell each chord of the progression.'",
+  "'Пропишите каждый аккорд последовательности.'"
+ ],
+ [
+  "'Start on the 3rd of the first chord. For each next chord, take its 3rd or 7th, whichever is nearer.'",
+  "'Начните с терции первого аккорда. Для каждого следующего берите его терцию или септиму — ту, что ближе.'"
+ ],
+ [
+  "'Add up the moves: a good target line barely moves.'",
+  "'Сложите ходы: хорошая целевая линия почти не двигается.'"
+ ],
+ [
+  "return m.total + ' semitones';",
+  "return m.total + ' ' + ruN(m.total, 'полутон', 'полутона', 'полутонов');"
+ ],
+ [
+  "'APPROACHING ' + m.t + ' (DEGREE ' + p.d + ') IN ' + m.key",
+  "'ПОДХОД К ' + m.t + ' (' + p.d + '-Я СТУПЕНЬ) В ' + m.key"
+ ],
+ [
+  "'scale step above'",
+  "'ступень гаммы сверху'"
+ ],
+ [
+  "'half step below'",
+  "'полутон снизу'"
+ ],
+ [
+  "txt(240, 64, 'enclosure:',",
+  "txt(240, 64, 'опевание:',"
+ ],
+ [
+  "el('ap-k-v').textContent = m.key + ' major';",
+  "el('ap-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "'To land on <strong>' + m.t + '</strong>, arrive from a half step below (' + m.below + (m.inKey ? ', already in the key' : ', a passing note from outside the key') + ') or a scale step above (' + m.above + '), or surround it: ' + m.enc.join(' → ') + '. Put the target on the beat and the approach just before it.'",
+  "'Чтобы приземлиться на <strong>' + m.t + '</strong>, придите на полутон снизу (' + m.below + (m.inKey ? ', она уже в тональности' : ', проходящая нота вне тональности') + ') или на ступень гаммы сверху (' + m.above + ') — или окружите её: ' + m.enc.join(' → ') + '. Цель — на долю, подход — прямо перед ней.'"
+ ],
+ [
+  "'Choose the note you want to land on.'",
+  "'Выберите ноту, на которую хотите приземлиться.'"
+ ],
+ [
+  "'Approach from a half step below…'",
+  "'Подойдите на полутон снизу…'"
+ ],
+ [
+  "'…or from the scale note above…'",
+  "'…или от ноты гаммы сверху…'"
+ ],
+ [
+  "'…or both: the enclosure.'",
+  "'…или с обеих сторон: опевание.'"
+ ]
+]
