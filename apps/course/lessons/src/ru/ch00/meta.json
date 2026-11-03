@@ -1,0 +1,53 @@
+{
+ "id": "ch00",
+ "file": "ch00-how-this-course-works.html",
+ "title": "Глава 00 — Как устроен курс",
+ "desc": "Исследования, на которых построен план: вспоминание, интервалы, чередование, сон, нагрузка и внимание — две живые модели, контрольные вопросы и тест.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Глава 00",
+ "h1": "Почему курс <em>устроен</em> именно так",
+ "intro": "Десять минут об исследованиях за каждой частью плана — чтобы странные на вид вещи (угадывать до объяснения, смешивать темы, бегать сразу после занятия) обрели смысл. На каждый контрольный вопрос отвечайте по памяти.",
+ "stats": "4 части · 2 живые модели · 4 блока контрольных вопросов · тест из 8 вопросов",
+ "herotag": "пять рычагов",
+ "herosub": "сначала — самые доказанные",
+ "next": "Дальше: <strong>Неделя 01 — Гриф, мажорная гамма и ступени 1-3-5</strong>",
+ "toc": [
+  [
+   "c1",
+   "Вспоминание",
+   "01"
+  ],
+  [
+   "c2",
+   "Интервалы и чередование",
+   "02"
+  ],
+  [
+   "c3",
+   "Сон и нагрузка",
+   "03"
+  ],
+  [
+   "c4",
+   "Ежедневная система",
+   "04"
+  ],
+  [
+   "quiz",
+   "Тест главы",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 170\" role=\"img\" aria-label=\"Пять рычагов обучения по силе доказательств: самопроверка, интервалы и сон — сильные; чередование и бег после практики — умеренные\"><text x=\"10\" y=\"16\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">СИЛА ДОКАЗАТЕЛЬСТВ, ПО УБЫВАНИЮ</text><text x=\"10\" y=\"38\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Самопроверка</text><rect x=\"10\" y=\"42\" width=\"220\" height=\"8\" rx=\"3\" fill=\"#D97757\"/><text x=\"236\" y=\"49\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">сильная</text><text x=\"10\" y=\"66\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Интервалы</text><rect x=\"10\" y=\"70\" width=\"209\" height=\"8\" rx=\"3\" fill=\"#D97757\"/><text x=\"225\" y=\"77\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">сильная</text><text x=\"10\" y=\"94\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Сон</text><rect x=\"10\" y=\"98\" width=\"198\" height=\"8\" rx=\"3\" fill=\"#D97757\"/><text x=\"214\" y=\"105\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">сильная</text><text x=\"10\" y=\"122\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Чередование похожего</text><rect x=\"10\" y=\"126\" width=\"136\" height=\"8\" rx=\"3\" fill=\"#E3DACC\"/><text x=\"152\" y=\"133\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">умеренная</text><text x=\"10\" y=\"150\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">Бег после практики</text><rect x=\"10\" y=\"154\" width=\"121\" height=\"8\" rx=\"3\" fill=\"#E3DACC\"/><text x=\"137\" y=\"161\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">умеренная</text></svg>"
+}

@@ -1,0 +1,241 @@
+{
+  "course": {
+    "course": "Теория и слух на гитаре",
+    "hubTitle": "Двенадцать недель теории, которую <em>слышно</em>",
+    "hubIntro": "Музыкальная теория на гитаре и функциональная тренировка слуха — по главе в неделю, на основе вспоминания, интервалов и чередования.",
+    "hubMeta": "по главе в неделю · ежедневные модули в приложении «Курс» · прогресс сохраняется в базе данных"
+  },
+  "shell": [
+    [
+      "<html lang=\"en\">",
+      "<html lang=\"ru\">"
+    ],
+    [
+      "{title} · {course} study guide",
+      "{title} · {course}"
+    ],
+    [
+      "<strong>This page needs JavaScript.</strong> The questions, the quiz and the models are built in the\n    browser — with scripts blocked you will see empty cards. Open it in a normal browser tab.",
+      "<strong>Этой странице нужен JavaScript.</strong> Вопросы, тест и модели строятся в браузере — с отключёнными\n    скриптами вы увидите пустые карточки. Откройте её в обычной вкладке браузера."
+    ],
+    [
+      "<span class=\"rt\">{num} mastery</span>",
+      "<span class=\"rt\">{num} · освоено</span>"
+    ],
+    [
+      "{course} · {num} of {total}",
+      "{course} · {num} из {total}"
+    ],
+    [
+      "← all chapters",
+      "← все главы"
+    ]
+  ],
+  "sourcenote": "Понятия пересказаны своими словами и закреплены упражнениями; никакие тексты, рисунки или задачи из источников не воспроизводятся.",
+  "engine.js": [
+    [
+      "'<span class=\"pill recall\">spaced recall</span>'",
+      "'<span class=\"pill recall\">повторение</span>'"
+    ],
+    [
+      "'<span class=\"re\">recall</span>'",
+      "'<span class=\"re\">повтор</span>'"
+    ],
+    [
+      "placeholder=\"your answer\" aria-label=\"answer\"",
+      "placeholder=\"ваш ответ\" aria-label=\"ответ\""
+    ],
+    [
+      "data-a=\"check\">Check</button></div>';",
+      "data-a=\"check\">Проверить</button></div>';"
+    ],
+    [
+      "'<option value=\"\">— pick one —</option>'",
+      "'<option value=\"\">— выберите —</option>'"
+    ],
+    [
+      "data-a=\"check\">Check all</button></div>';",
+      "data-a=\"check\">Проверить всё</button></div>';"
+    ],
+    [
+      "'<span class=\"vk\">correct</span>'",
+      "'<span class=\"vk\">верно</span>'"
+    ],
+    [
+      "|| 'That\\'s the one.');",
+      "|| 'Именно так.');"
+    ],
+    [
+      "'<span class=\"vk\">not quite</span>'",
+      "'<span class=\"vk\">не совсем</span>'"
+    ],
+    [
+      "'</strong> is correct.'",
+      "'</strong> — верный ответ.'"
+    ],
+    [
+      "' The answer is <strong>'",
+      "' Ответ: <strong>'"
+    ],
+    [
+      "' Nothing new to answer here — you have attempted ' +\n      'everything that debuts at this checkpoint. Missed items reappear further down the page.</p>'",
+      "' Здесь нового нет — вы уже ответили на всё, что впервые появляется ' +\n      'в этих контрольных вопросах. Пропущенные вопросы вернутся ниже по странице.</p>'"
+    ],
+    [
+      "' answered' + (due.length ? ' · ' + due.length + ' brought back from earlier' : '')",
+      "' отвечено' + (due.length ? ' · возвращено из прошлых частей: ' + due.length : '')"
+    ],
+    [
+      "class=\"btn ghost\">Continue reading ›</a>",
+      "class=\"btn ghost\">Читать дальше ›</a>"
+    ],
+    [
+      "btn.textContent = 'Answer first';",
+      "btn.textContent = 'Сначала ответьте';"
+    ],
+    [
+      "btn.textContent = q.type === 'classify' ? 'Check all' : 'Check';",
+      "btn.textContent = q.type === 'classify' ? 'Проверить всё' : 'Проверить';"
+    ],
+    [
+      "!ok ? 'due again' : (it.box === 3 || !canReturn) ? 'retired' : 'returns later'",
+      "!ok ? 'снова в очереди' : (it.box === 3 || !canReturn) ? 'усвоено' : 'вернётся позже'"
+    ],
+    [
+      "'<div class=\"ck-foot\"><span class=\"ck-score\" data-k=\"prog\">0 / ' + QUIZ.length + ' attempted</span>'",
+      "'<div class=\"ck-foot\"><span class=\"ck-score\" data-k=\"prog\">0 / ' + QUIZ.length + ' отвечено</span>'"
+    ],
+    [
+      "data-a=\"submit\">Submit all ' + QUIZ.length + '</button>",
+      "data-a=\"submit\">Сдать все ' + QUIZ.length + '</button>"
+    ],
+    [
+      "attempted() + ' / ' + QUIZ.length + ' attempted';",
+      "attempted() + ' / ' + QUIZ.length + ' отвечено';"
+    ],
+    [
+      "right + ' of ' + QUIZ.length + ' — '",
+      "right + ' из ' + QUIZ.length + ' — '"
+    ],
+    [
+      "'Clean sweep. Come back to this quiz in three days rather than re-reading the chapter — the gap is doing the work, and re-reading feels productive while adding almost nothing.'",
+      "'Всё верно. Вернитесь к этому тесту через три дня, а не перечитывайте главу: работу делает перерыв, а перечитывание кажется полезным, но почти ничего не добавляет.'"
+    ],
+    [
+      "'Read the explanation on every item you missed before moving on. Then reopen this chapter in two or three days: spaced retrieval beats massed review by about g = 0.74, which is the largest effect in this whole guide.'",
+      "'Прочитайте объяснение к каждому вопросу, где ошиблись, и только потом идите дальше. Затем откройте главу снова через два-три дня: распределённое вспоминание выигрывает у повторения подряд примерно на g = 0,74 — это самый большой эффект во всём курсе.'"
+    ],
+    [
+      "<div class=\"ch-title\">Where you stand, by foundation</div>",
+      "<div class=\"ch-title\">Где вы сейчас — по темам</div>"
+    ],
+    [
+      "<div class=\"ch-sub\">weakest first in your revision queue</div>",
+      "<div class=\"ch-sub\">самые слабые — первыми в очереди на повторение</div>"
+    ],
+    [
+      "'<p><strong>Revise in this order:</strong> '",
+      "'<p><strong>Повторяйте в таком порядке:</strong> '"
+    ],
+    [
+      "'I am studying ' + SUBJECT + ', ' + CHAPTER.title + '.\\n' +\n      'I got these specific items wrong and have not yet re-earned them:\\n\\n'",
+      "'Я изучаю ' + SUBJECT + ', ' + CHAPTER.title + '.\\n' +\n      'В этих вопросах я ошибся(-лась) и пока не ответил(а) на них заново верно:\\n\\n'"
+    ],
+    [
+      "'\\n\\nDrill me on just these, one question at a time, with harder variants than the originals. ' +\n      'Do not re-explain the parts I got right.'",
+      "'\\n\\nПогоняй меня только по ним, по одному вопросу за раз, с вариантами сложнее исходных. ' +\n      'Не объясняй заново то, что я ответил(а) верно.'"
+    ],
+    [
+      "'I am studying ' + SUBJECT + ', ' + CHAPTER.title + ', and have no outstanding missed items. ' +\n      'Quiz me on the hardest exam-level applications of this chapter.'",
+      "'Я изучаю ' + SUBJECT + ', ' + CHAPTER.title + ', и у меня нет неотработанных ошибок. ' +\n      'Проверь меня на самых сложных, экзаменационного уровня применениях этой главы.'"
+    ],
+    [
+      "'Copied — ' + m.length + ' missed item' + (m.length > 1 ? 's' : '') + ', ready to paste into Claude.'",
+      "'Скопировано — пропущенных вопросов: ' + m.length + '. Можно вставлять в Claude.'"
+    ],
+    [
+      "'Copied — nothing outstanding, so it asks for harder material instead.'",
+      "'Скопировано — ошибок нет, поэтому запрос просит материал посложнее.'"
+    ],
+    [
+      "'Clipboard blocked by the browser. Select the page and copy manually.'",
+      "'Браузер заблокировал буфер обмена. Выделите текст и скопируйте вручную.'"
+    ],
+    [
+      "'Clear all progress for ' + CHAPTER.num + '? This cannot be undone.'",
+      "'Стереть весь прогресс по разделу «' + CHAPTER.num + '»? Это нельзя отменить.'"
+    ]
+  ],
+  "helpers.js": [
+    [
+      "<span class=\"lbl\">Walk me through it</span>",
+      "<span class=\"lbl\">Покажи по шагам</span>"
+    ],
+    [
+      "data-a=\"prev\">‹ back</button>",
+      "data-a=\"prev\">‹ назад</button>"
+    ],
+    [
+      "data-a=\"next\">next ›</button>",
+      "data-a=\"next\">дальше ›</button>"
+    ]
+  ],
+  "music.js": [
+    [
+      "function hz(f) { return f.toFixed(1) + ' Hz'; }",
+      "function hz(f) { return f.toFixed(1).replace('.', ',') + ' Гц'; }"
+    ],
+    [
+      "name: 'minor 2nd'",
+      "name: 'малая секунда'"
+    ],
+    [
+      "name: 'major 2nd'",
+      "name: 'большая секунда'"
+    ],
+    [
+      "name: 'minor 3rd'",
+      "name: 'малая терция'"
+    ],
+    [
+      "name: 'major 3rd'",
+      "name: 'большая терция'"
+    ],
+    [
+      "name: 'perfect 4th'",
+      "name: 'чистая кварта'"
+    ],
+    [
+      "name: 'tritone'",
+      "name: 'тритон'"
+    ],
+    [
+      "name: 'perfect 5th'",
+      "name: 'чистая квинта'"
+    ],
+    [
+      "name: 'minor 6th'",
+      "name: 'малая секста'"
+    ],
+    [
+      "name: 'major 6th'",
+      "name: 'большая секста'"
+    ],
+    [
+      "name: 'minor 7th'",
+      "name: 'малая септима'"
+    ],
+    [
+      "name: 'major 7th'",
+      "name: 'большая септима'"
+    ],
+    [
+      "name: 'octave'",
+      "name: 'октава'"
+    ],
+    [
+      "var MODE_NAME = { ionian: 'Ionian', dorian: 'Dorian', phrygian: 'Phrygian', lydian: 'Lydian', mixolydian: 'Mixolydian', aeolian: 'Aeolian', locrian: 'Locrian' };",
+      "var MODE_NAME = { ionian: 'ионийский', dorian: 'дорийский', phrygian: 'фригийский', lydian: 'лидийский', mixolydian: 'миксолидийский', aeolian: 'эолийский', locrian: 'локрийский' };"
+    ]
+  ]
+}

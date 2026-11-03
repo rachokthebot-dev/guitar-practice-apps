@@ -162,6 +162,59 @@ hub = (hub.replace('{{COURSE}}', course['course'])
           .replace('  <!-- BUILD:CHAPTERS -->', '\n'.join(rows)))
 (root / 'index.html').write_text(hub)
 
+# ---------- Russian -------------------------------------------------
+# A chapter is built in Russian once src/ru/chNN/ exists. Its text files
+# (meta, body, bank) are full translations; the code files (engine, helpers,
+# music, models) stay single-source and get exact EN -> RU string swaps, so a
+# fix to the logic lands in both languages. A swap whose English text has
+# gone missing stops the build rather than leaving English behind.
+ru_src = src / 'ru'
+if ru_src.is_dir():
+    common = json.loads((ru_src / 'common.json').read_text())
+
+    def swap(text, pairs, where):
+        for en, ru in pairs:
+            if en not in text:
+                raise SystemExit('ru: %s no longer contains %r' % (where, en[:70]))
+            text = text.replace(en, ru)
+        return text
+
+    ru_shell = swap(SHELL, common['shell'], 'shell')
+    ru_course = dict(course, **common['course'])
+    ru_code = {f: swap((src / f).read_text(), common[f], f) for f in ('engine.js', 'helpers.js', 'music.js')}
+    out = root / 'ru'
+    out.mkdir(exist_ok=True)
+    for d in chapters:
+        rd = ru_src / d.name
+        if not rd.is_dir():
+            continue
+        m = json.loads((rd / 'meta.json').read_text())
+        en_m = json.loads((d / 'meta.json').read_text())
+        for k in ('id', 'file', 'anchors', 'navTicks'):
+            if m[k] != en_m[k]:
+                raise SystemExit('ru: %s meta.%s differs from English' % (d.name, k))
+        models = swap((d / 'models.js').read_text(),
+                      json.loads((rd / 'models.json').read_text()), d.name + '/models.js')
+        toc = ''.join(
+            '<a href="#%s">%s <span class="n">%s</span></a>' % (a, t, n)
+            for a, t, n in m['toc'])
+        html = ru_shell.format(
+            title=m['title'], desc=m['desc'], css=css, num=m['num'], h1=m['h1'],
+            intro=m['intro'], stats=m['stats'], toc=toc, hero=m['hero'],
+            herotag=m['herotag'], herosub=m['herosub'], next=m['next'],
+            course=ru_course['course'], total=total, sourcenote=common['sourcenote'],
+            body=(rd / 'body.html').read_text(), helpers=ru_code['helpers.js'],
+            music=ru_code['music.js'], models=models,
+            config=json.dumps({'id': m['id'], 'title': m['title'], 'num': m['num'],
+                               'anchors': m['anchors'], 'navTicks': m['navTicks'],
+                               'course': ru_course['course'], 'source': '',
+                               'key': course.get('storageKey', 'studyguide')}, ensure_ascii=False),
+            bank=(rd / 'bank.js').read_text(), engine=ru_code['engine.js'])
+        # SVG labels use the monospace stack; give it a face with Cyrillic.
+        html = html.replace('ui-monospace,monospace', 'ui-monospace,Menlo,monospace')
+        (out / m['file']).write_text(html)
+        built.append(('ru/' + m['file'], len(html) // 1024))
+
 for f, k in built:
     print('  %-38s %4d KB' % (f, k))
 print('  %-38s %4d KB' % ('index.html', len(hub) // 1024))

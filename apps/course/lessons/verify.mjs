@@ -184,8 +184,17 @@ for (const q of key) {
 await p.locator('#bigquiz button[data-a=submit]').click();
 await p.waitForTimeout(400);
 const rh = (await p.locator('#qresult .rh').textContent()).trim();
-ok(rh.startsWith(`${key.length} of ${key.length}`), `quiz grades the key as full marks (${rh})`, rh);
+ok(rh.startsWith(`${key.length} of ${key.length}`) || rh.startsWith(`${key.length} из ${key.length}`), `quiz grades the key as full marks (${rh})`, rh);
 ok((await p.locator('#qresult .ch-row').count()) === bank.topics, `breakdown covers all ${bank.topics} topics`);
+
+/* ---- a translated chapter shows no English prose ---- */
+if ((await p.getAttribute('html', 'lang')) !== 'en') {
+  const words = await p.evaluate(() => {
+    document.querySelectorAll('details').forEach(d => { d.open = true; });
+    return (document.body.innerText.match(/\b(the|and|with|then|from|your|this|that|each|play|chord|string|note|answer|correct)\b/gi) || []);
+  });
+  ok(words.length === 0, 'no English words in the visible text', [...new Set(words)].slice(0, 12).join(', '));
+}
 
 /* ---- export ---- */
 await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
