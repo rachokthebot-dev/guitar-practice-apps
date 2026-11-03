@@ -6,6 +6,8 @@
 //      truth and progress follows you between devices.
 //   2. Mirror every write under the course's key prefix back to the API.
 //
+import type { Dict } from "@/i18n/ui";
+
 // Writes go one at a time, newest last. A write is marked pending until the
 // server confirms it. If the page reloads
 // before that (the engine's reset button reloads immediately), the pending
@@ -76,11 +78,12 @@ export function lessonContext(url: URL): LessonContext {
 export function lessonChrome(
   ctx: LessonContext,
   resume: { key: string; saved: string | null; api: string },
+  t: Dict["lesson"],
 ): { head: string; tail: string } {
   if (ctx.embed && ctx.part) return embedChrome(ctx.part);
   const day = ctx.from ? /day\/(\d)$/.exec(ctx.from)![1] : null;
-  const back = ctx.from ? { href: ctx.from, label: `← Day ${day}` } : { href: "/course", label: "← Course" };
-  const partLabel = ctx.part === "quiz" ? "the chapter quiz" : ctx.part ? `chunk ${ctx.part.slice(1)} and its checkpoint` : null;
+  const back = ctx.from ? { href: ctx.from, label: t.backDay(day!) } : { href: "/course", label: t.backCourse };
+  const partLabel = ctx.part === "quiz" ? t.partQuiz : ctx.part ? t.partChunk(ctx.part.slice(1)) : null;
   const head = `<style>
 section{scroll-margin-top:72px}
 .course-back{flex:none;font:600 13px/1 system-ui,-apple-system,sans-serif;color:#141413;background:#FFF;border:1.5px solid #D1CFC5;border-radius:999px;padding:7px 12px;text-decoration:none;margin-right:6px}
@@ -93,7 +96,7 @@ body.has-today{padding-bottom:72px}
 .course-resume button{font:600 13px/1 system-ui,-apple-system,sans-serif;border:0;background:#141413;color:#FAF9F5;border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
 </style>`;
   const bar = ctx.from && partLabel
-    ? `<div class="course-today" role="region" aria-label="Today's part"><span>Today: <strong>${partLabel}</strong> only. Then back to your session.</span><a href="${back.href}">Back to Day ${day} →</a></div>`
+    ? `<div class="course-today" role="region" aria-label="${t.todayAria}"><span>${t.todayBar(partLabel)}</span><a href="${back.href}">${t.backToDay(day!)}</a></div>`
     : "";
   const tail = `${bar}<script>(function(){
 var rail=document.querySelector('.rail-in');var a=document.createElement('a');
@@ -112,12 +115,12 @@ window.addEventListener('scroll',function(){
     fetch(API,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,value:JSON.stringify({section:current})}),keepalive:true}).catch(function(){});
   },1200);
 },{passive:true});
-var NAMES={quiz:'the chapter quiz',ledger:'the end of the chapter'};
+var NAMES=${JSON.stringify(t.names)},CHUNK=${JSON.stringify(t.chunk('#'))},RESUMED=${JSON.stringify(t.resumed)},TOP=${JSON.stringify(t.fromTop)};
 if(!location.hash&&SAVED&&SAVED!=='c1'&&document.getElementById(SAVED)){
   requestAnimationFrame(function(){
     document.getElementById(SAVED).scrollIntoView();current=SAVED;
     var t=document.createElement('div');t.className='course-resume';t.setAttribute('role','status');
-    t.innerHTML='<span>Picked up where you left off: <strong>'+(NAMES[SAVED]||('chunk '+SAVED.slice(1)))+'</strong></span><button type="button">Start from the top</button>';
+    t.innerHTML='<span>'+RESUMED+' <strong>'+(NAMES[SAVED]||CHUNK.replace('#',SAVED.slice(1)))+'</strong></span><button type="button">'+TOP+'</button>';
     t.querySelector('button').onclick=function(){window.scrollTo(0,0);t.remove();};
     document.body.appendChild(t);
     setTimeout(function(){t.style.opacity='0';setTimeout(function(){t.remove();},500);},7000);

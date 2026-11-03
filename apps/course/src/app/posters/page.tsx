@@ -2,20 +2,20 @@ import { PrinterIcon } from "@phosphor-icons/react/ssr";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/Shell";
 import { POSTERS, COLOUR_CODE } from "@/lib/posters";
+import { getLang } from "@/i18n/lang";
+import { UI } from "@/i18n/ui";
 
-export default function PostersPage() {
+export default async function PostersPage() {
+  const t = UI[await getLang()].posters;
   return (
     <Shell>
       <div className="flex-1 max-w-5xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-6 space-y-6">
         <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">Posters & cards</h1>
-          <p className="text-muted-foreground mt-1 max-w-2xl">
-            Every sheet is drawn from the same theory code as the lessons, so a printed answer cannot disagree with the course.
-            Open one, then Print or Save as PDF to keep an offline copy.
-          </p>
+          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">{t.title}</h1>
+          <p className="text-muted-foreground mt-1 max-w-2xl">{t.intro}</p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <span className="text-muted-foreground">Colour code:</span>
+            <span className="text-muted-foreground">{t.colour}</span>
             {COLOUR_CODE.map(([n, c]) => (
               <span key={n} className="flex items-center gap-1.5"><span className="size-3 rounded-full" style={{ background: c }} />{n}</span>
             ))}
@@ -29,7 +29,7 @@ export default function PostersPage() {
               <div className="p-4 flex-1">
                 <div className="font-semibold flex items-center gap-2"><PrinterIcon className="size-4" /> {p.title}</div>
                 <div className="text-sm text-muted-foreground mt-1">{p.paper}</div>
-                <div className="text-xs text-muted-foreground mt-1">Goes: {p.where}</div>
+                <div className="text-xs text-muted-foreground mt-1">{t.goes} {p.where}</div>
               </div>
             </a>
           ))}

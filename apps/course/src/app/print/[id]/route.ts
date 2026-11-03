@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { POSTERS } from "@/lib/posters";
+import { getLang } from "@/i18n/lang";
+import { UI } from "@/i18n/ui";
 
 /**
  * One poster as a standalone printable page: exact paper size, no margins,
@@ -8,10 +10,12 @@ import { POSTERS } from "@/lib/posters";
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const lang = await getLang();
+  const t = UI[lang].posters;
   const p = POSTERS.find((x) => x.id === id);
   if (!p) return new NextResponse("Not found", { status: 404 });
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${p.title} · Course</title>
 <style>
 @page { size: ${p.page}; margin: 0; }
@@ -27,7 +31,7 @@ svg { display: block; }
 @media print { .bar { display: none; } }
 </style></head>
 <body>
-<div class="bar"><a href="/course/posters">← Posters</a><button onclick="print()">Print / Save PDF</button><span>${p.paper}</span></div>
+<div class="bar"><a href="/course/posters">${t.back}</a><button onclick="print()">${t.print}</button><span>${p.paper}</span></div>
 ${p.body()}
 </body></html>`;
   return new NextResponse(html, { headers: { "content-type": "text/html; charset=utf-8" } });

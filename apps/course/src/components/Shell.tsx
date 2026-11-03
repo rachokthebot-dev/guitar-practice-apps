@@ -3,24 +3,27 @@
 import { usePathname } from "next/navigation";
 import { ChartLineUpIcon, HouseIcon, PrinterIcon, WrenchIcon } from "@phosphor-icons/react";
 import { AppShell, SidebarItem, SidebarSection } from "@music-apps/shared/app-shell";
+import { useT } from "@/i18n/LangProvider";
 import { WEEKS } from "@/content/weeks";
-
-const ITEMS = [
-  { href: "/", label: "Today", icon: HouseIcon },
-  { href: "/setup", label: "Setup", icon: WrenchIcon },
-  { href: "/benchmarks", label: "Benchmarks", icon: ChartLineUpIcon },
-  { href: "/posters", label: "Posters & cards", icon: PrinterIcon },
-] as const;
+import { LangSwitch } from "./LangSwitch";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
+  const { t, weekTitles } = useT();
+  const items = [
+    { href: "/", label: t.nav.today, icon: HouseIcon },
+    { href: "/setup", label: t.nav.setup, icon: WrenchIcon },
+    { href: "/benchmarks", label: t.nav.benchmarks, icon: ChartLineUpIcon },
+    { href: "/posters", label: t.nav.posters, icon: PrinterIcon },
+  ];
   return (
     <AppShell
       appId="course"
-      title="Course"
+      title={t.appTitle}
+      footer={<LangSwitch />}
       sidebar={
         <>
-          {ITEMS.map(({ href, label, icon: Icon }) => {
+          {items.map(({ href, label, icon: Icon }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
               <SidebarItem
@@ -32,8 +35,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               />
             );
           })}
-          <SidebarSection label="Weeks" />
-          {WEEKS.map((w) => {
+          <SidebarSection label={t.nav.weeks} />
+          {WEEKS.map((w, i) => {
             const href = `/week/${w.week}`;
             const active = pathname === href || pathname.startsWith(href + "/");
             return (
@@ -41,12 +44,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 key={w.week}
                 href={href}
                 active={active}
-                icon={
-                  <span className={`size-5 grid place-items-center text-xs font-semibold tabular-nums ${w.ready ? "" : "opacity-50"}`}>
-                    {w.week}
-                  </span>
-                }
-                label={w.title}
+                icon={<span className="size-5 grid place-items-center text-xs font-semibold tabular-nums">{w.week}</span>}
+                label={weekTitles[i] ?? w.title}
               />
             );
           })}

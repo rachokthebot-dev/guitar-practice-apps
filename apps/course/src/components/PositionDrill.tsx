@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { noteAt } from "@/lib/theory";
+import { useT } from "@/i18n/LangProvider";
 
 type Pos = { string: number; fret: number };
 
@@ -20,6 +21,7 @@ function draw(strings: number[], n: number): Pos[] {
  * the answers. Name each aloud; the time ÷ 20 is the number to log.
  */
 export function PositionDrill() {
+  const { t: { drillUi: t } } = useT();
   const [range, setRange] = useState<"low" | "all">("low");
   const [items, setItems] = useState<Pos[]>([]);
   const [start, setStart] = useState<number | null>(null);
@@ -48,23 +50,23 @@ export function PositionDrill() {
         <div className="flex bg-muted rounded-2xl p-1">
           {(["low", "all"] as const).map((r) => (
             <button key={r} onClick={() => setRange(r)} className={`h-9 px-4 rounded-xl text-sm font-semibold ${range === r ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
-              {r === "low" ? "Strings 6 & 5" : "All strings"}
+              {r === "low" ? t.low : t.all}
             </button>
           ))}
         </div>
         {start && !stop ? (
-          <button onClick={end} className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold">Stop — I named all 20</button>
+          <button onClick={end} className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold">{t.stop}</button>
         ) : (
-          <button onClick={begin} className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold">{start ? "New set" : "Start 20 positions"}</button>
+          <button onClick={begin} className="h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold">{start ? t.newSet : t.start}</button>
         )}
-        <span className="text-2xl font-semibold tabular-nums ml-auto">{elapsed.toFixed(1)} s</span>
+        <span className="text-2xl font-semibold tabular-nums ml-auto">{elapsed.toFixed(1)} {t.sec}</span>
       </div>
       {items.length > 0 && (
         <ol className="mt-4 grid grid-cols-4 sm:grid-cols-5 gap-2">
           {items.map((p, i) => (
             <li key={i} className="p-2 rounded-2xl bg-muted text-center">
               <div className="text-xs text-muted-foreground">#{i + 1}</div>
-              <div className="font-semibold tabular-nums">S{p.string} · F{p.fret}</div>
+              <div className="font-semibold tabular-nums">{t.pos(p.string, p.fret)}</div>
               <div className={`text-sm h-5 ${stop ? "text-foreground" : "text-transparent"}`}>{noteAt(p.string, p.fret).name}</div>
             </li>
           ))}
@@ -72,11 +74,11 @@ export function PositionDrill() {
       )}
       {stop && (
         <p className="mt-3 text-sm">
-          <span className="font-semibold tabular-nums">{(elapsed / 20).toFixed(1)} s per note</span>
-          <span className="text-muted-foreground"> if all 20 were right. For each wrong one, add 2 s to {elapsed.toFixed(1)} s before dividing by 20, then log it below.</span>
+          <span className="font-semibold tabular-nums">{t.perNote((elapsed / 20).toFixed(1))}</span>
+          <span className="text-muted-foreground">{t.rule(elapsed.toFixed(1))}</span>
         </p>
       )}
-      <p className="mt-2 text-xs text-muted-foreground">S = string (6 is low E), F = fret. Say each note aloud; answers appear when you stop.</p>
+      <p className="mt-2 text-xs text-muted-foreground">{t.foot}</p>
     </div>
   );
 }

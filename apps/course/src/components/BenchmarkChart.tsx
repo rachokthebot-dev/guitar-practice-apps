@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/LangProvider";
 
 export interface Point { week: number; value: number }
 
@@ -25,6 +26,7 @@ function fmt(v: number, unit: string) {
  * tap/hover readout on every point.
  */
 export function BenchmarkChart({ points, unit, fixedMax, label }: { points: Point[]; unit: string; fixedMax?: number; label: string }) {
+  const t = useT().t.bench;
   const [active, setActive] = useState<number | null>(null);
   const max = fixedMax ?? niceMax(Math.max(...points.map((p) => p.value), 0) * 1.1);
   const x = (w: number) => L + (w / 12) * (W - L - R);
@@ -35,7 +37,7 @@ export function BenchmarkChart({ points, unit, fixedMax, label }: { points: Poin
   const a = active !== null ? sorted[active] : null;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="viz w-full h-auto" role="img" aria-label={`${label} by week: ${sorted.map((p) => `week ${p.week} ${fmt(p.value, unit)}`).join(", ") || "no results yet"}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="viz w-full h-auto" role="img" aria-label={t.chartAria(label, sorted.map((p) => t.chartPt(p.week, fmt(p.value, unit))).join(", "))}>
       {ticks.map((t) => (
         <g key={t}>
           <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--viz-grid)" strokeWidth={1} />
@@ -43,7 +45,7 @@ export function BenchmarkChart({ points, unit, fixedMax, label }: { points: Poin
         </g>
       ))}
       {[0, 4, 8, 12].map((w) => (
-        <text key={w} x={x(w)} y={H - 8} textAnchor="middle" fontSize={10} fill="var(--viz-text-2)">{w === 0 ? "base" : `wk ${w}`}</text>
+        <text key={w} x={x(w)} y={H - 8} textAnchor="middle" fontSize={10} fill="var(--viz-text-2)">{w === 0 ? t.base : t.chartWk(w)}</text>
       ))}
       {sorted.length > 1 && (
         <polyline
@@ -61,7 +63,7 @@ export function BenchmarkChart({ points, unit, fixedMax, label }: { points: Poin
         </g>
       ))}
       {sorted.length === 0 && (
-        <text x={(L + W - R) / 2} y={(T + H - B) / 2} textAnchor="middle" fontSize={11} fill="var(--viz-text-2)">No results yet</text>
+        <text x={(L + W - R) / 2} y={(T + H - B) / 2} textAnchor="middle" fontSize={11} fill="var(--viz-text-2)">{t.noResults}</text>
       )}
       {last && !a && (
         <text x={Math.min(x(last.week) + 8, W - R)} y={y(last.value) - 8} textAnchor={x(last.week) > W - 70 ? "end" : "start"} fontSize={11} fontWeight={600} fill="var(--viz-text-1)">
@@ -73,7 +75,7 @@ export function BenchmarkChart({ points, unit, fixedMax, label }: { points: Poin
           <line x1={x(a.week)} x2={x(a.week)} y1={T} y2={H - B} stroke="var(--viz-text-2)" strokeWidth={1} />
           <rect x={Math.min(Math.max(x(a.week) - 48, L), W - R - 96)} y={2} width={96} height={20} rx={6} fill="var(--viz-tip)" />
           <text x={Math.min(Math.max(x(a.week), L + 48), W - R - 48)} y={15.5} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--viz-tip-text)">
-            {a.week === 0 ? "base" : `wk ${a.week}`} · {fmt(a.value, unit)}
+            {a.week === 0 ? t.base : t.chartWk(a.week)} · {fmt(a.value, unit)}
           </text>
         </g>
       )}

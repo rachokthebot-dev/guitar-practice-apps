@@ -5,7 +5,9 @@ import { BenchmarkForm, DeleteEntry } from "@/components/BenchmarkEntry";
 import { PositionDrill } from "@/components/PositionDrill";
 import { prisma } from "@/lib/prisma";
 import { loadProgress } from "@/lib/progress";
-import { METRICS } from "@/content/benchmarks";
+import { contentFor } from "@/content";
+import { getLang } from "@/i18n/lang";
+import { UI } from "@/i18n/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,8 @@ function fmt(v: number, unit: string) {
 }
 
 export default async function BenchmarksPage() {
+  const lang = await getLang();
+  const t = UI[lang];
   const [rows, p] = await Promise.all([prisma.benchmark.findMany({ orderBy: { createdAt: "asc" } }), loadProgress()]);
   const currentWeek = p.today?.week ?? 0;
 
@@ -23,20 +27,17 @@ export default async function BenchmarksPage() {
       <div className="flex-1 max-w-5xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-6 space-y-6">
         <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">Benchmarks</h1>
-          <p className="text-muted-foreground mt-1 max-w-2xl">
-            The same five tests every Sunday, so the numbers compare. Compare yourself with your own baseline only. A flat week is
-            normal: mixed practice often looks worse before it looks better.
-          </p>
+          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">{t.bench.title}</h1>
+          <p className="text-muted-foreground mt-1 max-w-2xl">{t.bench.intro}</p>
         </section>
 
         <section id="drill" className="scroll-mt-4">
-          <h2 className="text-lg font-semibold tracking-tight mb-3">Fretboard naming drill</h2>
+          <h2 className="text-lg font-semibold tracking-tight mb-3">{t.bench.drill}</h2>
           <PositionDrill />
         </section>
 
         <section className="grid md:grid-cols-2 gap-3">
-          {METRICS.map((m) => {
+          {contentFor(lang).metrics.map((m) => {
             const mine = rows.filter((r) => r.metric === m.id);
             // the latest result logged for each week is the one plotted
             const byWeek = new Map<number, number>();
@@ -50,13 +51,13 @@ export default async function BenchmarksPage() {
                 <header>
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-semibold">{m.label}</h3>
-                    <span className="text-xs text-muted-foreground shrink-0">{m.better} is better</span>
+                    <span className="text-xs text-muted-foreground shrink-0">{t.bench.better(m.better)}</span>
                   </div>
                   <div className="mt-1 flex items-baseline gap-3">
                     <span className="text-3xl font-semibold tabular-nums">{last ? fmt(last.value, m.unit) : "—"}</span>
                     {delta !== null && (
                       <span className={`text-sm font-medium tabular-nums ${improved ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>
-                        {delta > 0 ? "+" : "−"}{fmt(Math.abs(Math.round(delta * 10) / 10), m.unit)} since {first.week === 0 ? "baseline" : `week ${first.week}`}
+                        {delta > 0 ? "+" : "−"}{fmt(Math.abs(Math.round(delta * 10) / 10), m.unit)} {t.bench.since(first.week)}
                         {improved ? " ✓" : ""}
                       </span>
                     )}
@@ -67,16 +68,16 @@ export default async function BenchmarksPage() {
                 <BenchmarkForm metric={m.id} unit={m.unit} min={m.min} max={m.max} step={m.step} defaultWeek={currentWeek} />
                 {mine.length > 0 && (
                   <details className="text-sm">
-                    <summary className="cursor-pointer text-muted-foreground">All {mine.length} results (table)</summary>
+                    <summary className="cursor-pointer text-muted-foreground">{t.bench.all(mine.length)}</summary>
                     <table className="mt-2 w-full text-sm">
-                      <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1">Week</th><th>Result</th><th>Logged</th><th /></tr></thead>
+                      <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1">{t.bench.week}</th><th>{t.bench.result}</th><th>{t.bench.logged}</th><th /></tr></thead>
                       <tbody>
                         {mine.map((r) => (
                           <tr key={r.id} className="border-t border-border/60">
-                            <td className="py-1 tabular-nums">{r.week === 0 ? "base" : r.week}</td>
+                            <td className="py-1 tabular-nums">{r.week === 0 ? t.bench.base : r.week}</td>
                             <td className="tabular-nums">{fmt(r.value, m.unit)}</td>
-                            <td className="text-muted-foreground">{r.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</td>
-                            <td className="text-right"><DeleteEntry id={r.id} /></td>
+                            <td className="text-muted-foreground">{r.createdAt.toLocaleDateString(t.bench.dateLocale, { day: "numeric", month: "short" })}</td>
+                            <td className="text-right"><DeleteEntry id={r.id} label={t.bench.del} /></td>
                           </tr>
                         ))}
                       </tbody>

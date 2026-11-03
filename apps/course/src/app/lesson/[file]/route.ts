@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { bridgeScript, lessonChrome, lessonContext } from "@/lib/lesson-bridge";
 import { positionKeyFor, storageKeyFor } from "@/lib/progress";
+import { getLang } from "@/i18n/lang";
+import { UI } from "@/i18n/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +22,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   const m = /^(ch\d{2})-[a-z0-9-]+\.html$/.exec(file);
   if (!m) return new NextResponse("Not found", { status: 404 });
 
+  // Russian chapters live in lessons/ru/ under the same names; English until built.
+  const lang = await getLang();
   let html: string;
   try {
-    html = await readFile(path.join(LESSONS_DIR, file), "utf8");
+    html = await readFile(path.join(LESSONS_DIR, lang === "ru" ? "ru" : "", file), "utf8");
   } catch {
-    return new NextResponse("Lesson not built yet — run `npm run lessons`.", { status: 404 });
+    try {
+      html = await readFile(path.join(LESSONS_DIR, file), "utf8");
+    } catch {
+      return new NextResponse("Lesson not built yet — run `npm run lessons`.", { status: 404 });
+    }
   }
 
   const key = storageKeyFor(m[1]);
@@ -42,7 +50,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
 
   // Before the first script, so the engine reads the seeded state.
   html = html.replace("<script>", inject + "\n<script>");
-  const chrome = lessonChrome(lessonContext(new URL(req.url)), { key: posKey, saved, api: "/course/api/lesson-state" });
+  const chrome = lessonChrome(lessonContext(new URL(req.url)), { key: posKey, saved, api: "/course/api/lesson-state" }, UI[lang].lesson);
   html = html.replace("</head>", chrome.head + "\n</head>");
   html = html.replace("</body>", chrome.tail + "\n</body>");
   return new NextResponse(html, {

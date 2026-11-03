@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, CheckIcon, PauseIcon, PlayIcon, ArrowCounterClockwiseIcon, SpeakerHighIcon, SpeakerSlashIcon } from "@phosphor-icons/react";
+import { useT } from "@/i18n/LangProvider";
 
 export interface PanelBlock { id: string; title: string; minutes: number }
 
@@ -35,6 +36,7 @@ export function SessionPanel({
   dayId, blocks, checked, goal, yesterday,
 }: { dayId: string; blocks: PanelBlock[]; checked: string[]; goal: string; yesterday: string | null }) {
   const router = useRouter();
+  const { t } = useT();
   const [, start] = useTransition();
   const done = new Set(checked);
   const current = blocks.find((b) => !done.has(b.id)) ?? null;
@@ -121,16 +123,16 @@ export function SessionPanel({
 
   const timer = current && (
     <div className="flex items-center gap-2">
-      <button onClick={toggle} aria-label={running ? "Pause" : "Start timer"} className="size-11 rounded-full bg-primary text-primary-foreground grid place-items-center active:scale-95">
+      <button onClick={toggle} aria-label={running ? t.panel.pause : t.panel.start} className="size-11 rounded-full bg-primary text-primary-foreground grid place-items-center active:scale-95">
         {running ? <PauseIcon className="size-5" weight="fill" /> : <PlayIcon className="size-5" weight="fill" />}
       </button>
       <span className={`text-2xl font-semibold tabular-nums w-16 ${finished ? "text-emerald-600 dark:text-emerald-400" : ""}`} aria-live="polite">{fmt(left)}</span>
-      <button onClick={reset} aria-label="Reset timer" className="size-9 rounded-full grid place-items-center text-muted-foreground hover:bg-muted"><ArrowCounterClockwiseIcon className="size-4" /></button>
+      <button onClick={reset} aria-label={t.panel.reset} className="size-9 rounded-full grid place-items-center text-muted-foreground hover:bg-muted"><ArrowCounterClockwiseIcon className="size-4" /></button>
     </div>
   );
   const nextBtn = current && (
     <button onClick={doneNext} className="h-11 px-4 rounded-full bg-emerald-500 text-white text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95">
-      <CheckIcon className="size-4" weight="bold" /> Done <ArrowRightIcon className="size-4" />
+      <CheckIcon className="size-4" weight="bold" /> {t.panel.done} <ArrowRightIcon className="size-4" />
     </button>
   );
 
@@ -143,23 +145,23 @@ export function SessionPanel({
             {current ? (
               <>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Now</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.panel.now}</p>
                   <a href={`#${current.id}`} className="font-semibold text-lg leading-snug hover:underline">{current.title}</a>
-                  <p className="text-sm text-muted-foreground">{current.minutes} min</p>
+                  <p className="text-sm text-muted-foreground">{t.day.min(current.minutes)}</p>
                 </div>
                 {timer}
-                {finished && <p className="text-sm text-emerald-600 dark:text-emerald-400">Time — tick it and move on.</p>}
+                {finished && <p className="text-sm text-emerald-600 dark:text-emerald-400">{t.panel.timeUp}</p>}
                 {nextBtn}
               </>
             ) : (
-              <p className="font-semibold">Session complete.</p>
+              <p className="font-semibold">{t.panel.complete}</p>
             )}
           </div>
 
           <div className="p-5 rounded-3xl bg-card border border-border">
             <div className="flex items-baseline justify-between text-xs text-muted-foreground mb-3">
-              <span className="font-semibold uppercase tracking-wider">Session</span>
-              <span className="tabular-nums">{doneMin}/{total} min</span>
+              <span className="font-semibold uppercase tracking-wider">{t.panel.session}</span>
+              <span className="tabular-nums">{doneMin}/{t.day.min(total)}</span>
             </div>
             <ol className="space-y-1">
               {blocks.map((b) => {
@@ -180,20 +182,20 @@ export function SessionPanel({
           </div>
 
           <div className="p-5 rounded-3xl bg-card border border-border space-y-3 text-sm">
-            <p><span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">Goal</span>{goal}</p>
-            {yesterday && <p><span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">Yesterday&apos;s question</span>{yesterday}</p>}
+            <p><span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">{t.panel.goal}</span>{goal}</p>
+            {yesterday && <p><span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">{t.panel.yesterday}</span>{yesterday}</p>}
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Drone</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">{t.panel.drone}</span>
               <div className="flex items-center gap-2">
-                <select value={note} onChange={(e) => setNote(Number(e.target.value))} aria-label="Drone note" className="h-9 px-2 rounded-xl bg-background border border-border">
+                <select value={note} onChange={(e) => setNote(Number(e.target.value))} aria-label={t.panel.droneNote} className="h-9 px-2 rounded-xl bg-background border border-border">
                   {NOTES.map((n, i) => <option key={n} value={i}>{n}</option>)}
                 </select>
                 <button onClick={() => { audio(); setDroneOn((d) => !d); }} aria-pressed={droneOn} className={`h-9 px-3 rounded-full text-sm font-semibold inline-flex items-center gap-1.5 ${droneOn ? "bg-primary text-primary-foreground" : "border border-border"}`}>
-                  {droneOn ? <SpeakerHighIcon className="size-4" /> : <SpeakerSlashIcon className="size-4" />} {droneOn ? "On" : "Off"}
+                  {droneOn ? <SpeakerHighIcon className="size-4" /> : <SpeakerSlashIcon className="size-4" />} {droneOn ? t.panel.on : t.panel.off}
                 </button>
               </div>
             </div>
-            <a href="/metronome" className="inline-block text-sm font-semibold text-primary">Metronome →</a>
+            <a href="/metronome" className="inline-block text-sm font-semibold text-primary">{t.panel.metronome}</a>
           </div>
         </div>
       </aside>
@@ -203,7 +205,7 @@ export function SessionPanel({
         <div className="xl:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-card/95 backdrop-blur px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:pl-[calc(17rem+1rem)]">
           <div className="max-w-3xl mx-auto flex items-center gap-3">
             <a href={`#${current.id}`} className="flex-1 min-w-0">
-              <span className="block text-xs text-muted-foreground">Now · {current.minutes} min</span>
+              <span className="block text-xs text-muted-foreground">{t.panel.nowMin(current.minutes)}</span>
               <span className="block font-semibold truncate">{current.title}</span>
             </a>
             {timer}

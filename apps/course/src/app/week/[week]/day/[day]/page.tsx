@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowSquareOutIcon, QuestionIcon } from "@phosphor-icons/react/ssr";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/Shell";
-import { Bar, DAY_NAMES, Rich } from "@/components/bits";
+import { Bar, Rich } from "@/components/bits";
 import { CheckToggle } from "@/components/CheckToggle";
 import { JournalForm } from "@/components/JournalForm";
 import { LessonFrame } from "@/components/LessonFrame";
@@ -12,10 +12,11 @@ import { SessionPanel } from "@/components/SessionPanel";
 import { prisma } from "@/lib/prisma";
 import { loadProgress } from "@/lib/progress";
 import { blockId, dayId, weekByNumber } from "@/content/weeks";
+import { contentFor } from "@/content";
+import { getLang } from "@/i18n/lang";
+import { UI } from "@/i18n/ui";
 
 export const dynamic = "force-dynamic";
-
-const KIND_LABEL = { loop: "Practice day", integration: "Integration day", rest: "Rest day + weekly review" } as const;
 
 /** The same lesson link, shown inside the page: today's part only. */
 function embedUrl(href: string) {
@@ -32,7 +33,9 @@ function previousDayId(week: number, day: number) {
 
 export default async function DayPage({ params }: { params: Promise<{ week: string; day: string }> }) {
   const { week: ws, day: ds } = await params;
-  const week = weekByNumber(Number(ws));
+  const lang = await getLang();
+  const t = UI[lang];
+  const week = contentFor(lang).weeks.find((w) => w.week === Number(ws));
   const day = week?.days.find((d) => d.day === Number(ds));
   if (!week || !day) notFound();
 
@@ -56,28 +59,28 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
         <header className="flex items-center gap-1">
           <SidebarMenuButton />
           <Link href={`/week/${week.week}`} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeftIcon className="size-4" /> Week {week.week}
+            <ArrowLeftIcon className="size-4" /> {t.day.backWeek(week.week)}
           </Link>
         </header>
 
         <section>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Week {week.week} · Day {day.day} ({DAY_NAMES[day.day - 1]}) · {KIND_LABEL[day.kind]} · {minutes} min{anytime ? ` + ${anytime} min Anki any time` : ""}
+            {t.day.header(week.week, day.day, t.days[day.day - 1], t.kindLong[day.kind], minutes, anytime)}
           </p>
           <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mt-1">{day.title}</h1>
-          <p className="text-muted-foreground mt-1">Goal: {day.goal}</p>
+          <p className="text-muted-foreground mt-1">{t.day.goal} {day.goal}</p>
           <div className="mt-4 flex items-center gap-3">
             <Bar value={dp.done / dp.total} />
-            <span className="text-sm tabular-nums text-muted-foreground shrink-0">{dp.done}/{dp.total} blocks</span>
+            <span className="text-sm tabular-nums text-muted-foreground shrink-0">{t.home.blocks(dp.done, dp.total)}</span>
           </div>
         </section>
 
-        <SessionStrip blocks={day.blocks} checked={[...p.checked].filter((c) => c.startsWith(id + ":")).map((c) => c.slice(id.length + 1))} />
+        <SessionStrip t={t} blocks={day.blocks} checked={[...p.checked].filter((c) => c.startsWith(id + ":")).map((c) => c.slice(id.length + 1))} />
 
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">Work top to bottom</span> and tick each block as you finish it — or use the timer and <span className="font-semibold text-foreground">Done</span> in the session bar.
-          {day.blocks.some((b) => b.id === "lesson") && " Today's part of the lesson is right inside block 3 — read it, do its guitar task, answer its checkpoint, then carry on down."}
-          {day.blocks.some((b) => b.anytime) && " Anki can be done any time today."}
+          <span className="font-semibold text-foreground">{t.day.workTop}</span>{t.day.workTopRest}<span className="font-semibold text-foreground">{t.day.workTopDone}</span>{t.day.workTopEnd}
+          {day.blocks.some((b) => b.id === "lesson") && t.day.lessonInside}
+          {day.blocks.some((b) => b.anytime) && t.day.ankiAnytime}
         </p>
 
         <ol className="space-y-3">
@@ -87,14 +90,14 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
             return (
               <li key={b.id} id={b.id} className={`p-4 lg:p-5 rounded-3xl bg-card border ${done ? "border-emerald-500/40" : "border-border"}`}>
                 <div className="flex items-start gap-3">
-                  <CheckToggle id={bid} done={done} label={`Mark “${b.title}” done`} />
+                  <CheckToggle id={bid} done={done} label={t.day.markDone(b.title)} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline justify-between gap-3">
                       <h2 className="font-semibold text-lg leading-snug">
                         <span className="text-muted-foreground tabular-nums mr-2">{i + 1}</span>{b.title}
                       </h2>
                       <span className="text-sm tabular-nums text-muted-foreground shrink-0">
-                        {b.optional ? "optional" : b.anytime ? `${b.minutes} min · any time` : `${b.minutes} min`}
+                        {b.optional ? t.day.optional : b.anytime ? t.day.minAny(b.minutes) : t.day.min(b.minutes)}
                       </span>
                     </div>
 
@@ -102,8 +105,8 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
                       <div className="mt-3 p-3 rounded-2xl bg-muted flex gap-2 text-sm">
                         <QuestionIcon className="size-5 shrink-0 text-primary" weight="fill" />
                         <span>
-                          <span className="font-semibold">Yesterday's question: </span>
-                          {prevJournal?.nextQuestion || <span className="text-muted-foreground">none written — make up one about yesterday's topic.</span>}
+                          <span className="font-semibold">{t.day.yesterday}</span>
+                          {prevJournal?.nextQuestion || <span className="text-muted-foreground">{t.day.noYesterday}</span>}
                         </span>
                       </div>
                     )}
@@ -118,7 +121,7 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
                       <>
                         <LessonFrame src={embedUrl(b.links[0].href)} title={b.title} />
                         <a href={b.links[0].href} className="inline-flex items-center gap-1.5 mt-2 text-xs text-muted-foreground hover:text-foreground">
-                          Open full screen <ArrowSquareOutIcon className="size-3.5" />
+                          {t.day.fullScreen} <ArrowSquareOutIcon className="size-3.5" />
                         </a>
                       </>
                     )}
@@ -147,8 +150,8 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
         </ol>
 
         <nav className="flex justify-between pt-2">
-          {prev ? <Link href={prev} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeftIcon className="size-4" /> Day {day.day - 1}</Link> : <span />}
-          {next ? <Link href={next} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Day {day.day + 1} <ArrowRightIcon className="size-4" /></Link> : weekByNumber(week.week + 1) ? <Link href={`/week/${week.week + 1}`} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Week {week.week + 1} <ArrowRightIcon className="size-4" /></Link> : <Link href="/" className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">Course home <ArrowRightIcon className="size-4" /></Link>}
+          {prev ? <Link href={prev} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeftIcon className="size-4" /> {t.day.navDay(day.day - 1)}</Link> : <span />}
+          {next ? <Link href={next} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">{t.day.navDay(day.day + 1)} <ArrowRightIcon className="size-4" /></Link> : weekByNumber(week.week + 1) ? <Link href={`/week/${week.week + 1}`} className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">{t.day.navWeek(week.week + 1)} <ArrowRightIcon className="size-4" /></Link> : <Link href="/" className="h-11 px-4 rounded-full border border-border inline-flex items-center gap-2 text-sm font-semibold">{t.day.home} <ArrowRightIcon className="size-4" /></Link>}
         </nav>
       </div>
       <SessionPanel

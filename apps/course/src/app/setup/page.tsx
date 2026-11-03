@@ -4,11 +4,15 @@ import { Shell } from "@/components/Shell";
 import { Bar, Rich } from "@/components/bits";
 import { CheckToggle } from "@/components/CheckToggle";
 import { loadProgress } from "@/lib/progress";
-import { SETUP } from "@/content/setup";
+import { contentFor } from "@/content";
+import { getLang } from "@/i18n/lang";
+import { UI } from "@/i18n/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function SetupPage() {
+  const lang = await getLang();
+  const t = UI[lang];
   const p = await loadProgress();
   return (
     <Shell>
@@ -17,38 +21,38 @@ export default async function SetupPage() {
           <SidebarMenuButton />
         </header>
         <section>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Week 0</p>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mt-1">Setup</h1>
-          <p className="text-muted-foreground mt-1">Tools, physical artifacts, reminders and a baseline. About an hour, once.</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.setup.eyebrow}</p>
+          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mt-1">{t.setup.title}</h1>
+          <p className="text-muted-foreground mt-1">{t.setup.sub}</p>
           <div className="mt-4 flex items-center gap-3">
             <Bar value={p.setup.done / p.setup.total} />
-            <span className="text-sm tabular-nums text-muted-foreground shrink-0">{p.setup.done}/{p.setup.total} required</span>
+            <span className="text-sm tabular-nums text-muted-foreground shrink-0">{t.setup.required(p.setup.done, p.setup.total)}</span>
           </div>
         </section>
 
-        {SETUP.map((s) => (
+        {contentFor(lang).setup.map((s) => (
           <section key={s.id} id={s.id}>
             <h2 className="text-lg font-semibold tracking-tight">{s.title}</h2>
             <p className="text-sm text-muted-foreground mt-1 mb-3">{s.intro}</p>
             <ol className="space-y-3">
-              {s.tasks.map((t) => {
-                const id = `setup:${t.id}`;
+              {s.tasks.map((task) => {
+                const id = `setup:${task.id}`;
                 return (
-                  <li key={t.id} className={`p-4 lg:p-5 rounded-3xl bg-card border ${p.checked.has(id) ? "border-emerald-500/40" : "border-border"}`}>
+                  <li key={task.id} className={`p-4 lg:p-5 rounded-3xl bg-card border ${p.checked.has(id) ? "border-emerald-500/40" : "border-border"}`}>
                     <div className="flex items-start gap-3">
-                      <CheckToggle id={id} done={p.checked.has(id)} label={`Mark “${t.title}” done`} />
+                      <CheckToggle id={id} done={p.checked.has(id)} label={t.day.markDone(task.title)} />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-3">
-                          <h3 className="font-semibold leading-snug">{t.title}</h3>
-                          {t.optional && <span className="text-xs text-muted-foreground shrink-0">optional</span>}
+                          <h3 className="font-semibold leading-snug">{task.title}</h3>
+                          {task.optional && <span className="text-xs text-muted-foreground shrink-0">{t.setup.optional}</span>}
                         </div>
-                        <p className="text-sm text-muted-foreground mt-1 italic">{t.why}</p>
+                        <p className="text-sm text-muted-foreground mt-1 italic">{task.why}</p>
                         <ul className="mt-2 space-y-1.5 text-[15px] leading-relaxed text-muted-foreground list-disc pl-5">
-                          {t.steps.map((x, k) => <li key={k}><Rich text={x} /></li>)}
+                          {task.steps.map((x, k) => <li key={k}><Rich text={x} /></li>)}
                         </ul>
-                        {t.links && (
+                        {task.links && (
                           <div className="mt-3 flex flex-wrap gap-2">
-                            {t.links.map((l) => (
+                            {task.links.map((l) => (
                               <a key={l.href} href={l.href} className="h-10 px-4 rounded-full bg-secondary text-secondary-foreground text-sm font-semibold inline-flex items-center gap-2">
                                 {l.label} <ArrowSquareOutIcon className="size-4" />
                               </a>

@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { basepathShimSource } from "@music-apps/shared";
 import "./globals.css";
+import { getLang } from "@/i18n/lang";
+import { LangProvider } from "@/i18n/LangProvider";
+import { contentFor } from "@/content";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,13 +29,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const lang = await getLang();
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={lang} className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -44,7 +48,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: basepathShimSource("/course") }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-[family-name:var(--font-geist-sans)]">
-        {children}
+        <LangProvider lang={lang} weekTitles={contentFor(lang).weeks.map((w) => w.title)}>{children}</LangProvider>
       </body>
     </html>
   );
