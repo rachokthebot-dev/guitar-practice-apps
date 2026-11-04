@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { POSTERS } from "@/lib/posters";
+import { postersFor } from "@/lib/posters";
 import { getLang } from "@/i18n/lang";
 import { UI } from "@/i18n/ui";
 
@@ -12,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const lang = await getLang();
   const t = UI[lang].posters;
-  const p = POSTERS.find((x) => x.id === id);
+  const p = postersFor(lang).find((x) => x.id === id);
   if (!p) return new NextResponse("Not found", { status: 404 });
   const html = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

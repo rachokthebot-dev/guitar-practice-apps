@@ -49,4 +49,3 @@ export function Bar({ value }: { value: number }) {
   );
 }
 
-export const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
