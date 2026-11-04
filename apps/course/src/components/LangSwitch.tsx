@@ -14,7 +14,7 @@ export function LangSwitch() {
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
     start(() => router.refresh());
   };
-  const chip = (on: boolean) => `flex-1 h-9 rounded-xl text-sm font-semibold transition-all ${on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
+  const chip = (on: boolean) => `flex-1 h-11 sm:h-9 rounded-xl text-sm font-semibold transition-all ${on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
   return (
     <div className="mb-2" aria-label={t.langLabel}>
       <div className="flex bg-muted rounded-2xl p-1" role="group">

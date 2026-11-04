@@ -49,7 +49,7 @@ export function PositionDrill() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex bg-muted rounded-2xl p-1">
           {(["low", "all"] as const).map((r) => (
-            <button key={r} onClick={() => setRange(r)} className={`h-9 px-4 rounded-xl text-sm font-semibold ${range === r ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
+            <button key={r} onClick={() => setRange(r)} className={`h-11 sm:h-9 px-4 rounded-xl text-sm font-semibold ${range === r ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
               {r === "low" ? t.low : t.all}
             </button>
           ))}

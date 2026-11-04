@@ -89,17 +89,18 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
             const done = p.checked.has(bid);
             return (
               <li key={b.id} id={b.id} className={`p-4 lg:p-5 rounded-3xl bg-card border ${done ? "border-emerald-500/40" : "border-border"}`}>
-                <div className="flex items-start gap-3">
+                {/* phones: the tick sits beside the title and the body takes the card's full width */}
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 items-start">
                   <CheckToggle id={bid} done={done} label={t.day.markDone(b.title)} />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h2 className="font-semibold text-lg leading-snug">
-                        <span className="text-muted-foreground tabular-nums mr-2">{i + 1}</span>{b.title}
-                      </h2>
-                      <span className="text-sm tabular-nums text-muted-foreground shrink-0">
-                        {b.optional ? t.day.optional : b.anytime ? t.day.minAny(b.minutes) : t.day.min(b.minutes)}
-                      </span>
-                    </div>
+                  <div className="flex items-baseline justify-between gap-3 min-w-0 pt-1 sm:pt-0">
+                    <h2 className="font-semibold text-lg leading-snug">
+                      <span className="text-muted-foreground tabular-nums mr-2">{i + 1}</span>{b.title}
+                    </h2>
+                    <span className="text-sm tabular-nums text-muted-foreground shrink-0">
+                      {b.optional ? t.day.optional : b.anytime ? t.day.minAny(b.minutes) : t.day.min(b.minutes)}
+                    </span>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1 sm:col-start-2 min-w-0">
 
                     {b.showsYesterday && (
                       <div className="mt-3 p-3 rounded-2xl bg-muted flex gap-2 text-sm">

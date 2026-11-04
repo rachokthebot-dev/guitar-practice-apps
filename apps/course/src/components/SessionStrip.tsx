@@ -21,9 +21,9 @@ export function SessionStrip({ blocks, checked, t }: { blocks: Block[]; checked:
             href={`#${b.id}`}
             title={`${b.title} · ${t.day.min(b.minutes)}`}
             style={{ flexGrow: b.minutes, flexBasis: 0 }}
-            className={`min-w-0 px-1.5 flex flex-col justify-center text-[11px] leading-tight ${done.has(b.id) ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"}`}
+            className={`min-w-0 px-1.5 flex flex-col justify-center items-center sm:items-start text-[11px] leading-tight ${done.has(b.id) ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"}`}
           >
-            <span className="truncate font-semibold">{b.title}</span>
+            <span className="hidden sm:block truncate font-semibold max-w-full">{b.title}</span>
             <span className="tabular-nums opacity-80">{b.minutes}′</span>
           </a>
         ))}

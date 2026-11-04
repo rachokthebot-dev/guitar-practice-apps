@@ -45,7 +45,7 @@ export function LessonFrame({ src, title }: { src: string; title: string }) {
       src={src}
       title={title}
       style={{ height: h }}
-      className="mt-4 w-full rounded-2xl border border-border bg-[#FAF9F5] block"
+      className="mt-4 -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full rounded-none sm:rounded-2xl border-y sm:border border-border bg-[#FAF9F5] block"
     />
   );
 }

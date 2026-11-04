@@ -94,8 +94,28 @@ function majorScaleSharpsOnly(root) {
  * so the same drill can be heard in more than one colour.
  */
 var Sound = (function () {
-  var ctx = null;
+  var ctx = null, unmuted = false;
+  /* iPhone's silent switch mutes Web Audio unless the page counts as media
+   * playback: iOS 17+ says so through navigator.audioSession; older iOS
+   * switches when an <audio> element plays, so a short silent clip starts too. */
+  function playThroughSilentSwitch() {
+    if (unmuted) return;
+    unmuted = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      var n = 2205, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      w(36, 'data'); v.setUint32(40, n * 2, true);
+      var a = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+      a.setAttribute('playsinline', '');
+      var p = a.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
   function c() {
+    playThroughSilentSwitch();
     if (!ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;

@@ -40,7 +40,7 @@
     m.t.deg.forEach(function (d, i) {
       var x = 30 + (i + 0.5) * w;
       b.push('<circle cx="' + x + '" cy="' + y(d) + '" r="6.5" fill="' + (d === 1 ? CLAYD : d === 3 || d === 5 ? OAT : '#FFFFFF') + '" stroke="' + INK + '" stroke-width="0.8"/>');
-      b.push(txt(x, 148, m.notes[i], { a: 'middle', s: 7, f: INK }));
+      b.push(txt(x, 148, m.notes[i], { a: 'middle', s: 8, f: INK }));
     });
     b.push(txt(350, 14, 'clay line = a skip', { a: 'end', s: 7.5, f: CLAYD }));
     return svg('0 0 360 156', b.join(''));

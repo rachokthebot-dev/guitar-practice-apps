@@ -28,7 +28,7 @@ export function CheckToggle({ id, done, label }: { id: string; done: boolean; la
         if (!r.ok) setOn(!next);
         start(() => router.refresh());
       }}
-      className={`size-9 shrink-0 rounded-full border-2 grid place-items-center transition-all duration-300 ease-spring active:scale-90 ${
+      className={`size-11 sm:size-9 shrink-0 rounded-full border-2 grid place-items-center transition-all duration-300 ease-spring active:scale-90 ${
         on ? "bg-emerald-500 border-emerald-500 text-white" : "border-border hover:border-muted-foreground"
       }`}
     >

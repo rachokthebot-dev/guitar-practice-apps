@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, CheckIcon, PauseIcon, PlayIcon, ArrowCounterClockwiseIcon, SpeakerHighIcon, SpeakerSlashIcon } from "@phosphor-icons/react";
 import { useT } from "@/i18n/LangProvider";
+import { playThroughSilentSwitch } from "@/lib/ios-audio";
 
 export interface PanelBlock { id: string; title: string; minutes: number }
 
@@ -49,6 +50,7 @@ export function SessionPanel({
   const ctxRef = useRef<AudioContext | null>(null);
   const wake = useRef<{ release: () => Promise<void> } | null>(null);
   const audio = () => {
+    playThroughSilentSwitch();
     if (!ctxRef.current) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctxRef.current = new AC();
@@ -127,7 +129,7 @@ export function SessionPanel({
         {running ? <PauseIcon className="size-5" weight="fill" /> : <PlayIcon className="size-5" weight="fill" />}
       </button>
       <span className={`text-2xl font-semibold tabular-nums w-16 ${finished ? "text-emerald-600 dark:text-emerald-400" : ""}`} aria-live="polite">{fmt(left)}</span>
-      <button onClick={reset} aria-label={t.panel.reset} className="size-9 rounded-full grid place-items-center text-muted-foreground hover:bg-muted"><ArrowCounterClockwiseIcon className="size-4" /></button>
+      <button onClick={reset} aria-label={t.panel.reset} className="size-11 sm:size-9 rounded-full grid place-items-center text-muted-foreground hover:bg-muted"><ArrowCounterClockwiseIcon className="size-4" /></button>
     </div>
   );
   const nextBtn = current && (

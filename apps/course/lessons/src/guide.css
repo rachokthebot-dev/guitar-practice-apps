@@ -361,3 +361,25 @@ footer .k { font-family: var(--serif); font-style: italic; color: var(--g700); f
 
 /* figure highlight layer */
 .ap-fig .dim { opacity: .22; transition: opacity 300ms var(--ease-out); }
+
+/* ── phones ───────────────────────────── */
+/* An iPhone (or the lesson embedded in the Course day page) is 370–440px
+ * wide. Tighter gutters give the models and checkpoints the width; tables
+ * with five or more columns scroll sideways instead of wrapping one word
+ * per line. */
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px 110px; }
+  header.masthead { padding: 40px 0 32px; }
+  .sec-head h2 { font-size: 25px; }
+  .applet { padding: 22px 14px 16px; }
+  .check { padding: 20px 14px; }
+  table.tbl th, table.tbl td { padding: 9px 10px; }
+  table.tbl:has(th:nth-child(5)) { min-width: 480px; }
+  .step { padding: 8px 8px; gap: 8px; }
+  /* a finger-sized slider: 28px touch area, the 6px track drawn as a background */
+  .ctrl input[type=range] { height: 28px; border-radius: 0; background: linear-gradient(var(--g200), var(--g200)) center / 100% 6px no-repeat; }
+  .ctrl input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .btn, .numrow input, .clsrow select { min-height: 44px; }
+  a.btn { display: inline-flex; align-items: center; }
+  .ctrl.toggle input[type=checkbox] { width: 22px; height: 22px; flex-shrink: 0; }
+}

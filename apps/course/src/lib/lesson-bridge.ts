@@ -93,7 +93,8 @@ section{scroll-margin-top:72px}
 body.has-today{padding-bottom:72px}
 .course-resume{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:45;background:#FFF;border:1.5px solid #D1CFC5;border-radius:999px;box-shadow:0 8px 24px rgba(20,20,19,.12);padding:8px 8px 8px 16px;font:500 14px/1.3 system-ui,-apple-system,sans-serif;color:#141413;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);transition:opacity .4s}
 .has-today .course-resume{bottom:84px}
-.course-resume button{font:600 13px/1 system-ui,-apple-system,sans-serif;border:0;background:#141413;color:#FAF9F5;border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.course-resume button{font:600 13px/1 system-ui,-apple-system,sans-serif;border:0;background:#141413;color:#FAF9F5;border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+@media (max-width:560px){.course-resume button{min-height:44px;padding:8px 14px}}
 </style>`;
   const bar = ctx.from && partLabel
     ? `<div class="course-today" role="region" aria-label="${t.todayAria}"><span>${t.todayBar(partLabel)}</span><a href="${back.href}">${t.backToDay(day!)}</a></div>`

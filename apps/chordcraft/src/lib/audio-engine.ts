@@ -140,6 +140,11 @@ const SILENT_MP3 = "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Lj
 function unlockiOS(): void {
   if (iosUnlocked) return;
   try {
+    // 0. iOS 17+: ask for the playback session directly, so the silent switch does not mute us
+    try {
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession) nav.audioSession.type = "playback";
+    } catch {}
     // 1. Play a silent HTML5 audio element to switch iOS audio session to "playback"
     const audio = new Audio(SILENT_MP3);
     audio.setAttribute("playsinline", "");
