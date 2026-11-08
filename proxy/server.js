@@ -168,6 +168,7 @@ const APPS = {
   helaix:     { port: 3005, name: "HelAIx",     tag: "Presets",  desc: "AI preset engineer for Line 6 Helix. Describe a tone, get a .hlx.", accent: "#fb923c", stripPrefix: true  },
   setlists:   { port: 3006, name: "Setlists",   tag: "Gigs",     desc: "Paste a playlist. Get practice tracks, licks and Helix patches.",   accent: "#8b5cf6", stripPrefix: false },
   course:     { port: 3007, name: "Course",     tag: "Learn",    desc: "Twelve weeks of guitar theory and ear training, one module a day.", accent: "#eab308", stripPrefix: false },
+  fret:       { port: 3008, name: "Fret Sprint", tag: "Fretboard", desc: "Name any note on the neck in under a second.",                  accent: "#10b981", stripPrefix: false },
   // No port: a static bundle served straight off disk, so there's no extra
   // process to start and nothing in run-all.sh to keep in sync.
   tones:      { name: "Tone Search", tag: "Presets", desc: "Semantic search over 8,917 indexed CustomTone Helix presets.",             accent: "#22d3ee", static: path.resolve(__dirname, "../../helix-tone-search/web") },

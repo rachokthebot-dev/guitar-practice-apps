@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// One answer to one question. Everything else — the heatmap, which
+/// position comes next, session summaries — is computed from these rows.
+model Attempt {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  sessionId String
+  /// "name" (see a position, pick its note), "find" (see a note, tap its
+  /// fret), "mic" (see a position, play it on the guitar)
+  mode      String
+  string    Int // 1 = high E … 6 = low E
+  fret      Int // 0 = open
+  note      String // the right answer, e.g. "C" or "F♯"
+  correct   Boolean
+  ms        Int // from question shown to answer given
+
+  @@index([string, fret])
+  @@index([sessionId])
+}

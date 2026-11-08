@@ -173,6 +173,7 @@ try{const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefe
   .a-setlists   { --accent: #8b5cf6; }
   .a-tones      { --accent: #22d3ee; }
   .a-course     { --accent: #eab308; }
+  .a-fret       { --accent: #10b981; }
 
   /* Settings hub */
   .settings { margin-top: 40px; }
@@ -355,6 +356,18 @@ try{const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefe
       <span class="body">
         <span class="name">Course</span>
         <span class="desc">Twelve weeks of theory and ear training, a module a day.</span>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+
+    <a class="card a-fret" href="/fret">
+      <span class="icon" aria-hidden="true">
+        <!-- lightning: speed -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      <span class="body">
+        <span class="name">Fret Sprint</span>
+        <span class="desc">Name any note on the neck in under a second.</span>
       </span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     </a>
