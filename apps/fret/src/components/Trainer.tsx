@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { ArrowRightIcon, MicrophoneIcon, SpeakerHighIcon, SpeakerSlashIcon, XIcon } from "@phosphor-icons/react";
 import { Fretboard, type Marker } from "./Fretboard";
 import { PC_NAMES, PRESETS, midiAt, mod12, nameAt, pcAt, positionsIn, posKey, type Position, type Scope } from "@/lib/fretboard";
@@ -22,7 +23,8 @@ const DEFAULTS: Settings = { mode: "name", preset: "low", strings: [6, 5], accid
 
 interface Q { pos: Position; choices?: string[]; shownAt: number }
 interface Done { pos: Position; correct: boolean; ms: number }
-interface Feedback { correct: boolean; picked?: string; tapped?: Position; heard?: Heard }
+/** final: the answer is recorded. Not final: play-it heard a wrong note, the question stays open. */
+interface Feedback { correct: boolean; final: boolean; picked?: string; tapped?: Position; heard?: Heard }
 
 const fmt = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 const newId = () => (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`).toLowerCase();
@@ -84,12 +86,12 @@ export function Trainer() {
     return () => cancelAnimationFrame(raf);
   }, [phase, q, fb]);
 
-  const answer = useCallback((correct: boolean, f: Feedback) => {
+  const answer = useCallback((correct: boolean, f: Omit<Feedback, "final">) => {
     if (!q || busy.current) return;
     busy.current = true;
     const ms = Math.round(performance.now() - q.shownAt);
     setNow(ms);
-    setFb(f);
+    setFb({ ...f, final: true });
     if (s.sound && s.mode !== "mic") pluck(midiAt(q.pos));
     const done: Done = { pos: q.pos, correct, ms };
     (history.current[posKey(q.pos)] ??= []).push({ correct, ms });
@@ -109,7 +111,7 @@ export function Trainer() {
   const onNote = useCallback((h: Heard) => {
     if (phase !== "run" || !q || busy.current || s.mode !== "mic") return;
     if (h.midi === midiAt(q.pos)) answer(true, { correct: true, heard: h });
-    else setFb({ correct: false, heard: h });
+    else setFb({ correct: false, final: false, heard: h });
   }, [phase, q, s.mode, answer]);
   const mic = useMic(onNote);
   useEffect(() => {
@@ -129,7 +131,7 @@ export function Trainer() {
   const timeTone = ms < TARGET_MS ? "text-emerald-500" : ms < 2 * TARGET_MS ? "text-amber-500" : "text-red-500";
   const rightName = nameAt(q.pos);
   // an answer is final once it is recorded; in play-it mode a wrong note is only a hint
-  const final = !!fb && busy.current;
+  const final = !!fb?.final;
   const short = (p: Position) => nameAt(p).split("/")[0];
   const markers: Marker[] = [];
   if (s.hints) markers.push(...landmarks(q.pos.string).filter((m) => posKey(m.pos) !== posKey(q.pos)));
@@ -146,7 +148,7 @@ export function Trainer() {
 
   return (
     // the question as data attributes, for automated tests
-    <div className="flex-1 w-full max-w-xl mx-auto px-4 py-4 flex flex-col gap-4" data-q={Math.round(q.shownAt)} data-final={fb && busy.current ? "1" : "0"} data-string={q.pos.string} data-fret={q.pos.fret} data-midi={midiAt(q.pos)} data-note={rightName}>
+    <div className="flex-1 w-full max-w-xl mx-auto px-4 py-4 flex flex-col gap-4" data-q={Math.round(q.shownAt)} data-final={final ? "1" : "0"} data-string={q.pos.string} data-fret={q.pos.fret} data-midi={midiAt(q.pos)} data-note={rightName}>
       <header className="flex items-center gap-3">
         <button onClick={quit} aria-label="End session" className="size-11 grid place-items-center rounded-full hover:bg-muted"><XIcon className="size-5" /></button>
         <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden"><div className="h-full bg-emerald-500 transition-all" style={{ width: `${(results.length / s.length) * 100}%` }} /></div>
@@ -220,7 +222,8 @@ function MicPanel({ mic, fb, target }: { mic: ReturnType<typeof useMic>; fb: Fee
 function Setup({ s, save, poolSize, onStart }: { s: Settings; save: (p: Partial<Settings>) => void; poolSize: number; onStart: () => void }) {
   const chip = (on: boolean) => `h-11 px-4 rounded-full border text-sm font-semibold transition-colors ${on ? "bg-foreground text-background border-foreground" : "bg-card border-border"}`;
   return (
-    <div className="flex-1 w-full max-w-xl mx-auto px-4 py-6 flex flex-col gap-6">
+    <div className="flex-1 w-full max-w-xl mx-auto px-4 py-4 lg:py-6 flex flex-col gap-6">
+      <header className="flex items-center gap-1 lg:hidden -mb-4"><SidebarMenuButton /></header>
       <section>
         <h1 className="text-3xl font-bold tracking-tight">Fret Sprint</h1>
         <p className="text-muted-foreground mt-1">Know every note on the neck in under a second. Your weak spots come up more often until they&apos;re fast.</p>

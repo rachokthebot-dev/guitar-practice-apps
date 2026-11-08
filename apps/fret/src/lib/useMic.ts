@@ -20,7 +20,7 @@ export function useMic(onNote: (h: Heard) => void) {
   const [heard, setHeard] = useState<Heard | null>(null);
   const [level, setLevel] = useState(0);
   const cb = useRef(onNote);
-  cb.current = onNote;
+  useEffect(() => { cb.current = onNote; });
   const stop = useRef<() => void>(() => {});
 
   const start = useCallback(async () => {
