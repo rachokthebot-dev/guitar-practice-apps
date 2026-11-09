@@ -5,7 +5,7 @@ import { looksOf } from "@/lib/notes";
 
 /**
  * ask: the question ("?"). right / wrong: an answer, rung green or red.
- * hint: a memory-palace room. root: the interval's root. note: a plain note (the palace page).
+ * hint: a landmark note (nut or inlay fret). root: the interval's root. note: a plain note.
  * pc colours the marker by note; leave it off where the colour would give the answer away.
  */
 export interface Marker { pos: Position; label?: string; tone: "ask" | "right" | "wrong" | "hint" | "root" | "note"; pc?: number }
@@ -26,7 +26,7 @@ const PHONE: Geo = { ...HORIZONTAL, sg: 38, fretLabelV: 14 + 5 * 38 + 28, across
  * The neck. Strings are labelled by number, not letter: a letter beside the
  * open string would give away frets 0 and 12. The same drawing serves the
  * drill (a "?" marker), find-the-fret taps (one string live, the whole fret
- * is the target), intervals, the memory palace and the heatmap. Always
+ * is the target), intervals and the heatmap. Always
  * horizontal, like tab; phones get the strings further apart.
  */
 export function Fretboard(props: {

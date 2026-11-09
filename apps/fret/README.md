@@ -24,9 +24,9 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 - Every natural note has its own colour, the same everywhere (neck, answer
   buttons, heatmap); a sharp/flat is half of each neighbour. Colours show
   after an answer, never on the question.
-- The nut and inlay frets (0, 3, 5, 7, 9, 12) are the rooms of each string.
-  "Show the rooms" puts their notes on the neck; a miss tells you which room
-  to count from (`src/lib/notes.ts`). The Memory palace page lays it out.
+- The nut and inlay frets (0, 3, 5, 7, 9, 12) are each string's landmarks
+  (the memory palace's "rooms"). "Landmarks" keeps their notes on the neck;
+  a miss tells you which landmark to count from (`src/lib/notes.ts`).
 - The summary compares your typical time with your last session of the mode.
 
 Every answer is stored (`Attempt`). The next position is picked from your

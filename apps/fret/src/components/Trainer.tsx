@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
-import { ArrowRightIcon, FireIcon, HandTapIcon, MicrophoneIcon, MusicNotesIcon, SpeakerHighIcon, SpeakerSlashIcon, TargetIcon, TextAaIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, FireIcon, HandTapIcon, MicrophoneIcon, MusicNotesIcon, TargetIcon, TextAaIcon, XIcon } from "@phosphor-icons/react";
 import { Fretboard, type Marker } from "./Fretboard";
 import { PC_NAMES, PRESETS, isNatural, midiAt, mod12, nameAt, pcAt, positionsIn, posKey, type Position, type Scope } from "@/lib/fretboard";
 import { choicesFor, pickNext, TARGET_MS, weakPositions, type History } from "@/lib/picker";
 import { IN_KEY, INTERVALS, intervalChoices, intervalKey, intervalOf, intervalPairs, pickInterval, type IntervalQ } from "@/lib/intervals";
-import { CAST, ROOMS, noteBg, noteInk, roomHook } from "@/lib/notes";
+import { ROOMS, noteBg, noteInk, roomHook } from "@/lib/notes";
 import type { SessionSummary } from "@/lib/stats";
 import { pluck, preloadGuitar } from "@/lib/sound";
 import { useMic, type Heard } from "@/lib/useMic";
@@ -43,7 +43,7 @@ async function fetchKnown(): Promise<Known> {
   try { const j = await (await fetch("/api/stats")).json(); return { history: j.history ?? {}, sessions: j.sessions ?? [] }; } catch { return { history: {}, sessions: [] }; }
 }
 
-/** The memory-palace rooms of a string (nut and inlay frets), each with its note. */
+/** The landmarks ("rooms") of a string: the nut and the inlay frets, each with its note. */
 const rooms = (string: number): Marker[] => ROOMS.map((fret) => {
   const pos = { string, fret }, pc = pcAt(pos);
   return { pos, pc, label: short(pc), tone: "hint" };
@@ -347,122 +347,108 @@ function MicPanel({ mic, fb }: { mic: ReturnType<typeof useMic>; fb: Feedback | 
 }
 
 function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (p: Partial<Settings>) => void; poolSize: number; weakCount: number; onStart: () => void }) {
-  const label = "text-[13px] font-semibold text-muted-foreground mb-2.5";
+  const label = "text-[13px] font-semibold text-muted-foreground mb-2";
   const reviewing = s.mode !== "interval" && s.preset === "weak";
   const empty = poolSize === 0;
+  const mode = MODES.find((m) => m.id === s.mode)!;
+  // compact enough to fit an iPhone screen without scrolling: one row per decision
   return (
-    <div className="flex-1 w-full max-w-xl mx-auto flex flex-col">
-      <div className="px-4 pt-3 lg:pt-8 pb-6 flex flex-col gap-5">
-        <header className="flex items-center gap-1 lg:hidden -mb-2 -ml-1"><SidebarMenuButton /></header>
+    <div className="min-h-dvh w-full max-w-xl mx-auto flex flex-col">
+      <div className="px-4 pt-2 lg:pt-8 pb-4 flex flex-col gap-4">
+        <header className="flex items-center gap-1 -ml-1">
+          <span className="lg:hidden"><SidebarMenuButton /></span>
+          <h1 className="text-[28px] sm:text-[40px] leading-none font-bold tracking-tight">Fret Sprint</h1>
+        </header>
+
         <section>
-          <h1 className="text-[36px] sm:text-[44px] leading-[0.95] font-bold tracking-tight">Fret Sprint</h1>
-          <p className="text-muted-foreground mt-2 text-[15px]">Know every note on the neck in under a second. Your weak spots come up more often until they&apos;re fast.</p>
+          <div role="group" aria-label="Mode" className="grid grid-cols-4 gap-1.5">
+            {MODES.map((m) => {
+              const on = s.mode === m.id, Icon = m.icon;
+              return (
+                <button key={m.id} aria-pressed={on} aria-label={`${m.label}: ${m.hint}`} onClick={() => save({ mode: m.id })} className={`press h-[68px] rounded-[18px] sheet flex flex-col items-center justify-center gap-1.5 transition-shadow ${on ? "!shadow-[0_0_0_2px_var(--foreground)]" : ""}`}>
+                  <span className="size-8 rounded-[10px] grid place-items-center text-white" style={{ background: m.accent }}><Icon className="size-[18px]" weight="bold" /></span>
+                  <span className="text-[13px] font-semibold leading-none">{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-sm text-muted-foreground mt-2 text-center">{mode.hint}.</p>
         </section>
 
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {MODES.map((m) => {
-            const on = s.mode === m.id, Icon = m.icon;
-            return (
-              // phones: icon beside the text, so the four cards take two short rows
-              <button key={m.id} aria-pressed={on} onClick={() => save({ mode: m.id })} className={`press p-3 sm:p-3.5 rounded-[20px] text-left sheet transition-shadow flex items-start gap-2.5 sm:block ${on ? "!shadow-[0_0_0_2px_var(--foreground)]" : ""}`}>
-                <span className="size-8 sm:size-9 shrink-0 rounded-xl grid place-items-center text-white sm:mb-2.5" style={{ background: m.accent }}><Icon className="size-5" weight="bold" /></span>
-                <span className="min-w-0">
-                  <span className="block font-semibold leading-tight sm:leading-normal">{m.label}</span>
-                  <span className="block text-xs text-muted-foreground mt-0.5 leading-snug">{m.hint}</span>
-                </span>
-              </button>
-            );
-          })}
-        </section>
-
-        <section className="sheet rounded-[28px] p-4 flex flex-col gap-5">
+        <section className="sheet rounded-[24px] p-4 flex flex-col gap-4">
           {s.mode === "interval" ? (
             <div>
-              <h2 className={label}>Key (the root)</h2>
+              <h2 className={label}>Key</h2>
               <div className="grid grid-cols-6 gap-1.5">
                 {PC_NAMES.map((n, pc) => (
-                  <button key={pc} aria-pressed={s.key === pc} aria-label={`Key of ${keyName(pc)}`} onClick={() => save({ key: pc })} className={`press h-11 rounded-[14px] text-sm font-bold transition-shadow ${s.key === pc ? "shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--foreground)]" : ""}`} style={{ background: noteBg(pc), color: noteInk(pc) }}>
+                  <button key={pc} aria-pressed={s.key === pc} aria-label={`Key of ${keyName(pc)}`} onClick={() => save({ key: pc })} className={`press h-10 rounded-[12px] text-sm font-bold transition-shadow ${s.key === pc ? "shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--foreground)]" : ""}`} style={{ background: noteBg(pc), color: noteInk(pc) }}>
                     {n.split("/")[0]}
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-2 mt-3">
-                <button aria-pressed={s.inKey} onClick={() => save({ inKey: true })} className="chip">In the key (7)</button>
-                <button aria-pressed={!s.inKey} onClick={() => save({ inKey: false })} className="chip">All 12 intervals</button>
+              <div className="flex gap-2 mt-3">
+                <button aria-pressed={s.inKey} onClick={() => save({ inKey: true })} className="chip flex-1">In the key (7)</button>
+                <button aria-pressed={!s.inKey} onClick={() => save({ inKey: false })} className="chip flex-1">All 12</button>
               </div>
-              <p className="text-xs text-muted-foreground mt-2.5 leading-relaxed">
-                The root is a {short(s.key)} anywhere on the neck; the second note sits above it on the same string or one or two strings higher, the shapes you actually play.
-                {s.inKey ? ` In the key: the notes of ${short(s.key)} major.` : ""}
-              </p>
             </div>
           ) : (
             <div>
               <h2 className={label}>Which notes</h2>
-              <div className="flex flex-wrap gap-2">
-                <button onClick={() => save({ preset: "weak" })} aria-pressed={reviewing} className={`chip ${reviewing ? "" : "!text-[var(--miss)] !shadow-[inset_0_0_0_1.5px_var(--miss)]"}`}>
+              {/* one row that scrolls sideways, instead of three wrapped rows */}
+              <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <button onClick={() => save({ preset: "weak" })} aria-pressed={reviewing} className={`chip shrink-0 ${reviewing ? "" : "!text-[var(--miss)] !shadow-[inset_0_0_0_1.5px_var(--miss)]"}`}>
                   <TargetIcon className="size-4" weight="bold" /> Weak spots · {weakCount}
                 </button>
                 {PRESETS.map((p) => (
-                  <button key={p.id} aria-pressed={s.preset === p.id} onClick={() => save({ preset: p.id, strings: p.scope.strings, accidentals: p.scope.accidentals })} className="chip">{p.label}</button>
+                  <button key={p.id} aria-pressed={s.preset === p.id} onClick={() => save({ preset: p.id, strings: p.scope.strings, accidentals: p.scope.accidentals })} className="chip shrink-0">{p.label}</button>
                 ))}
               </div>
-              {!reviewing && (
-                <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                  <span className="text-sm text-muted-foreground mr-1.5">Strings</span>
+              {reviewing ? (
+                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                  {empty ? "No weak spots right now: everything you've answered is right and under 1 s." : `${poolSize} positions you've missed or answered slowly lately, anywhere on the neck.`}
+                </p>
+              ) : (
+                <div className="flex items-center gap-1.5 mt-2.5">
                   {[6, 5, 4, 3, 2, 1].map((n) => {
                     const on = s.strings.includes(n);
                     return (
-                      <button key={n} aria-pressed={on} onClick={() => { const strings = on ? s.strings.filter((x) => x !== n) : [...s.strings, n].sort((a, b) => b - a); if (strings.length) save({ strings, preset: "custom" }); }} className="chip !w-10 !px-0">{n}</button>
+                      <button key={n} aria-pressed={on} aria-label={`String ${n}`} onClick={() => { const strings = on ? s.strings.filter((x) => x !== n) : [...s.strings, n].sort((a, b) => b - a); if (strings.length) save({ strings, preset: "custom" }); }} className="chip !w-10 !px-0">{n}</button>
                     );
                   })}
-                  <button aria-pressed={s.accidentals} onClick={() => save({ accidentals: !s.accidentals, preset: "custom" })} className="chip">♯ / ♭</button>
+                  <button aria-pressed={s.accidentals} onClick={() => save({ accidentals: !s.accidentals, preset: "custom" })} className="chip !px-3 ml-auto">♯ / ♭</button>
                 </div>
               )}
-              <p className="text-xs text-muted-foreground mt-2.5 leading-relaxed">
-                {reviewing
-                  ? empty ? "No weak spots right now: everything you've answered is right and under 1 s. Practise a new area first." : `${poolSize} positions you've missed or answered slowly lately, anywhere on the neck. Fix them and they drop off the list.`
-                  : `${poolSize} positions, frets 0–12.`}
-              </p>
             </div>
           )}
 
-          <div className="h-px bg-border -mx-4" />
-
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             {(s.mode === "name" || s.mode === "interval") && (
               <div>
                 <h2 className={label}>Answer choices</h2>
-                <div role="group" aria-label="Answer choices" className="flex gap-1.5">{[2, 3, 4].map((n) => <button key={n} aria-pressed={s.choices === n} onClick={() => save({ choices: n })} className="chip !w-11 !px-0">{n}</button>)}</div>
+                <div role="group" aria-label="Answer choices" className="flex gap-1.5">{[2, 3, 4].map((n) => <button key={n} aria-pressed={s.choices === n} onClick={() => save({ choices: n })} className="chip !w-10 !px-0">{n}</button>)}</div>
               </div>
             )}
             <div>
               <h2 className={label}>Questions</h2>
-              <div role="group" aria-label="Questions" className="flex gap-1.5">{[10, 20, 40].map((n) => <button key={n} aria-pressed={s.length === n} onClick={() => save({ length: n })} className="chip !w-11 !px-0">{n}</button>)}</div>
+              <div role="group" aria-label="Questions" className="flex gap-1.5">{[10, 20, 40].map((n) => <button key={n} aria-pressed={s.length === n} onClick={() => save({ length: n })} className="chip !w-10 !px-0">{n}</button>)}</div>
             </div>
           </div>
 
-          <div className="h-px bg-border -mx-4" />
-
-          <div className="flex flex-col gap-1">
-            {s.mode !== "interval" && <Toggle on={s.hints} onClick={() => save({ hints: !s.hints })} title="Show the rooms" sub="Notes at frets 0, 3, 5, 7, 9 and 12 stay on the neck" />}
-            {s.mode !== "mic" && <Toggle on={s.sound} onClick={() => save({ sound: !s.sound })} title="Hear each answer" sub="An acoustic guitar plays the note" icon={s.sound ? <SpeakerHighIcon className="size-5" /> : <SpeakerSlashIcon className="size-5" />} />}
-            {s.mode === "mic" && <p className="text-sm text-muted-foreground leading-relaxed">Play the marked fret, the exact pitch: the same note an octave away doesn&apos;t count. Works best with an acoustic or an amp in the room; tune up first.</p>}
-          </div>
+          {s.mode === "mic" ? (
+            <p className="text-xs text-muted-foreground leading-relaxed">Play the exact pitch shown: an octave away doesn&apos;t count. Tune up first.</p>
+          ) : (
+            <div className="flex gap-2">
+              {s.mode !== "interval" && <Toggle on={s.hints} onClick={() => save({ hints: !s.hints })} title="Landmarks" />}
+              <Toggle on={s.sound} onClick={() => save({ sound: !s.sound })} title="Guitar sound" />
+            </div>
+          )}
         </section>
-
-        <Link href="/palace" className="press flex items-center gap-3 p-3 pr-4 rounded-[20px] sheet">
-          <span className="flex -space-x-1">
-            {CAST.map((c) => <span key={c.letter} className="size-7 rounded-full grid place-items-center text-xs font-bold ring-2 ring-card" style={{ background: c.color, color: c.ink }}>{c.letter}</span>)}
-          </span>
-          <span className="text-sm leading-tight"><b>Memory palace</b><span className="block text-muted-foreground text-xs">The colours and the rooms of the neck</span></span>
-          <ArrowRightIcon className="size-4 ml-auto text-muted-foreground" />
-        </Link>
       </div>
 
       {/* the action bar floats at the bottom in thumb reach, like Shreddy's transport */}
       <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] bg-card/80 backdrop-blur-2xl backdrop-saturate-150 border border-foreground/10 shadow-2xl shadow-black/20">
-        <button onClick={onStart} disabled={empty} aria-label="Start" className="press w-full h-[58px] rounded-full bg-primary text-primary-foreground text-[17px] font-semibold flex items-center justify-between pl-7 pr-5 disabled:bg-muted disabled:text-muted-foreground">
-          <span>Start · {MODES.find((m) => m.id === s.mode)!.label}</span>
+        <button onClick={onStart} disabled={empty} aria-label="Start" className="press w-full h-[56px] rounded-full bg-primary text-primary-foreground text-[17px] font-semibold flex items-center justify-between pl-7 pr-5 disabled:bg-muted disabled:text-muted-foreground">
+          <span>Start · {mode.label}</span>
           <ArrowRightIcon className="size-5" weight="bold" />
         </button>
       </div>
@@ -470,13 +456,13 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
   );
 }
 
-function Toggle({ on, onClick, title, sub, icon }: { on: boolean; onClick: () => void; title: string; sub: string; icon?: React.ReactNode }) {
+/** A switch with its name inside, half a row wide. */
+function Toggle({ on, onClick, title }: { on: boolean; onClick: () => void; title: string }) {
   return (
-    <button role="switch" aria-checked={on} onClick={onClick} className="flex items-center gap-3 py-2 text-left">
-      {icon && <span className="text-muted-foreground">{icon}</span>}
-      <span className="flex-1 min-w-0"><span className="block font-semibold text-[15px]">{title}</span><span className="block text-xs text-muted-foreground">{sub}</span></span>
-      <span className={`w-12 h-7 rounded-full p-0.5 transition-colors shrink-0 ${on ? "bg-[var(--ok)]" : "bg-[var(--line-2)]"}`}>
-        <span className={`block size-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
+    <button role="switch" aria-checked={on} onClick={onClick} className="press flex-1 h-11 rounded-full bg-muted pl-4 pr-1.5 flex items-center justify-between gap-2 text-sm font-semibold">
+      {title}
+      <span className={`w-11 h-8 rounded-full p-0.5 transition-colors shrink-0 ${on ? "bg-[var(--ok)]" : "bg-[var(--line-2)]"}`}>
+        <span className={`block size-7 rounded-full bg-white shadow transition-transform ${on ? "translate-x-3" : ""}`} />
       </span>
     </button>
   );

@@ -46,9 +46,9 @@ test("interval choices: k distinct options, the right one included, from the all
     }
 });
 
-test("room hooks count from the nearest room on the string", () => {
+test("hooks count from the nearest landmark on the string", () => {
   assert.equal(roomHook({ string: 6, fret: 1 }), "1 fret above E at the nut.");
-  assert.equal(roomHook({ string: 5, fret: 7 }), "E lives in the fret-7 room of string 5.");
-  assert.equal(roomHook({ string: 6, fret: 10 }), "2 frets below E at the fret-12 room.");
-  assert.match(roomHook({ string: 3, fret: 4 }), /1 fret below C at the fret-5 room/);
+  assert.equal(roomHook({ string: 5, fret: 7 }), "E is on the fret-7 dot of string 5.");
+  assert.equal(roomHook({ string: 6, fret: 10 }), "2 frets below E at fret 12.");
+  assert.match(roomHook({ string: 3, fret: 4 }), /1 fret below C at fret 5/);
 });
