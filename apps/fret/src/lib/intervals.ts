@@ -4,7 +4,7 @@
 // same string or one or two strings higher, at most four frets either way —
 // so each question is a shape you actually play. Each interval carries the
 // song most people hear it in (an elaborative-encoding hook, like the
-// creatures for notes).
+// colours for notes).
 
 import { midiAt, pcAt, type Position } from "./fretboard";
 import { weightOf, type History } from "./picker";

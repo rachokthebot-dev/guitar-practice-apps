@@ -21,12 +21,12 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 
 ## Memory devices ("Moonwalking with Einstein")
 
-- Every natural note is a coloured creature (C crab, D dog, E elephant,
-  F frog, G ghost, A astronaut, B butterfly); a sharp/flat is half of each
-  neighbour. Colours show after an answer, never on the question.
+- Every natural note has its own colour, the same everywhere (neck, answer
+  buttons, heatmap); a sharp/flat is half of each neighbour. Colours show
+  after an answer, never on the question.
 - The nut and inlay frets (0, 3, 5, 7, 9, 12) are the rooms of each string.
-  "Show the rooms" puts their creatures on the neck; a miss tells you which
-  room to count from (`src/lib/notes.ts`). The Memory palace page lays it out.
+  "Show the rooms" puts their notes on the neck; a miss tells you which room
+  to count from (`src/lib/notes.ts`). The Memory palace page lays it out.
 - The summary compares your typical time with your last session of the mode.
 
 Every answer is stored (`Attempt`). The next position is picked from your
@@ -50,8 +50,12 @@ recording fails to load.
 - `src/lib/picker.ts` — adaptive position choice and answer choices.
 - `src/lib/fretboard.ts` — notes on the neck, scope presets.
 - `src/lib/intervals.ts` — interval shapes, picker and answer choices.
-- `src/components/Fretboard.tsx` — one neck, drawn vertically on phones
-  (nut on top, low E on the left) and horizontally from 640 px up.
+- `src/components/Fretboard.tsx` — one horizontal neck (string 1 on top,
+  like tab); phones get wider string spacing and larger text.
+
+The look follows the music-apps house style (elayadesign/ai-design-skills,
+as in Shreddy): the shared theme, nothing under 12px, pressed states, and
+the answers in a floating bar at the bottom.
 - `npm test` — detector checked at every string and fret 0–15 (synthesized
   plucks, 44.1 and 48 kHz, three timbres) and the picker's behaviour.
 

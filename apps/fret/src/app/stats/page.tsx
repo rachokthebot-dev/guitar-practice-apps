@@ -53,7 +53,7 @@ export default async function StatsPage() {
       <div className="flex-1 w-full max-w-3xl mx-auto px-4 lg:px-8 py-4 lg:py-6 space-y-6">
         <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">Heatmap</h1>
+          <h1 className="text-[40px] leading-none font-bold tracking-tight">Heatmap</h1>
           <p className="text-muted-foreground mt-1">Your typical time on each position, from your last 8 answers there across all sessions and modes. The darker it is, the more practice it gets.</p>
         </section>
 
@@ -63,7 +63,7 @@ export default async function StatsPage() {
           <Tile label="Answers" value={String(total)} />
         </section>
 
-        <section className="p-3 sm:p-5 rounded-3xl bg-card border border-border">
+        <section className="p-3 sm:p-5 rounded-[28px] sheet">
           <Fretboard maxFret={12} heat={heat} ariaLabel="Heatmap of typical answer time per string and fret; the table below lists the slowest positions" />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-muted-foreground">
             {RAMP.map((b) => <span key={b.label} className="inline-flex items-center gap-1.5"><span className="size-3 rounded" style={{ background: b.fill }} />{b.label}</span>)}
@@ -76,7 +76,7 @@ export default async function StatsPage() {
         </section>
 
         {intervals.some((x) => x.st.n) && (
-          <section className="p-5 rounded-3xl bg-card border border-border">
+          <section className="p-5 rounded-[28px] sheet">
             <h2 className="font-semibold">Intervals</h2>
             <p className="text-xs text-muted-foreground mt-0.5">Typical time and how many of your last answers were right, per interval.</p>
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-3">
@@ -95,10 +95,10 @@ export default async function StatsPage() {
         )}
 
         {worst.length > 0 && (
-          <section className="p-5 rounded-3xl bg-card border border-border">
+          <section className="p-5 rounded-[28px] sheet">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold">Slowest and most missed</h2>
-              <Link href="/?preset=weak" className="h-10 px-4 rounded-full bg-red-500 text-white text-sm font-semibold grid place-items-center shrink-0">Review weak spots</Link>
+              <Link href="/?preset=weak" className="press h-10 px-4 rounded-full bg-foreground text-background text-sm font-semibold grid place-items-center shrink-0">Review weak spots</Link>
             </div>
             <table className="mt-3 w-full text-sm">
               <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 font-medium">Position</th><th className="font-medium">Note</th><th className="font-medium text-right">Right</th><th className="font-medium text-right">Typical</th></tr></thead>
@@ -121,14 +121,16 @@ export default async function StatsPage() {
           {sessions.length === 0 ? (
             <p className="text-muted-foreground">No sessions yet. <Link href="/" className="text-primary font-semibold">Start one →</Link></p>
           ) : (
-            <ul className="space-y-2">
-              {sessions.slice(0, 20).map((x) => (
-                <li key={x.id} className="p-3 rounded-2xl bg-card border border-border flex items-center justify-between gap-3 text-sm">
-                  <span>{new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {MODE_LABEL[x.mode] ?? x.mode}</span>
-                  <span className="tabular-nums text-muted-foreground">{x.right}/{x.n} right · {x.medianMs === null ? "—" : `${fmt(x.medianMs)} s`}</span>
-                </li>
-              ))}
-            </ul>
+            // one card of rows; the latest few show, the rest fold away (a long list is a lot of scrolling on a phone)
+            <div className="sheet rounded-[20px] px-4">
+              <ul className="divide-y divide-border">{sessions.slice(0, 6).map((x) => <SessionRow key={x.id} x={x} />)}</ul>
+              {sessions.length > 6 && (
+                <details className="group border-t border-border">
+                  <summary className="py-3 text-sm font-semibold cursor-pointer list-none text-center text-muted-foreground group-open:hidden">Show all {Math.min(sessions.length, 50)} sessions</summary>
+                  <ul className="divide-y divide-border">{sessions.slice(6, 50).map((x) => <SessionRow key={x.id} x={x} />)}</ul>
+                </details>
+              )}
+            </div>
           )}
         </section>
       </div>
@@ -136,10 +138,19 @@ export default async function StatsPage() {
   );
 }
 
+function SessionRow({ x }: { x: { at: string; mode: string; right: number; n: number; medianMs: number | null } }) {
+  return (
+    <li className="py-3 flex items-center justify-between gap-3 text-sm">
+      <span><span className="text-muted-foreground">{new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span> · {MODE_LABEL[x.mode] ?? x.mode}</span>
+      <span className="tabular-nums text-muted-foreground">{x.right}/{x.n} right · {x.medianMs === null ? "—" : `${fmt(x.medianMs)} s`}</span>
+    </li>
+  );
+}
+
 function Tile({ label, value, good }: { label: string; value: string; good?: boolean }) {
   return (
-    <div className="p-4 rounded-3xl bg-card border border-border text-center">
-      <div className={`text-2xl font-semibold tabular-nums ${good ? "text-emerald-500" : ""}`}>{value}</div>
+    <div className="p-4 rounded-[28px] sheet text-center">
+      <div className={`text-[28px] leading-none font-bold tabular-nums ${good ? "text-[var(--ok)]" : ""}`}>{value}</div>
       <div className="text-xs text-muted-foreground mt-1">{label}</div>
     </div>
   );

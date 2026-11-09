@@ -6,6 +6,54 @@
 @source "../../../../packages/ui/src";
 @source "../../../../packages/shared/src";
 
+/*
+ * The music-apps house style (elayadesign/ai-design-skills, as in Shreddy):
+ * the shared theme's colours, Geist, nothing under 12px, pressed states,
+ * and controls in a floating bar at the bottom.
+ */
+:root {
+  --ok: #157f45;
+  --miss: #c8371d;
+  --line-2: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dark {
+  --ok: #2f9e5f;
+  --miss: #e0533a;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+/* a card surface: dark mode reads by tone, light mode by a hairline */
+.sheet {
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+/* pill chip: hairline ring off, solid ink on */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  font-weight: 600;
+  font-size: 14.5px;
+  transition: box-shadow 0.2s, background 0.2s, transform 0.15s var(--ease-out);
+  user-select: none;
+}
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.press { transition: transform 0.16s var(--ease-out); }
+.press:active:not(:disabled) { transform: scale(0.965); }
+
 /* Chart roles (dataviz reference palette, slot 1), light and dark. */
 .viz {
   --viz-surface: var(--card);

@@ -5,29 +5,29 @@ import { looksOf } from "@/lib/notes";
 
 /**
  * ask: the question ("?"). right / wrong: an answer, rung green or red.
- * hint: a memory-palace creature. root: the interval's root. note: a plain note (the palace page).
+ * hint: a memory-palace room. root: the interval's root. note: a plain note (the palace page).
  * pc colours the marker by note; leave it off where the colour would give the answer away.
  */
-export interface Marker { pos: Position; label?: string; tone: "ask" | "right" | "wrong" | "hint" | "root" | "note"; pc?: number; emoji?: string }
+export interface Marker { pos: Position; label?: string; tone: "ask" | "right" | "wrong" | "hint" | "root" | "note"; pc?: number }
 export interface HeatCell { fill: string; text?: string; ink?: string; title: string; missed?: boolean }
 
 const INLAYS = [3, 5, 7, 9, 15];
 
-// Two layouts of the same neck. Coordinates are worked out along the neck
-// (u: label, open strings, frets) and across it (v: strings), then mapped:
-// horizontal draws u → x like tab (string 1 on top), vertical draws u → y
-// for a phone held upright (nut at the top, low E on the left, as a guitar
-// looks when you face it).
-interface Geo { vertical: boolean; label: number; open: number; fret: number; end: number; sg: number; v0: number; fretLabelV: number; acrossLen: number; r: number; font: number }
-const HORIZONTAL: Geo = { vertical: false, label: 16, open: 30, fret: 346 / 12, end: 8, sg: 26, v0: 14, fretLabelV: 14 + 5 * 26 + 28, acrossLen: 14 + 5 * 26 + 34, r: 11, font: 11 };
-const VERTICAL: Geo = { vertical: true, label: 18, open: 34, fret: 36, end: 8, sg: 48, v0: 52, fretLabelV: 13, acrossLen: 52 + 5 * 48 + 22, r: 14, font: 13 };
+// Coordinates are worked out along the neck (u: label, open strings, frets)
+// and across it (v: strings), then mapped: horizontal draws u → x like tab,
+// string 1 on top; vertical would draw u → y.
+interface Geo { vertical: boolean; label: number; open: number; fret: number; end: number; sg: number; v0: number; fretLabelV: number; acrossLen: number; r: number; font: number; heatFont: number }
+const HORIZONTAL: Geo = { vertical: false, label: 16, open: 30, fret: 346 / 12, end: 8, sg: 26, v0: 14, fretLabelV: 14 + 5 * 26 + 28, acrossLen: 14 + 5 * 26 + 34, r: 11, font: 11, heatFont: 9.5 };
+// phones: the same neck with the strings further apart, so the markers are bigger to read and tap
+// and the text larger: a phone draws this 400-wide neck at about 370px, and nothing should end up under ~12px
+const PHONE: Geo = { ...HORIZONTAL, sg: 38, fretLabelV: 14 + 5 * 38 + 28, acrossLen: 14 + 5 * 38 + 34, r: 12.5, font: 13.5, heatFont: 12.5 };
 
 /**
  * The neck. Strings are labelled by number, not letter: a letter beside the
  * open string would give away frets 0 and 12. The same drawing serves the
  * drill (a "?" marker), find-the-fret taps (one string live, the whole fret
- * is the target), intervals, the memory palace and the heatmap. Phones get
- * the vertical neck, wider screens the horizontal one.
+ * is the target), intervals, the memory palace and the heatmap. Always
+ * horizontal, like tab; phones get the strings further apart.
  */
 export function Fretboard(props: {
   maxFret?: number;
@@ -37,10 +37,11 @@ export function Fretboard(props: {
   heat?: Record<string, HeatCell>;
   ariaLabel: string;
 }) {
+  const size = "w-full h-auto";
   return (
     <>
-      <Neck {...props} g={VERTICAL} className="sm:hidden w-full h-auto max-h-[56svh]" />
-      <Neck {...props} g={HORIZONTAL} className="hidden sm:block w-full h-auto" />
+      <Neck {...props} g={PHONE} className={`sm:hidden ${size}`} />
+      <Neck {...props} g={HORIZONTAL} className={`hidden sm:block ${size}`} />
     </>
   );
 }
@@ -91,7 +92,7 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, ariaLabel, 
           <g key={`${s}:${f}`}>
             <title>{h.title}</title>
             <rect {...box(along(f) - cellU / 2, across(s) - cellV / 2, cellU, cellV)} rx={5} fill={h.fill} stroke={h.missed ? "#e03131" : "var(--card)"} strokeWidth={h.missed ? 2.5 : 1} />
-            {h.text && <text x={c.x} y={c.y + 3.5} textAnchor="middle" fontSize={g.vertical ? 11 : 9.5} fontWeight={600} fill={h.ink ?? "#fff"}>{h.text}</text>}
+            {h.text && <text x={c.x} y={c.y + 3.5} textAnchor="middle" fontSize={g.heatFont} fontWeight={600} fill={h.ink ?? "#fff"}>{h.text}</text>}
           </g>
         );
       }))}
@@ -112,7 +113,6 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, ariaLabel, 
             {looks?.length === 2 && <path d={`M ${x} ${y - r} A ${r} ${r} 0 0 1 ${x} ${y + r} Z`} fill={looks[1].color} />}
             {m.tone === "root" && <circle cx={x} cy={y} r={r - 3} fill="none" stroke="#fff" strokeWidth={1.5} strokeDasharray="3 2" />}
             <text x={x} y={y + (label.length > 2 ? 3 : 4.5)} textAnchor="middle" fontSize={label.length > 2 ? g.font - 3.5 : g.font} fontWeight={700} fill={ink} style={looks?.length === 2 ? { paintOrder: "stroke", stroke: "#0006", strokeWidth: 2 } : undefined}>{label}</text>
-            {m.emoji && <text x={x + r * 0.95} y={y - r * 0.45} textAnchor="middle" fontSize={g.vertical ? 13 : 10}>{m.emoji}</text>}
           </g>
         );
       })}
