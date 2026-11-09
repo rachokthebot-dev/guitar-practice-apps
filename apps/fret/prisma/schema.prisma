@@ -14,11 +14,13 @@ model Attempt {
   createdAt DateTime @default(now())
   sessionId String
   /// "name" (see a position, pick its note), "find" (see a note, tap its
-  /// fret), "mic" (see a position, play it on the guitar)
+  /// fret), "mic" (see a position, play it on the guitar), "interval" (see
+  /// a root and a second fret, name the interval)
   mode      String
-  string    Int // 1 = high E … 6 = low E
+  string    Int // 1 = high E … 6 = low E; for "interval", the second note
   fret      Int // 0 = open
-  note      String // the right answer, e.g. "C" or "F♯"
+  note      String // the note at string/fret, e.g. "C" or "F♯/G♭"
+  interval  Int? // "interval" only: semitones above the root, the right answer
   correct   Boolean
   ms        Int // from question shown to answer given
 

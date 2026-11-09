@@ -1,0 +1,54 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { IN_KEY, INTERVALS, intervalChoices, intervalKey, intervalPairs, pickInterval } from "./intervals";
+import { midiAt, pcAt } from "./fretboard";
+import { roomHook } from "./notes";
+
+const all = INTERVALS.map((i) => i.semis);
+
+test("every interval is reachable from every root, as a shape within reach", () => {
+  for (let pc = 0; pc < 12; pc++) {
+    const pairs = intervalPairs(pc, all);
+    assert.deepEqual([...new Set(pairs.map((p) => p.semis))].sort((a, b) => a - b), all, `root ${pc}`);
+    for (const p of pairs) {
+      assert.equal(pcAt(p.root), pc);
+      assert.equal(midiAt(p.target) - midiAt(p.root), p.semis);
+      assert.ok(p.target.string <= p.root.string && p.root.string - p.target.string <= 2);
+      assert.ok(Math.abs(p.target.fret - p.root.fret) <= 4 && p.target.fret >= 0 && p.target.fret <= 12);
+    }
+  }
+});
+
+test("in-key mode only asks the intervals of the major scale", () => {
+  assert.ok(intervalPairs(9, IN_KEY).every((p) => IN_KEY.includes(p.semis)));
+});
+
+test("weak intervals come up more often, and never twice in a row", () => {
+  const pairs = intervalPairs(0, all), miss = { correct: false, ms: 3000 }, ok = { correct: true, ms: 500 };
+  const h = Object.fromEntries(all.map((s) => [intervalKey(s), s === 6 ? [miss, miss, miss] : [ok, ok, ok]]));
+  let last: number | null = null, tt = 0;
+  for (let i = 0; i < 600; i++) {
+    const q = pickInterval(pairs, h, last);
+    assert.notEqual(q.semis, last);
+    if (q.semis === 6) tt++;
+    last = q.semis;
+  }
+  assert.ok(tt > 150, `tritone asked ${tt}/600`);
+});
+
+test("interval choices: k distinct options, the right one included, from the allowed set", () => {
+  for (const k of [2, 3, 4])
+    for (const s of IN_KEY) {
+      const c = intervalChoices(s, k, IN_KEY);
+      assert.equal(c.length, k);
+      assert.equal(new Set(c).size, k);
+      assert.ok(c.includes(s) && c.every((x) => IN_KEY.includes(x)));
+    }
+});
+
+test("room hooks count from the nearest room on the string", () => {
+  assert.equal(roomHook({ string: 6, fret: 1 }), "1 fret above 🐘 E at the nut.");
+  assert.equal(roomHook({ string: 5, fret: 7 }), "🐘 E lives in the fret-7 room of string 5.");
+  assert.equal(roomHook({ string: 6, fret: 10 }), "2 frets below 🐘 E at the fret-12 room.");
+  assert.match(roomHook({ string: 3, fret: 4 }), /1 fret below 🦀 C at the fret-5 room/);
+});

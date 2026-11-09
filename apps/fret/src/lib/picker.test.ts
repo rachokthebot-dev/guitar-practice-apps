@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choicesFor, pickNext, statOf, weightOf, type History } from "./picker";
-import { nameAt, positionsIn, PRESETS } from "./fretboard";
+import { choicesFor, pickNext, statOf, weakPositions, weightOf, type History } from "./picker";
+import { nameAt, positionsIn, posKey, PRESETS } from "./fretboard";
 
 function seeded(seed: number) {
   let s = seed;
@@ -69,4 +69,11 @@ test("choices: the right note plus near misses, no duplicates, in note order", (
       if (!acc) assert.ok(c.every((n) => !n.includes("♯")), c.join(","));
     }
   }
+});
+
+test("weak spots: missed or slow positions, never mastered or unseen ones", () => {
+  const ok = { correct: true, ms: 600 }, slow = { correct: true, ms: 2500 }, miss = { correct: false, ms: 900 };
+  const h = { "6:1": [ok, ok, ok], "6:3": [ok, miss, ok], "5:2": [slow, slow, slow], "4:0": [ok, ok] };
+  const w = weakPositions(h).map(posKey).sort();
+  assert.deepEqual(w, ["5:2", "6:3"]);
 });

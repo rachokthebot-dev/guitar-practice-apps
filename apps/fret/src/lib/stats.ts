@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { RECENT, type History } from "@/lib/picker";
+import { intervalKey } from "@/lib/intervals";
 
 export interface SessionSummary { id: string; mode: string; at: string; n: number; right: number; medianMs: number | null }
 
 /**
- * Recent answers per position (for the picker and the heatmap) and a list of
- * past sessions. The heatmap and picker start again from the latest reset;
+ * Recent answers per position (for the picker and the heatmap), per interval
+ * (keyed "i:<semitones>", for the interval picker) and a list of past sessions. The heatmap and picker start again from the latest reset;
  * the session list keeps everything.
  */
 export async function loadStats() {
@@ -15,7 +16,12 @@ export async function loadStats() {
   ]);
   const since = reset?.at ?? null;
   const history: History = {};
-  for (const r of rows) if (!since || r.createdAt > since) (history[`${r.string}:${r.fret}`] ??= []).push({ correct: r.correct, ms: r.ms });
+  for (const r of rows) {
+    if (since && r.createdAt <= since) continue;
+    // an interval answer is about the interval, not about knowing the note at that fret
+    const k = r.mode === "interval" ? intervalKey(r.interval ?? 0) : `${r.string}:${r.fret}`;
+    (history[k] ??= []).push({ correct: r.correct, ms: r.ms });
+  }
   for (const k in history) history[k] = history[k].slice(-RECENT);
 
   const bySession = new Map<string, typeof rows>();

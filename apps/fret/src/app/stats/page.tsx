@@ -3,8 +3,10 @@ import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/Shell";
 import { Fretboard, type HeatCell } from "@/components/Fretboard";
 import { ResetHeatmap } from "@/components/ResetHeatmap";
+import { NoteChip } from "@/components/Trainer";
+import { INTERVALS, intervalKey } from "@/lib/intervals";
 import { loadStats } from "@/lib/stats";
-import { nameAt, type Position } from "@/lib/fretboard";
+import { nameAt, pcAt, type Position } from "@/lib/fretboard";
 import { statOf, TARGET_MS } from "@/lib/picker";
 
 export const dynamic = "force-dynamic";
@@ -16,8 +18,10 @@ const RAMP = [
   { max: 3000, fill: "#de6c3c", ink: "#ffffff", label: "2–3 s" },
   { max: Infinity, fill: "#a63c16", ink: "#ffffff", label: "over 3 s" },
 ];
-const UNSEEN = "color-mix(in oklab, var(--muted-foreground) 18%, transparent)";
+// opaque, so the dark wood behind an unasked cell does not read as "slow"
+const UNSEEN = "color-mix(in oklab, var(--muted-foreground) 18%, var(--card))";
 const fmt = (ms: number) => (ms / 1000).toFixed(1);
+const MODE_LABEL: Record<string, string> = { name: "Name it", find: "Find it", mic: "Play it", interval: "Intervals" };
 
 export default async function StatsPage() {
   const { history, sessions, total, resetAt } = await loadStats();
@@ -41,6 +45,7 @@ export default async function StatsPage() {
   const mastered = rows.filter((r) => r.mastered).length;
   const meds = rows.map((r) => r.med).filter((m): m is number => m !== null).sort((a, b) => a - b);
   const typical = meds.length ? meds[meds.length >> 1] : null;
+  const intervals = INTERVALS.map((iv) => ({ iv, st: statOf(history[intervalKey(iv.semis)]) }));
   const worst = [...rows].sort((a, b) => (a.acc - b.acc) || ((b.med ?? 1e9) - (a.med ?? 1e9))).slice(0, 8);
 
   return (
@@ -70,16 +75,38 @@ export default async function StatsPage() {
           <div className="mt-4"><ResetHeatmap resetAt={resetAt} /></div>
         </section>
 
+        {intervals.some((x) => x.st.n) && (
+          <section className="p-5 rounded-3xl bg-card border border-border">
+            <h2 className="font-semibold">Intervals</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">Typical time and how many of your last answers were right, per interval.</p>
+            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-3">
+              {intervals.map(({ iv, st }) => {
+                const band = st.medianMs === null ? null : RAMP.find((b) => st.medianMs! <= b.max)!;
+                return (
+                  <div key={iv.semis} title={`${iv.name} · ${iv.song}`} className={`rounded-2xl p-2 text-center ${st.n && st.accuracy < 1 ? "ring-2 ring-[#e03131]" : ""}`} style={{ background: st.n ? (band?.fill ?? RAMP[3].fill) : UNSEEN, color: band?.ink ?? (st.n ? RAMP[3].ink : undefined) }}>
+                    <div className="font-bold">{iv.short}</div>
+                    <div className="text-[11px] tabular-nums opacity-90">{!st.n ? "—" : st.medianMs === null ? "✕" : `${fmt(st.medianMs)} s`}</div>
+                    {st.n > 0 && <div className="text-[10px] tabular-nums opacity-80">{Math.round(st.accuracy * 100)}%</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {worst.length > 0 && (
           <section className="p-5 rounded-3xl bg-card border border-border">
-            <h2 className="font-semibold">Slowest and most missed</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-semibold">Slowest and most missed</h2>
+              <Link href="/?preset=weak" className="h-10 px-4 rounded-full bg-red-500 text-white text-sm font-semibold grid place-items-center shrink-0">Review weak spots</Link>
+            </div>
             <table className="mt-3 w-full text-sm">
               <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 font-medium">Position</th><th className="font-medium">Note</th><th className="font-medium text-right">Right</th><th className="font-medium text-right">Typical</th></tr></thead>
               <tbody>
                 {worst.map((r) => (
                   <tr key={`${r.pos.string}:${r.pos.fret}`} className="border-t border-border/60">
                     <td className="py-1.5">String {r.pos.string}, fret {r.pos.fret}</td>
-                    <td className="font-semibold">{nameAt(r.pos)}</td>
+                    <td><NoteChip pc={pcAt(r.pos)} className="text-xs" /></td>
                     <td className={`text-right tabular-nums ${r.acc < 1 ? "text-red-500" : ""}`}>{Math.round(r.acc * 100)}%</td>
                     <td className="text-right tabular-nums">{r.med === null ? "—" : `${fmt(r.med)} s`}</td>
                   </tr>
@@ -97,7 +124,7 @@ export default async function StatsPage() {
             <ul className="space-y-2">
               {sessions.slice(0, 20).map((x) => (
                 <li key={x.id} className="p-3 rounded-2xl bg-card border border-border flex items-center justify-between gap-3 text-sm">
-                  <span>{new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {x.mode === "name" ? "Name it" : x.mode === "find" ? "Find it" : "Play it"}</span>
+                  <span>{new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {MODE_LABEL[x.mode] ?? x.mode}</span>
                   <span className="tabular-nums text-muted-foreground">{x.right}/{x.n} right · {x.medianMs === null ? "—" : `${fmt(x.medianMs)} s`}</span>
                 </li>
               ))}

@@ -66,3 +66,18 @@ export function choicesFor(p: Position, k: number, accidentals: boolean, rng = M
   // shown in note order, so the buttons do not jump around between questions
   return [right, ...wrong].sort((a, b) => a - b).map((pc) => PC_NAMES[pc]);
 }
+
+/**
+ * "Weak spots": every position you have answered but not mastered — missed
+ * at least once recently, or typically slower than the target. Deliberate
+ * practice is spent where you fail, not where you are already fast.
+ */
+export function weakPositions(history: History, targetMs = TARGET_MS): Position[] {
+  const out: Position[] = [];
+  for (let string = 6; string >= 1; string--)
+    for (let fret = 0; fret <= 12; fret++) {
+      const s = statOf(history[posKey({ string, fret })], targetMs);
+      if (s.n && !s.mastered && (s.accuracy < 1 || s.medianMs === null || s.medianMs > targetMs)) out.push({ string, fret });
+    }
+  return out;
+}

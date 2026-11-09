@@ -11,6 +11,23 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 - **Play it** — a fret is marked; play it on the guitar. The microphone
   checks the exact pitch (octave included). Wrong notes say what was heard
   and the question stays open; 8 seconds is a miss.
+- **Intervals** — pick a key; its root is marked somewhere on the neck with
+  a second note above it (same string or up to two strings higher, within
+  four frets: shapes you play). Name the interval. "In the key" asks only
+  the major-scale intervals. Each interval comes with a song to hear it by;
+  weak intervals come up more often.
+- **Weak spots** (a "Which notes" choice for the first three modes) — only
+  positions you have missed or answered slowly lately, anywhere on the neck.
+
+## Memory devices ("Moonwalking with Einstein")
+
+- Every natural note is a coloured creature (C crab, D dog, E elephant,
+  F frog, G ghost, A astronaut, B butterfly); a sharp/flat is half of each
+  neighbour. Colours show after an answer, never on the question.
+- The nut and inlay frets (0, 3, 5, 7, 9, 12) are the rooms of each string.
+  "Show the rooms" puts their creatures on the neck; a miss tells you which
+  room to count from (`src/lib/notes.ts`). The Memory palace page lays it out.
+- The summary compares your typical time with your last session of the mode.
 
 Every answer is stored (`Attempt`). The next position is picked from your
 last 8 answers on each position: unseen first, then missed and slow ones,
@@ -32,6 +49,9 @@ recording fails to load.
   from the last question cannot answer).
 - `src/lib/picker.ts` — adaptive position choice and answer choices.
 - `src/lib/fretboard.ts` — notes on the neck, scope presets.
+- `src/lib/intervals.ts` — interval shapes, picker and answer choices.
+- `src/components/Fretboard.tsx` — one neck, drawn vertically on phones
+  (nut on top, low E on the left) and horizontally from 640 px up.
 - `npm test` — detector checked at every string and fret 0–15 (synthesized
   plucks, 44.1 and 48 kHz, three timbres) and the picker's behaviour.
 
