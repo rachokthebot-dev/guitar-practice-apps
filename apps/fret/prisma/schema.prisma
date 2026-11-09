@@ -25,3 +25,11 @@ model Attempt {
   @@index([string, fret])
   @@index([sessionId])
 }
+
+/// "Reset heatmap": the heatmap and the question picker count only answers
+/// given after the latest reset. Nothing is deleted — session history keeps
+/// every answer, and deleting the latest row undoes the reset.
+model Reset {
+  id String   @id @default(cuid())
+  at DateTime @default(now())
+}

@@ -3,11 +3,19 @@ import { RECENT, type History } from "@/lib/picker";
 
 export interface SessionSummary { id: string; mode: string; at: string; n: number; right: number; medianMs: number | null }
 
-/** Recent answers per position (for the picker and the heatmap) and a list of past sessions. */
+/**
+ * Recent answers per position (for the picker and the heatmap) and a list of
+ * past sessions. The heatmap and picker start again from the latest reset;
+ * the session list keeps everything.
+ */
 export async function loadStats() {
-  const rows = await prisma.attempt.findMany({ orderBy: { createdAt: "asc" } });
+  const [rows, reset] = await Promise.all([
+    prisma.attempt.findMany({ orderBy: { createdAt: "asc" } }),
+    prisma.reset.findFirst({ orderBy: { at: "desc" } }),
+  ]);
+  const since = reset?.at ?? null;
   const history: History = {};
-  for (const r of rows) (history[`${r.string}:${r.fret}`] ??= []).push({ correct: r.correct, ms: r.ms });
+  for (const r of rows) if (!since || r.createdAt > since) (history[`${r.string}:${r.fret}`] ??= []).push({ correct: r.correct, ms: r.ms });
   for (const k in history) history[k] = history[k].slice(-RECENT);
 
   const bySession = new Map<string, typeof rows>();
@@ -19,5 +27,6 @@ export async function loadStats() {
       medianMs: right.length ? right[right.length >> 1] : null,
     };
   }).reverse();
-  return { history, sessions, total: rows.length };
+  const counted = since ? rows.filter((r) => r.createdAt > since).length : rows.length;
+  return { history, sessions, total: counted, resetAt: since ? since.toISOString() : null };
 }

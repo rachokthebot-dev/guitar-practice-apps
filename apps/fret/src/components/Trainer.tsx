@@ -7,7 +7,7 @@ import { ArrowRightIcon, MicrophoneIcon, SpeakerHighIcon, SpeakerSlashIcon, XIco
 import { Fretboard, type Marker } from "./Fretboard";
 import { PC_NAMES, PRESETS, midiAt, mod12, nameAt, pcAt, positionsIn, posKey, type Position, type Scope } from "@/lib/fretboard";
 import { choicesFor, pickNext, TARGET_MS, type History } from "@/lib/picker";
-import { pluck } from "@/lib/sound";
+import { pluck, preloadGuitar } from "@/lib/sound";
 import { useMic, type Heard } from "@/lib/useMic";
 
 type Mode = "name" | "find" | "mic";
@@ -67,6 +67,7 @@ export function Trainer() {
   }, [pool, s.mode, s.choices, s.accidentals]);
 
   const start = async () => {
+    if (s.sound && s.mode !== "mic") preloadGuitar(); // inside the tap, so iOS lets audio start
     try { history.current = (await (await fetch("/api/stats")).json()).history ?? {}; } catch { history.current = {}; }
     session.current = newId();
     recent.current = [];
@@ -275,7 +276,7 @@ function Setup({ s, save, poolSize, onStart }: { s: Settings; save: (p: Partial<
         <button aria-pressed={s.hints} onClick={() => save({ hints: !s.hints })} className={chip(s.hints)}>Landmarks (frets 0, 5, 7, 12)</button>
         {s.mode !== "mic" && (
           <button aria-pressed={s.sound} onClick={() => save({ sound: !s.sound })} className={`${chip(s.sound)} inline-flex items-center gap-1.5`}>
-            {s.sound ? <SpeakerHighIcon className="size-4" /> : <SpeakerSlashIcon className="size-4" />} Hear each answer
+            {s.sound ? <SpeakerHighIcon className="size-4" /> : <SpeakerSlashIcon className="size-4" />} Hear each answer (acoustic guitar)
           </button>
         )}
       </section>

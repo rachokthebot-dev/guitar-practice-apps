@@ -15,7 +15,15 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 Every answer is stored (`Attempt`). The next position is picked from your
 last 8 answers on each position: unseen first, then missed and slow ones,
 mastered ones (three right in a row, typically under 1 s) rarely. The
-Heatmap page shows typical time per position, recent misses outlined.
+Heatmap page shows typical time per position, recent misses outlined —
+across all sessions and modes. **Reset heatmap** starts it (and the picker)
+from scratch without deleting anything: a `Reset` row marks the moment,
+session history keeps every answer, and Undo deletes the row.
+
+Answers play recorded acoustic guitar (`public/samples/guitar-acoustic/`,
+one note per semitone D2–D5, CC BY 3.0 — see `CREDITS.txt`); notes above D5
+play the nearest recording sped up, and a plain tone stands in if a
+recording fails to load.
 
 ## Code
 

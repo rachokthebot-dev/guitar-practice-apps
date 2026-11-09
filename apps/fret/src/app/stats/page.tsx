@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/Shell";
 import { Fretboard, type HeatCell } from "@/components/Fretboard";
+import { ResetHeatmap } from "@/components/ResetHeatmap";
 import { loadStats } from "@/lib/stats";
 import { nameAt, type Position } from "@/lib/fretboard";
 import { statOf, TARGET_MS } from "@/lib/picker";
@@ -19,7 +20,7 @@ const UNSEEN = "color-mix(in oklab, var(--muted-foreground) 18%, transparent)";
 const fmt = (ms: number) => (ms / 1000).toFixed(1);
 
 export default async function StatsPage() {
-  const { history, sessions, total } = await loadStats();
+  const { history, sessions, total, resetAt } = await loadStats();
   const heat: Record<string, HeatCell> = {};
   const rows: { pos: Position; n: number; acc: number; med: number | null; mastered: boolean }[] = [];
   for (let string = 1; string <= 6; string++)
@@ -48,7 +49,7 @@ export default async function StatsPage() {
         <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
           <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">Heatmap</h1>
-          <p className="text-muted-foreground mt-1">Your typical time on each position, from your last {8} answers there. The darker it is, the more practice it gets.</p>
+          <p className="text-muted-foreground mt-1">Your typical time on each position, from your last 8 answers there across all sessions and modes. The darker it is, the more practice it gets.</p>
         </section>
 
         <section className="grid grid-cols-3 gap-3">
@@ -66,6 +67,7 @@ export default async function StatsPage() {
             <span className="inline-flex items-center gap-1.5">✕ no right answer yet</span>
           </div>
           {missed.length > 0 && <p className="text-xs text-muted-foreground mt-2">{missed.length} position{missed.length === 1 ? "" : "s"} missed at least once recently.</p>}
+          <div className="mt-4"><ResetHeatmap resetAt={resetAt} /></div>
         </section>
 
         {worst.length > 0 && (
