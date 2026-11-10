@@ -106,6 +106,12 @@
   --glass-btn: rgb(255 255 255 / 0.35);
   --glass-btn-rim: rgb(255 255 255 / 0.9);
   --glass-btn-edge: rgb(255 255 255 / 0.45);
+  /* panels people read from (the sidebar) take a denser tint than bars */
+  --glass-panel-tint: color-mix(in oklab, var(--card) 62%, transparent);
+  /* the soft colour wash behind every page, for the glass to catch */
+  --ambient-1: rgb(62 99 221 / 0.10);
+  --ambient-2: rgb(245 165 36 / 0.10);
+  --ambient-3: rgb(142 78 198 / 0.08);
 }
 
 /* Dark surfaces are flat steps of the same grey (#181818 → #1F1F1F →
@@ -156,6 +162,10 @@
   --glass-btn: rgb(255 255 255 / 0.07);
   --glass-btn-rim: rgb(255 255 255 / 0.22);
   --glass-btn-edge: rgb(255 255 255 / 0.08);
+  --glass-panel-tint: color-mix(in oklab, var(--card) 72%, transparent);
+  --ambient-1: rgb(91 124 250 / 0.13);
+  --ambient-2: rgb(245 165 36 / 0.08);
+  --ambient-3: rgb(142 78 198 / 0.12);
 }
 
 @layer base {
@@ -214,6 +224,22 @@
   background:
     radial-gradient(120% 60% at 30% -10%, var(--glass-glare), transparent 55%),
     linear-gradient(180deg, color-mix(in oklab, var(--glass-glare) 33%, transparent), transparent 40%);
+}
+.glass-panel {
+  --glass-tint: var(--glass-panel-tint);
+}
+/* The page background: a fixed, very soft wash of colour behind everything
+   (cards stay solid), so glass panels and bars have something to show. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 0% 0%, var(--ambient-1), transparent 70%),
+    radial-gradient(55% 45% at 100% 100%, var(--ambient-2), transparent 70%),
+    radial-gradient(50% 40% at 100% 10%, var(--ambient-3), transparent 70%);
 }
 .glass-btn {
   background: var(--glass-btn);

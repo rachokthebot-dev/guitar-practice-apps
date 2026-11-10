@@ -42,11 +42,13 @@ export function AppShell({
   return (
     <DrawerContext.Provider value={{ open, close }}>
       <div className="flex-1 w-full min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-        {drawerOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={close} />}
+        {drawerOpen && <div className="fixed inset-0 z-30 bg-black/20 lg:hidden" onClick={close} />}
+        {/* Liquid Glass: the sidebar floats a little off the edges over the page's colour wash.
+            Content beside it stays on solid cards. */}
         <aside
           className={`${
-            drawerOpen ? "translate-x-0" : "-translate-x-full"
-          } lg:translate-none fixed lg:sticky inset-y-0 lg:top-0 left-0 z-40 w-72 lg:w-auto h-dvh bg-card border-r border-border transition-transform duration-500 ease-spring flex flex-col px-4 pt-6 pb-4`}
+            drawerOpen ? "translate-x-0" : "-translate-x-[calc(100%+1rem)]"
+          } lg:translate-none glass glass-panel fixed lg:sticky top-[max(0.5rem,env(safe-area-inset-top))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-2 lg:top-3 lg:m-3 lg:mr-0 z-40 w-72 lg:w-auto h-auto lg:h-[calc(100dvh-1.5rem)] rounded-[28px] transition-transform duration-500 ease-spring flex flex-col px-4 pt-6 pb-4`}
         >
           <div className="flex items-center justify-between pl-3 mb-6">
             <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
@@ -64,7 +66,7 @@ export function AppShell({
 
 const itemClass = (active: boolean) =>
   `w-full h-11 px-3 rounded-xl flex items-center gap-3 text-base transition-colors active:scale-[0.98] ${
-    active ? "bg-muted text-foreground font-semibold" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+    active ? "bg-foreground/[0.07] text-foreground font-semibold" : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
   }`;
 
 /**
