@@ -409,7 +409,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
             </div>
           ) : (
             <div className="flex flex-col gap-2.5">
-              <h2 className={`${label} !mb-0`}>Which notes</h2>
+              <h2 className={`${label} !mb-0`}>Which frets</h2>
               <div role="group" aria-label="Strings" className="flex gap-1.5">
                 {[6, 5, 4, 3, 2, 1].map((n) => {
                   const on = s.strings.includes(n);

@@ -16,7 +16,7 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
   string, the way a scale is played in one position). Name the interval.
   "In the key" asks only the major-scale intervals. Each interval comes
   with a song to hear it by; weak intervals come up more often.
-- **Which notes**: pick the strings and Naturals or All notes. **Weak** (first
+- **Which frets**: pick the strings and Naturals or All notes. **Weak** (first
   three modes) narrows that to positions you have missed or answered slowly
   lately; the heatmap's Review link opens it on the whole neck.
 
