@@ -165,7 +165,7 @@ export function PracticeControls({
   return (
     <div
       ref={ref}
-      className={`relative rounded-[2rem] bg-card/85 backdrop-blur-2xl border border-border shadow-2xl shadow-black/30 px-2 py-2 flex flex-wrap items-center justify-center gap-1 ${className ?? ""}`}
+      className={`relative rounded-[2rem] glass px-2 py-2 flex flex-wrap items-center justify-center gap-1 ${className ?? ""}`}
     >
       {/* Tempo */}
       <div className="flex items-center">

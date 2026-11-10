@@ -245,8 +245,8 @@ export function Trainer() {
 
       <div className="px-4 pt-3 text-center"><Hook q={q} fb={fb} mode={s.mode} keyPc={s.key} /></div>
 
-      {/* the answers in a floating bar at the bottom, in thumb reach (the music-apps transport style) */}
-      <section className="mt-auto mx-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] p-2 rounded-[2rem] bg-card/80 backdrop-blur-2xl backdrop-saturate-150 border border-foreground/10 shadow-2xl shadow-black/20">
+      {/* the answers in a floating bar at the bottom, in thumb reach (the music-apps transport style, in Liquid Glass) */}
+      <section className="relative mt-auto mx-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] p-2 rounded-[2rem] glass">
 
         {s.mode === "name" && (
           <div className={`grid gap-2 ${q.choices!.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
@@ -258,7 +258,7 @@ export function Trainer() {
                   disabled={!!fb}
                   onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, picked: c }); }}
                   className={`press h-[60px] rounded-[20px] text-[26px] font-bold flex items-center justify-center gap-2.5 transition-colors ${
-                    fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "bg-card shadow-[inset_0_0_0_1.5px_var(--line-2)]"
+                    fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
                   }`}
                 >
                   <span className="size-3 rounded-full shrink-0" style={{ background: noteBg(pc) }} aria-hidden />
@@ -279,7 +279,7 @@ export function Trainer() {
                   disabled={!!fb}
                   onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, pickedSemis: semis }); }}
                   className={`press h-[60px] rounded-[20px] flex flex-col items-center justify-center transition-colors ${
-                    fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "bg-card shadow-[inset_0_0_0_1.5px_var(--line-2)]"
+                    fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
                   }`}
                 >
                   <span className="text-[24px] font-bold leading-none">{iv.short}</span>
@@ -447,7 +447,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
       </div>
 
       {/* the action bar floats at the bottom in thumb reach, like Shreddy's transport */}
-      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] bg-card/80 backdrop-blur-2xl backdrop-saturate-150 border border-foreground/10 shadow-2xl shadow-black/20">
+      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] glass">
         <button onClick={onStart} disabled={empty} aria-label="Start" className="press w-full h-[56px] rounded-full bg-primary text-primary-foreground text-[17px] font-semibold flex items-center justify-between pl-7 pr-5 disabled:bg-muted disabled:text-muted-foreground">
           <span>Start · {mode.label}</span>
           <ArrowRightIcon className="size-5" weight="bold" />
@@ -515,7 +515,7 @@ function Summary({ mode, results, before, onAgain, onSetup, onReview }: { mode: 
           <Link href="/stats" className="press h-12 rounded-full bg-muted font-semibold grid place-items-center">Heatmap</Link>
         </div>
       </div>
-      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] bg-card/80 backdrop-blur-2xl backdrop-saturate-150 border border-foreground/10 shadow-2xl shadow-black/20 flex gap-2">
+      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] glass flex gap-2">
         {mode !== "interval" && !perfect && (
           <button onClick={onReview} aria-label="Review weak spots" className="press h-[58px] px-5 rounded-full shadow-[inset_0_0_0_1.5px_var(--miss)] text-[var(--miss)] font-semibold inline-flex items-center gap-1.5"><TargetIcon className="size-5" weight="bold" /> Review</button>
         )}

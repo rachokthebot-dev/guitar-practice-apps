@@ -1293,7 +1293,7 @@ export default function PracticePage({
             Floats at the bottom of the screen, where thumbs are when the
             iPad sits on a stand. Wraps to two rows on a phone. */}
         <div className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 w-max max-w-[calc(100%-1.5rem)]">
-          <div className="flex flex-wrap items-center justify-center gap-1 p-2 rounded-[2rem] bg-card/80 backdrop-blur-2xl backdrop-saturate-150 border border-foreground/10 shadow-2xl shadow-black/30">
+          <div className="relative flex flex-wrap items-center justify-center gap-1 p-2 rounded-[2rem] glass">
             <TempoSelect
               value={tempo}
               values={TEMPO_VALUES}
