@@ -36,9 +36,19 @@ const newId = () => (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math
 const short = (pc: number) => PC_NAMES[mod12(pc)].split("/")[0];
 const keyName = (pc: number) => PC_NAMES[mod12(pc)].replace("/", " / ");
 
+/** How many answers to offer. 7 is every natural note (or every in-key interval), 12 every note. */
+const CHOICES = [2, 4, 7, 12];
+
 function loadSettings(): Settings {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem("fret.settings") ?? "{}") }; } catch { return DEFAULTS; }
+  try {
+    const s: Settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("fret.settings") ?? "{}") };
+    // a count saved before the choices changed (3) moves to the nearest one offered now
+    if (!CHOICES.includes(s.choices)) s.choices = CHOICES.reduce((a, b) => (Math.abs(b - s.choices) < Math.abs(a - s.choices) ? b : a));
+    return s;
+  } catch { return DEFAULTS; }
 }
+/** Up to 4 answers: big buttons, two across. 7 or 12: smaller ones, four across, so the question still fits a phone. */
+const answerGrid = (n: number) => (n > 4 ? "grid-cols-4" : "grid-cols-2");
 async function fetchKnown(): Promise<Known> {
   try { const j = await (await fetch("/api/stats")).json(); return { history: j.history ?? {}, sessions: j.sessions ?? [] }; } catch { return { history: {}, sessions: [] }; }
 }
@@ -249,7 +259,7 @@ export function Trainer() {
       <section className="relative mt-auto mx-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] p-2 rounded-[2rem] glass">
 
         {s.mode === "name" && (
-          <div className={`grid gap-2 ${q.choices!.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          <div className={`grid gap-2 ${answerGrid(q.choices!.length)}`}>
             {q.choices!.map((c) => {
               const isRight = c === rightName, picked = fb?.picked === c, pc = PC_NAMES.indexOf(c);
               return (
@@ -257,11 +267,11 @@ export function Trainer() {
                   key={c}
                   disabled={!!fb}
                   onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, picked: c }); }}
-                  className={`press h-[60px] rounded-[20px] text-[26px] font-bold flex items-center justify-center gap-2.5 transition-colors ${
+                  className={`press font-bold flex items-center justify-center transition-colors ${q.choices!.length > 4 ? "h-12 rounded-[16px] text-[17px] gap-1.5" : "h-[60px] rounded-[20px] text-[26px] gap-2.5"} ${
                     fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
                   }`}
                 >
-                  <span className="size-3 rounded-full shrink-0" style={{ background: noteBg(pc) }} aria-hidden />
+                  <span className={`rounded-full shrink-0 ${q.choices!.length > 4 ? "size-2" : "size-3"}`} style={{ background: noteBg(pc) }} aria-hidden />
                   {c}
                 </button>
               );
@@ -270,7 +280,7 @@ export function Trainer() {
         )}
 
         {s.mode === "interval" && (
-          <div className={`grid gap-2 ${q.ivChoices!.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          <div className={`grid gap-2 ${answerGrid(q.ivChoices!.length)}`}>
             {q.ivChoices!.map((semis) => {
               const iv = intervalOf(semis), isRight = semis === q.iv!.semis, picked = fb?.pickedSemis === semis;
               return (
@@ -278,12 +288,12 @@ export function Trainer() {
                   key={semis}
                   disabled={!!fb}
                   onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, pickedSemis: semis }); }}
-                  className={`press h-[60px] rounded-[20px] flex flex-col items-center justify-center transition-colors ${
+                  className={`press flex flex-col items-center justify-center transition-colors ${q.ivChoices!.length > 4 ? "h-[52px] rounded-[16px]" : "h-[60px] rounded-[20px]"} ${
                     fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
                   }`}
                 >
-                  <span className="text-[24px] font-bold leading-none">{iv.short}</span>
-                  <span className={`text-xs mt-1 ${fb && (isRight || picked) ? "text-white/85" : "text-muted-foreground"}`}>{iv.name}</span>
+                  <span className={`font-bold leading-none ${q.ivChoices!.length > 4 ? "text-[19px]" : "text-[24px]"}`}>{iv.short}</span>
+                  <span className={`text-xs mt-1 whitespace-nowrap ${fb && (isRight || picked) ? "text-white/85" : "text-muted-foreground"}`}>{iv.name}</span>
                 </button>
               );
             })}
@@ -426,7 +436,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
             {(s.mode === "name" || s.mode === "interval") && (
               <div>
                 <h2 className={label}>Answer choices</h2>
-                <div role="group" aria-label="Answer choices" className="flex gap-1.5">{[2, 3, 4].map((n) => <button key={n} aria-pressed={s.choices === n} onClick={() => save({ choices: n })} className="chip !w-10 !px-0">{n}</button>)}</div>
+                <div role="group" aria-label="Answer choices" className="flex gap-1.5">{CHOICES.map((n) => <button key={n} aria-pressed={s.choices === n} onClick={() => save({ choices: n })} className="chip !w-10 !px-0">{n}</button>)}</div>
               </div>
             )}
             <div>

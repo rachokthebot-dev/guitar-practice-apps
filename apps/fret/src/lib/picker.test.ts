@@ -57,14 +57,16 @@ test("never repeats either of the last two positions", () => {
 
 test("choices: the right note plus near misses, no duplicates, in note order", () => {
   const rng = seeded(5);
-  for (const k of [2, 3, 4]) {
+  for (const k of [2, 4, 7, 12]) {
     for (let i = 0; i < 200; i++) {
       const p = { string: 1 + (i % 6), fret: i % 13 };
       const acc = i % 2 === 0;
       if (!acc && nameAt(p).includes("♯")) continue;
       const c = choicesFor(p, k, acc, rng);
-      assert.equal(c.length, k);
-      assert.equal(new Set(c).size, k);
+      // naturals only have 7 notes to offer, so 12 shows all 7
+      const n = Math.min(k, acc ? 12 : 7);
+      assert.equal(c.length, n);
+      assert.equal(new Set(c).size, n);
       assert.ok(c.includes(nameAt(p)));
       if (!acc) assert.ok(c.every((n) => !n.includes("♯")), c.join(","));
     }

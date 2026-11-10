@@ -37,13 +37,15 @@ test("weak intervals come up more often, and never twice in a row", () => {
 });
 
 test("interval choices: k distinct options, the right one included, from the allowed set", () => {
-  for (const k of [2, 3, 4])
-    for (const s of IN_KEY) {
-      const c = intervalChoices(s, k, IN_KEY);
-      assert.equal(c.length, k);
-      assert.equal(new Set(c).size, k);
-      assert.ok(c.includes(s) && c.every((x) => IN_KEY.includes(x)));
-    }
+  for (const k of [2, 4, 7, 12])
+    for (const set of [IN_KEY, all])
+      for (const s of set) {
+        // in the key there are 7 intervals, so 12 shows all 7
+        const c = intervalChoices(s, k, set), n = Math.min(k, set.length);
+        assert.equal(c.length, n);
+        assert.equal(new Set(c).size, n);
+        assert.ok(c.includes(s) && c.every((x) => set.includes(x)));
+      }
 });
 
 test("hooks count from the nearest landmark on the string", () => {

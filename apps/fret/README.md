@@ -5,7 +5,7 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 
 ## Modes
 
-- **Name it** — a fret is marked; pick its note from 2–4 choices (wrong
+- **Name it** — a fret is marked; pick its note from 2, 4, 7 or 12 choices (wrong
   choices are the notes a fret or two away, the mistakes people make).
 - **Find it** — a note and a string are shown; tap the fret.
 - **Play it** — a fret is marked; play it on the guitar. The microphone
