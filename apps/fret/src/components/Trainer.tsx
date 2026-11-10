@@ -237,8 +237,9 @@ export function Trainer() {
           maxFret={12}
           markers={markers}
           liveString={s.mode === "find" ? q.pos.string : undefined}
+          box={q.iv?.box}
           onTap={s.mode === "find" && !fb ? (p) => answer(pcAt(p) === rightPc, { correct: pcAt(p) === rightPc, tapped: p }) : undefined}
-          ariaLabel={s.mode === "find" ? `Fretboard. Tap the fret of ${rightName} on string ${q.pos.string}.` : q.iv ? `Fretboard with the root ${short(s.key)} on string ${q.iv.root.string}, fret ${q.iv.root.fret} and a second note on string ${q.pos.string}, fret ${q.pos.fret}` : `Fretboard with string ${q.pos.string}, fret ${q.pos.fret} marked`}
+          ariaLabel={s.mode === "find" ? `Fretboard. Tap the fret of ${rightName} on string ${q.pos.string}.` : q.iv ? `Fretboard, the box at frets ${q.iv.box}–${q.iv.box + 3}: the root ${short(s.key)} on string ${q.iv.root.string}, fret ${q.iv.root.fret} and a second note on string ${q.pos.string}, fret ${q.pos.fret}` : `Fretboard with string ${q.pos.string}, fret ${q.pos.fret} marked`}
         />
       </section>
 

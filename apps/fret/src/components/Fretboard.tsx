@@ -35,6 +35,7 @@ export function Fretboard(props: {
   liveString?: number; // find mode: only this string is tappable, the others dim
   onTap?: (p: Position) => void;
   heat?: Record<string, HeatCell>;
+  box?: number; // intervals: shade the four-fret position starting at this fret
   ariaLabel: string;
 }) {
   const size = "w-full h-auto";
@@ -46,7 +47,7 @@ export function Fretboard(props: {
   );
 }
 
-function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, ariaLabel, g, className }: Parameters<typeof Fretboard>[0] & { g: Geo; className: string }) {
+function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, box, ariaLabel, g, className }: Parameters<typeof Fretboard>[0] & { g: Geo; className: string }) {
   const nut = g.label + g.open;
   const alongLen = nut + maxFret * g.fret + g.end;
   const along = (f: number) => (f === 0 ? g.label + g.open / 2 : nut + (f - 0.5) * g.fret); // centre of a fret
@@ -54,7 +55,7 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, ariaLabel, 
   const vFirst = g.v0, vLast = g.v0 + 5 * g.sg;
   // map neck coordinates to the screen
   const xy = (u: number, v: number) => (g.vertical ? { x: v, y: u } : { x: u, y: v });
-  const box = (u: number, v: number, du: number, dv: number) => (g.vertical ? { x: v, y: u, width: dv, height: du } : { x: u, y: v, width: du, height: dv });
+  const rectAt = (u: number, v: number, du: number, dv: number) => (g.vertical ? { x: v, y: u, width: dv, height: du } : { x: u, y: v, width: du, height: dv });
   const line = (u1: number, v1: number, u2: number, v2: number) => { const a = xy(u1, v1), b = xy(u2, v2); return { x1: a.x, y1: a.y, x2: b.x, y2: b.y }; };
   const [W, H] = g.vertical ? [g.acrossLen, alongLen] : [alongLen, g.acrossLen];
   const dim = (s: number) => liveString !== undefined && s !== liveString;
@@ -63,13 +64,18 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, ariaLabel, 
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={`${className} select-none touch-manipulation`} role="img" aria-label={ariaLabel}>
-      <rect {...box(nut, vFirst - 10, alongLen - nut - g.end, vLast - vFirst + 20)} rx={5} className="fill-[#3a2a1e] dark:fill-[#2a1f17]" />
+      <rect {...rectAt(nut, vFirst - 10, alongLen - nut - g.end, vLast - vFirst + 20)} rx={5} className="fill-[#3a2a1e] dark:fill-[#2a1f17]" />
+      {box !== undefined && (() => {
+        // the position: from the nut (open strings included) or the fret wire before `box`, to the wire after box + 3
+        const u0 = box === 0 ? g.label + 2 : nut + (box - 1) * g.fret, u1 = nut + Math.min(maxFret, box + 3) * g.fret;
+        return <rect {...rectAt(u0, vFirst - 13, u1 - u0, vLast - vFirst + 26)} rx={7} fill="#8e4ec6" fillOpacity={0.28} stroke="#b98ae6" strokeWidth={2} />;
+      })()}
       {INLAYS.filter((f) => f <= maxFret).map((f) => <g key={f}>{dot(along(f), (across(3) + across(4)) / 2)}</g>)}
       {maxFret >= 12 && [2, 4].map((s) => <g key={s}>{dot(along(12), (across(s) + across(s + 1)) / 2)}</g>)}
       {Array.from({ length: maxFret }, (_, i) => i + 1).map((f) => (
         <line key={f} {...line(nut + f * g.fret, vFirst - 10, nut + f * g.fret, vLast + 10)} className="stroke-[#a99a86]" strokeWidth={1.4} />
       ))}
-      <rect {...box(nut - 4, vFirst - 10, 5, vLast - vFirst + 20)} className="fill-[#efe6d6]" />
+      <rect {...rectAt(nut - 4, vFirst - 10, 5, vLast - vFirst + 20)} className="fill-[#efe6d6]" />
       {[1, 2, 3, 4, 5, 6].map((s) => {
         const t = xy(g.label / 2, across(s));
         return (
@@ -91,7 +97,7 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, ariaLabel, 
         return (
           <g key={`${s}:${f}`}>
             <title>{h.title}</title>
-            <rect {...box(along(f) - cellU / 2, across(s) - cellV / 2, cellU, cellV)} rx={5} fill={h.fill} stroke={h.missed ? "#e03131" : "var(--card)"} strokeWidth={h.missed ? 2.5 : 1} />
+            <rect {...rectAt(along(f) - cellU / 2, across(s) - cellV / 2, cellU, cellV)} rx={5} fill={h.fill} stroke={h.missed ? "#e03131" : "var(--card)"} strokeWidth={h.missed ? 2.5 : 1} />
             {h.text && <text x={c.x} y={c.y + 3.5} textAnchor="middle" fontSize={g.heatFont} fontWeight={600} fill={h.ink ?? "#fff"}>{h.text}</text>}
           </g>
         );
@@ -121,7 +127,7 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, ariaLabel, 
         // the whole fret is the target: only one string is live, so the other direction is free
         <rect
           key={f}
-          {...box(f === 0 ? 0 : nut + (f - 1) * g.fret, 0, f === 0 ? nut : g.fret, g.acrossLen)}
+          {...rectAt(f === 0 ? 0 : nut + (f - 1) * g.fret, 0, f === 0 ? nut : g.fret, g.acrossLen)}
           fill="transparent"
           className="cursor-pointer"
           onPointerDown={(e) => { e.preventDefault(); onTap({ string: liveString, fret: f }); }}

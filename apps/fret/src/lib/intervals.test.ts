@@ -6,15 +6,15 @@ import { roomHook } from "./notes";
 
 const all = INTERVALS.map((i) => i.semis);
 
-test("every interval is reachable from every root, as a shape within reach", () => {
+test("every interval is reachable from every root, both notes in one four-fret box", () => {
   for (let pc = 0; pc < 12; pc++) {
     const pairs = intervalPairs(pc, all);
     assert.deepEqual([...new Set(pairs.map((p) => p.semis))].sort((a, b) => a - b), all, `root ${pc}`);
     for (const p of pairs) {
       assert.equal(pcAt(p.root), pc);
       assert.equal(midiAt(p.target) - midiAt(p.root), p.semis);
-      assert.ok(p.target.string <= p.root.string && p.root.string - p.target.string <= 2);
-      assert.ok(Math.abs(p.target.fret - p.root.fret) <= 4 && p.target.fret >= 0 && p.target.fret <= 12);
+      for (const f of [p.root.fret, p.target.fret]) assert.ok(f >= p.box && f <= p.box + 3, `fret ${f} outside box ${p.box}–${p.box + 3}`);
+      assert.ok(p.target.fret >= 0 && p.target.fret <= 12 && p.box >= 0 && p.box <= 9);
     }
   }
 });

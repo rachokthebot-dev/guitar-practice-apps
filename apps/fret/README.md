@@ -11,11 +11,11 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 - **Play it** — a fret is marked; play it on the guitar. The microphone
   checks the exact pitch (octave included). Wrong notes say what was heard
   and the question stays open; 8 seconds is a miss.
-- **Intervals** — pick a key; its root is marked somewhere on the neck with
-  a second note above it (same string or up to two strings higher, within
-  four frets: shapes you play). Name the interval. "In the key" asks only
-  the major-scale intervals. Each interval comes with a song to hear it by;
-  weak intervals come up more often.
+- **Intervals** — pick a key; its root and a second note above it are
+  marked inside one shaded scale box (four frets, one finger per fret, any
+  string, the way a scale is played in one position). Name the interval.
+  "In the key" asks only the major-scale intervals. Each interval comes
+  with a song to hear it by; weak intervals come up more often.
 - **Weak spots** (a "Which notes" choice for the first three modes) — only
   positions you have missed or answered slowly lately, anywhere on the neck.
 

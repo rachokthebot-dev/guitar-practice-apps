@@ -1,8 +1,8 @@
 // Intervals from a root: which pairs of frets to ask and which answers to offer.
 //
-// The second note is always above the root and within a hand's reach — the
-// same string or one or two strings higher, at most four frets either way —
-// so each question is a shape you actually play. Each interval carries the
+// Both notes sit in one scale box: four frets, one finger per fret, any of
+// the six strings, the way a scale is played in one position. The second
+// note is always above the root, up to an octave. Each interval carries the
 // song most people hear it in (an elaborative-encoding hook, like the
 // colours for notes).
 
@@ -29,20 +29,23 @@ export const intervalOf = (semis: number) => INTERVALS[semis - 1];
 /** The intervals inside a major key, counted from its root. */
 export const IN_KEY = [2, 4, 5, 7, 9, 11, 12];
 
-export interface IntervalQ { root: Position; target: Position; semis: number }
+/** box: the first fret of the four-fret position both notes are in. */
+export interface IntervalQ { root: Position; target: Position; semis: number; box: number }
+export const BOX_FRETS = 4;
 export const intervalKey = (semis: number) => `i:${semis}`;
 
-/** Every playable (root, target) pair for a root note, frets 0–maxFret. */
+/** Every (root, target) pair inside one four-fret box, frets 0–maxFret. */
 export function intervalPairs(rootPc: number, allowed: number[], maxFret = 12): IntervalQ[] {
   const out: IntervalQ[] = [];
   for (let rs = 6; rs >= 1; rs--)
     for (let rf = 0; rf <= maxFret; rf++) {
       const root = { string: rs, fret: rf };
       if (pcAt(root) !== rootPc) continue;
-      for (let ts = rs; ts >= Math.max(1, rs - 2); ts--)
-        for (let tf = Math.max(0, rf - 4); tf <= Math.min(maxFret, rf + 4); tf++) {
+      for (let ts = 6; ts >= 1; ts--)
+        for (let tf = Math.max(0, rf - (BOX_FRETS - 1)); tf <= Math.min(maxFret, rf + BOX_FRETS - 1); tf++) {
           const target = { string: ts, fret: tf }, semis = midiAt(target) - midiAt(root);
-          if (allowed.includes(semis)) out.push({ root, target, semis });
+          // the lowest box that holds both notes (the box at the nut includes the open strings)
+          if (allowed.includes(semis)) out.push({ root, target, semis, box: Math.max(0, Math.max(rf, tf) - (BOX_FRETS - 1)) });
         }
     }
   return out;
