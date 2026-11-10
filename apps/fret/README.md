@@ -5,7 +5,7 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 
 ## Modes
 
-- **Name it** — a fret is marked; pick its note from 2, 4, 7 or 12 choices (wrong
+- **Name it** — a fret is marked; pick its note from 2, 4, 7 or 12 choices (7 and 12 are a fixed keypad: every note always in the same slot) (wrong
   choices are the notes a fret or two away, the mistakes people make).
 - **Find it** — a note and a string are shown; tap the fret.
 - **Play it** — a fret is marked; play it on the guitar. The microphone
@@ -16,8 +16,9 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
   string, the way a scale is played in one position). Name the interval.
   "In the key" asks only the major-scale intervals. Each interval comes
   with a song to hear it by; weak intervals come up more often.
-- **Weak spots** (a "Which notes" choice for the first three modes) — only
-  positions you have missed or answered slowly lately, anywhere on the neck.
+- **Which notes**: pick the strings and Naturals or All notes. **Weak** (first
+  three modes) narrows that to positions you have missed or answered slowly
+  lately; the heatmap's Review link opens it on the whole neck.
 
 ## Memory devices ("Moonwalking with Einstein")
 

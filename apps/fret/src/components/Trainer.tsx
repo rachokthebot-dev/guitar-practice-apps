@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { ArrowRightIcon, FireIcon, HandTapIcon, MicrophoneIcon, MusicNotesIcon, TargetIcon, TextAaIcon, XIcon } from "@phosphor-icons/react";
 import { Fretboard, type Marker } from "./Fretboard";
-import { PC_NAMES, PRESETS, isNatural, midiAt, mod12, nameAt, pcAt, positionsIn, posKey, type Position, type Scope } from "@/lib/fretboard";
+import { PC_NAMES, midiAt, mod12, nameAt, pcAt, positionsIn, posKey, type Position, type Scope } from "@/lib/fretboard";
 import { choicesFor, pickNext, TARGET_MS, weakPositions, type History } from "@/lib/picker";
 import { IN_KEY, INTERVALS, intervalChoices, intervalKey, intervalOf, intervalPairs, pickInterval, type IntervalQ } from "@/lib/intervals";
 import { ROOMS, noteBg, noteInk, roomHook } from "@/lib/notes";
@@ -22,8 +22,9 @@ const MODES: { id: Mode; label: string; hint: string; icon: typeof TextAaIcon; a
 ];
 const MIC_TIMEOUT = 8000;
 
+/** preset: "weak" reviews weak spots on the chosen strings and notes; anything else asks them all. */
 interface Settings { mode: Mode; preset: string; strings: number[]; accidentals: boolean; choices: number; length: number; sound: boolean; hints: boolean; key: number; inKey: boolean }
-const DEFAULTS: Settings = { mode: "name", preset: "low", strings: [6, 5], accidentals: false, choices: 4, length: 20, sound: true, hints: false, key: 0, inKey: true };
+const DEFAULTS: Settings = { mode: "name", preset: "custom", strings: [6, 5], accidentals: false, choices: 4, length: 20, sound: true, hints: false, key: 0, inKey: true };
 
 interface Q { pos: Position; choices?: string[]; iv?: IntervalQ; ivChoices?: number[]; shownAt: number }
 interface Done { pos: Position; correct: boolean; ms: number; semis?: number }
@@ -47,8 +48,6 @@ function loadSettings(): Settings {
     return s;
   } catch { return DEFAULTS; }
 }
-/** Up to 4 answers: big buttons, two across. 7 or 12: smaller ones, four across, so the question still fits a phone. */
-const answerGrid = (n: number) => (n > 4 ? "grid-cols-4" : "grid-cols-2");
 async function fetchKnown(): Promise<Known> {
   try { const j = await (await fetch("/api/stats")).json(); return { history: j.history ?? {}, sessions: j.sessions ?? [] }; } catch { return { history: {}, sessions: [] }; }
 }
@@ -75,7 +74,8 @@ export function Trainer() {
     const loaded = loadSettings();
     // "Review weak spots" links here with ?preset=weak
     if (new URLSearchParams(location.search).get("preset") === "weak") {
-      loaded.preset = "weak";
+      // the heatmap's weak spots are the whole neck's, so open the review on all strings and notes
+      Object.assign(loaded, { preset: "weak", strings: [6, 5, 4, 3, 2, 1], accidentals: true });
       if (loaded.mode === "interval") loaded.mode = "name";
       try { localStorage.setItem("fret.settings", JSON.stringify(loaded)); } catch {}
     }
@@ -88,14 +88,12 @@ export function Trainer() {
     return next;
   });
 
-  const weak = useMemo(() => weakPositions(known.history), [known]);
+  const scope = useMemo(() => positionsIn({ strings: s.strings, maxFret: 12, accidentals: s.accidentals } satisfies Scope), [s.strings.join(), s.accidentals]); // eslint-disable-line react-hooks/exhaustive-deps
+  // weak spots, limited to the chosen strings and notes
+  const weak = useMemo(() => { const inScope = new Set(scope.map(posKey)); return weakPositions(known.history).filter((p) => inScope.has(posKey(p))); }, [known, scope]);
   const reviewing = s.mode !== "interval" && s.preset === "weak";
-  const pool = useMemo(
-    () => (reviewing ? weak : positionsIn({ strings: s.strings, maxFret: 12, accidentals: s.accidentals } satisfies Scope)),
-    [reviewing, weak, s.strings.join(), s.accidentals], // eslint-disable-line react-hooks/exhaustive-deps
-  );
-  // weak spots can be any note, so the wrong answers can be too
-  const accidentals = reviewing ? pool.some((p) => !isNatural(pcAt(p))) : s.accidentals;
+  const pool = reviewing ? weak : scope;
+  const accidentals = s.accidentals;
   const allowed = useMemo(() => (s.inKey ? IN_KEY : INTERVALS.map((i) => i.semis)), [s.inKey]);
   const pairs = useMemo(() => intervalPairs(s.key, allowed), [s.key, allowed]);
 
@@ -219,6 +217,7 @@ export function Trainer() {
     markers.push(final ? asked(fb.correct ? "right" : "wrong") : { pos: q.pos, tone: "ask" });
   }
 
+  const keypad = s.choices > 4;
   const prompt = s.mode === "name" ? "What note is this?"
     : s.mode === "find" ? <>Find <NoteChip pc={rightPc} /> on string {q.pos.string}</>
     : s.mode === "mic" ? "Play this note"
@@ -259,19 +258,22 @@ export function Trainer() {
       <section className="relative mt-auto mx-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] p-2 rounded-[2rem] glass">
 
         {s.mode === "name" && (
-          <div className={`grid gap-2 ${answerGrid(q.choices!.length)}`}>
-            {q.choices!.map((c) => {
+          // 7 or 12 answers: a fixed keypad, every note always in the same slot (C C♯ D D♯ / E F F♯ G / G♯ A A♯ B);
+          // notes not offered this time stay as faint placeholders so nothing moves
+          <div className={`grid gap-2 ${keypad ? "grid-cols-4" : "grid-cols-2"}`}>
+            {(keypad ? PC_NAMES : q.choices!).map((c) => {
+              if (!q.choices!.includes(c)) return <div key={c} aria-hidden className="h-12 rounded-[16px] grid place-items-center text-[17px] font-bold text-muted-foreground/40 shadow-[inset_0_0_0_1px_var(--line-2)]">{c}</div>;
               const isRight = c === rightName, picked = fb?.picked === c, pc = PC_NAMES.indexOf(c);
               return (
                 <button
                   key={c}
                   disabled={!!fb}
                   onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, picked: c }); }}
-                  className={`press font-bold flex items-center justify-center transition-colors ${q.choices!.length > 4 ? "h-12 rounded-[16px] text-[17px] gap-1.5" : "h-[60px] rounded-[20px] text-[26px] gap-2.5"} ${
+                  className={`press font-bold flex items-center justify-center transition-colors ${keypad ? "h-12 rounded-[16px] text-[17px] gap-1.5" : "h-[60px] rounded-[20px] text-[26px] gap-2.5"} ${
                     fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
                   }`}
                 >
-                  <span className={`rounded-full shrink-0 ${q.choices!.length > 4 ? "size-2" : "size-3"}`} style={{ background: noteBg(pc) }} aria-hidden />
+                  <span className={`rounded-full shrink-0 ${keypad ? "size-2" : "size-3"}`} style={{ background: noteBg(pc) }} aria-hidden />
                   {c}
                 </button>
               );
@@ -280,19 +282,22 @@ export function Trainer() {
         )}
 
         {s.mode === "interval" && (
-          <div className={`grid gap-2 ${answerGrid(q.ivChoices!.length)}`}>
-            {q.ivChoices!.map((semis) => {
-              const iv = intervalOf(semis), isRight = semis === q.iv!.semis, picked = fb?.pickedSemis === semis;
+          // 7 or 12 answers: the same fixed keypad, m2 … P8 always in the same slot
+          <div className={`grid gap-2 ${keypad ? "grid-cols-4" : "grid-cols-2"}`}>
+            {(keypad ? INTERVALS.map((i) => i.semis) : q.ivChoices!).map((semis) => {
+              const iv = intervalOf(semis);
+              if (!q.ivChoices!.includes(semis)) return <div key={semis} aria-hidden className="h-[52px] rounded-[16px] grid place-items-center text-[19px] font-bold text-muted-foreground/40 shadow-[inset_0_0_0_1px_var(--line-2)]">{iv.short}</div>;
+              const isRight = semis === q.iv!.semis, picked = fb?.pickedSemis === semis;
               return (
                 <button
                   key={semis}
                   disabled={!!fb}
                   onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, pickedSemis: semis }); }}
-                  className={`press flex flex-col items-center justify-center transition-colors ${q.ivChoices!.length > 4 ? "h-[52px] rounded-[16px]" : "h-[60px] rounded-[20px]"} ${
+                  className={`press flex flex-col items-center justify-center transition-colors ${keypad ? "h-[52px] rounded-[16px]" : "h-[60px] rounded-[20px]"} ${
                     fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
                   }`}
                 >
-                  <span className={`font-bold leading-none ${q.ivChoices!.length > 4 ? "text-[19px]" : "text-[24px]"}`}>{iv.short}</span>
+                  <span className={`font-bold leading-none ${keypad ? "text-[19px]" : "text-[24px]"}`}>{iv.short}</span>
                   <span className={`text-xs mt-1 whitespace-nowrap ${fb && (isRight || picked) ? "text-white/85" : "text-muted-foreground"}`}>{iv.name}</span>
                 </button>
               );
@@ -403,32 +408,30 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
               </div>
             </div>
           ) : (
-            <div>
-              <h2 className={label}>Which notes</h2>
-              {/* one row that scrolls sideways, instead of three wrapped rows */}
-              <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <button onClick={() => save({ preset: "weak" })} aria-pressed={reviewing} className={`chip shrink-0 ${reviewing ? "" : "!text-[var(--miss)] !shadow-[inset_0_0_0_1.5px_var(--miss)]"}`}>
-                  <TargetIcon className="size-4" weight="bold" /> Weak spots · {weakCount}
-                </button>
-                {PRESETS.map((p) => (
-                  <button key={p.id} aria-pressed={s.preset === p.id} onClick={() => save({ preset: p.id, strings: p.scope.strings, accidentals: p.scope.accidentals })} className="chip shrink-0">{p.label}</button>
-                ))}
+            <div className="flex flex-col gap-2.5">
+              <h2 className={`${label} !mb-0`}>Which notes</h2>
+              <div role="group" aria-label="Strings" className="flex gap-1.5">
+                {[6, 5, 4, 3, 2, 1].map((n) => {
+                  const on = s.strings.includes(n);
+                  return (
+                    <button key={n} aria-pressed={on} aria-label={`String ${n}`} onClick={() => { const strings = on ? s.strings.filter((x) => x !== n) : [...s.strings, n].sort((a, b) => b - a); if (strings.length) save({ strings }); }} className="chip flex-1 !px-0">{n}</button>
+                  );
+                })}
               </div>
-              {reviewing ? (
-                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-                  {empty ? "No weak spots right now: everything you've answered is right and under 1 s." : `${poolSize} positions you've missed or answered slowly lately, anywhere on the neck.`}
-                </p>
-              ) : (
-                <div className="flex items-center gap-1.5 mt-2.5">
-                  {[6, 5, 4, 3, 2, 1].map((n) => {
-                    const on = s.strings.includes(n);
-                    return (
-                      <button key={n} aria-pressed={on} aria-label={`String ${n}`} onClick={() => { const strings = on ? s.strings.filter((x) => x !== n) : [...s.strings, n].sort((a, b) => b - a); if (strings.length) save({ strings, preset: "custom" }); }} className="chip !w-10 !px-0">{n}</button>
-                    );
-                  })}
-                  <button aria-pressed={s.accidentals} onClick={() => save({ accidentals: !s.accidentals, preset: "custom" })} className="chip !px-3 ml-auto">♯ / ♭</button>
+              <div className="flex gap-1.5">
+                <div role="group" aria-label="Notes" className="flex gap-1.5 flex-1">
+                  <button aria-pressed={!s.accidentals} onClick={() => save({ accidentals: false })} className="chip flex-1 !px-2">Naturals</button>
+                  <button aria-pressed={s.accidentals} onClick={() => save({ accidentals: true })} className="chip flex-1 !px-2">All notes</button>
                 </div>
-              )}
+                <button onClick={() => save({ preset: reviewing ? "custom" : "weak" })} aria-pressed={reviewing} className={`chip shrink-0 !px-3 ${reviewing ? "" : "!text-[var(--miss)] !shadow-[inset_0_0_0_1.5px_var(--miss)]"}`}>
+                  <TargetIcon className="size-4" weight="bold" /> Weak · {weakCount}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {reviewing
+                  ? empty ? "No weak spots on these strings right now: everything you've answered here is right and under 1 s." : `Weak spots only: ${poolSize} positions on these strings you've missed or answered slowly lately.`
+                  : `${poolSize} positions, frets 0–12.`}
+              </p>
             </div>
           )}
 
