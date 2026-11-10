@@ -220,7 +220,7 @@ export function Trainer() {
   const keypad = s.choices > 4;
   const prompt = s.mode === "name" ? "What note is this?"
     : s.mode === "find" ? <>Find <NoteChip pc={rightPc} /> on string {q.pos.string}</>
-    : s.mode === "mic" ? "Play this note"
+    : s.mode === "mic" ? <>Play <NoteChip pc={rightPc} /> {q.pos.fret === 0 ? "open" : <>on fret {q.pos.fret}</>}</>
     : <>Name the interval from <NoteChip pc={s.key} /></>;
 
   return (
