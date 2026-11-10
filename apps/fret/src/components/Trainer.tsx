@@ -29,7 +29,8 @@ const DEFAULTS: Settings = { mode: "name", preset: "custom", strings: [6, 5], ac
 interface Q { pos: Position; choices?: string[]; iv?: IntervalQ; ivChoices?: number[]; shownAt: number }
 interface Done { pos: Position; correct: boolean; ms: number; semis?: number }
 /** final: the answer is recorded. Not final: play-it heard a wrong note, the question stays open. */
-interface Feedback { correct: boolean; final: boolean; picked?: string; pickedSemis?: number; tapped?: Position; heard?: Heard }
+/** at: where the answer was actually played (play it: the open note or its fret-12 octave both count), when it differs from the question's position. */
+interface Feedback { correct: boolean; final: boolean; picked?: string; pickedSemis?: number; tapped?: Position; heard?: Heard; at?: Position }
 interface Known { history: History; sessions: SessionSummary[] }
 
 const fmt = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
@@ -160,12 +161,13 @@ export function Trainer() {
     setStreak((n) => (correct ? n + 1 : 0));
     if (s.sound && s.mode === "interval" && q.iv) { pluck(midiAt(q.iv.root)); setTimeout(() => pluck(midiAt(q.iv!.target)), 380); }
     else if (s.sound && s.mode !== "mic") pluck(midiAt(q.pos));
-    const done: Done = { pos: q.pos, correct, ms, semis: q.iv?.semis };
-    (history.current[q.iv ? intervalKey(q.iv.semis) : posKey(q.pos)] ??= []).push({ correct, ms });
+    const pos = f.at ?? q.pos;
+    const done: Done = { pos, correct, ms, semis: q.iv?.semis };
+    (history.current[q.iv ? intervalKey(q.iv.semis) : posKey(pos)] ??= []).push({ correct, ms });
     fetch("/api/attempts", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ sessionId: session.current, mode: s.mode, string: q.pos.string, fret: q.pos.fret, correct, ms, ...(q.iv ? { interval: q.iv.semis } : {}) }),
+      body: JSON.stringify({ sessionId: session.current, mode: s.mode, string: pos.string, fret: pos.fret, correct, ms, ...(q.iv ? { interval: q.iv.semis } : {}) }),
     }).catch(() => {});
     // side effects stay out of the state updater (React may run it twice in development)
     const all = [...resultsRef.current, done];
@@ -176,10 +178,12 @@ export function Trainer() {
     setTimeout(() => (all.length >= s.length ? finish() : next()), wait);
   }, [q, s.sound, s.mode, s.length, next]);
 
-  // play it: the target note at its exact pitch; wrong notes are shown but don't end the question
+  // play it: the named note on the named string, at the exact pitch of a fret that has it (the fret isn't shown, so an
+  // open note and its fret-12 octave both count); wrong notes are shown but don't end the question
   const onNote = useCallback((h: Heard) => {
     if (phase !== "run" || !q || busy.current || s.mode !== "mic") return;
-    if (h.midi === midiAt(q.pos)) answer(true, { correct: true, heard: h });
+    const at = Array.from({ length: 13 }, (_, fret) => ({ string: q.pos.string, fret })).find((p) => pcAt(p) === pcAt(q.pos) && midiAt(p) === h.midi);
+    if (at) answer(true, { correct: true, heard: h, at });
     else setFb({ correct: false, final: false, heard: h });
   }, [phase, q, s.mode, answer]);
   const mic = useMic(onNote);
@@ -202,8 +206,10 @@ export function Trainer() {
   const mode = MODES.find((m) => m.id === s.mode)!;
   // an answer is final once it is recorded; in play-it mode a wrong note is only a hint
   const final = !!fb?.final;
-  const asked = (tone: Marker["tone"]): Marker => ({ pos: q.pos, tone, pc: rightPc, label: short(rightPc) });
+  const asked = (tone: Marker["tone"]): Marker => ({ pos: fb?.at ?? q.pos, tone, pc: rightPc, label: short(rightPc) });
   const markers: Marker[] = [];
+  // play it names the note and string, like find it; the fret is the answer, so nothing is marked until it's played
+  const hideUntilPlayed = s.mode === "mic" && !final;
   if (s.hints && !q.iv) markers.push(...rooms(q.pos.string).filter((m) => posKey(m.pos) !== posKey(q.pos)));
   if (q.iv) {
     markers.push({ pos: q.iv.root, tone: "root", pc: s.key, label: short(s.key) });
@@ -213,14 +219,14 @@ export function Trainer() {
       markers.push(asked("right"));
       if (fb.tapped && !fb.correct) markers.push({ pos: fb.tapped, tone: "wrong", pc: pcAt(fb.tapped), label: short(pcAt(fb.tapped)) });
     }
-  } else {
+  } else if (!hideUntilPlayed) {
     markers.push(final ? asked(fb.correct ? "right" : "wrong") : { pos: q.pos, tone: "ask" });
   }
 
   const keypad = s.choices > 4;
   const prompt = s.mode === "name" ? "What note is this?"
     : s.mode === "find" ? <>Find <NoteChip pc={rightPc} /> on string {q.pos.string}</>
-    : s.mode === "mic" ? <>Play <NoteChip pc={rightPc} /> {q.pos.fret === 0 ? "open" : <>on fret {q.pos.fret}</>}</>
+    : s.mode === "mic" ? <>Play <NoteChip pc={rightPc} /> on string {q.pos.string}</>
     : <>Name the interval from <NoteChip pc={s.key} /></>;
 
   return (
@@ -245,10 +251,10 @@ export function Trainer() {
         <Fretboard
           maxFret={12}
           markers={markers}
-          liveString={s.mode === "find" ? q.pos.string : undefined}
+          liveString={s.mode === "find" || s.mode === "mic" ? q.pos.string : undefined}
           box={q.iv?.box}
           onTap={s.mode === "find" && !fb ? (p) => answer(pcAt(p) === rightPc, { correct: pcAt(p) === rightPc, tapped: p }) : undefined}
-          ariaLabel={s.mode === "find" ? `Fretboard. Tap the fret of ${rightName} on string ${q.pos.string}.` : q.iv ? `Fretboard, the box at frets ${q.iv.box}–${q.iv.box + 3}: the root ${short(s.key)} on string ${q.iv.root.string}, fret ${q.iv.root.fret} and a second note on string ${q.pos.string}, fret ${q.pos.fret}` : `Fretboard with string ${q.pos.string}, fret ${q.pos.fret} marked`}
+          ariaLabel={s.mode === "find" ? `Fretboard. Tap the fret of ${rightName} on string ${q.pos.string}.` : q.iv ? `Fretboard, the box at frets ${q.iv.box}–${q.iv.box + 3}: the root ${short(s.key)} on string ${q.iv.root.string}, fret ${q.iv.root.fret} and a second note on string ${q.pos.string}, fret ${q.pos.fret}` : hideUntilPlayed ? `Fretboard, string ${q.pos.string} highlighted` : `Fretboard with string ${q.pos.string}, fret ${q.pos.fret} marked`}
         />
       </section>
 
@@ -354,7 +360,7 @@ function MicPanel({ mic, fb }: { mic: ReturnType<typeof useMic>; fb: Feedback | 
           {fb?.final ? " "
             : fb?.heard ? <span className="text-[var(--miss)]">Heard {PC_NAMES[mod12(fb.heard.midi)]} — try again.</span>
             : heard ? <>Hearing {heard}</>
-            : <span className="text-muted-foreground">Play the marked fret — exact octave.</span>}
+            : <span className="text-muted-foreground">Find it on the neck and play it.</span>}
         </p>
         <div className="mt-1.5 h-1.5 rounded-full bg-card overflow-hidden"><div className="h-full bg-[var(--ok)] transition-[width] duration-75" style={{ width: `${mic.level * 100}%` }} /></div>
       </div>
@@ -449,7 +455,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
           </div>
 
           {s.mode === "mic" ? (
-            <p className="text-xs text-muted-foreground leading-relaxed">Play the exact pitch shown: an octave away doesn&apos;t count. Tune up first.</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">Find the note on the string shown and play it; the same note an octave away on another string doesn&apos;t count. Tune up first.</p>
           ) : (
             <div className="flex gap-2">
               {s.mode !== "interval" && <Toggle on={s.hints} onClick={() => save({ hints: !s.hints })} title="Landmarks" />}

@@ -8,9 +8,11 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 - **Name it** — a fret is marked; pick its note from 2, 4, 7 or 12 choices (7 and 12 are a fixed keypad: every note always in the same slot) (wrong
   choices are the notes a fret or two away, the mistakes people make).
 - **Find it** — a note and a string are shown; tap the fret.
-- **Play it** — a fret is marked; play it on the guitar. The microphone
-  checks the exact pitch (octave included). Wrong notes say what was heard
-  and the question stays open; 8 seconds is a miss.
+- **Play it** — "Play E on string 5": find the fret and play it on the
+  guitar. Nothing is marked until you play; the microphone checks the exact
+  pitch (the open note and its fret-12 octave both count, another octave
+  doesn't). Wrong notes say what was heard and the question stays open;
+  8 seconds is a miss.
 - **Intervals** — pick a key; its root and a second note above it are
   marked inside one shaded scale box (four frets, one finger per fret, any
   string, the way a scale is played in one position). Name the interval.
