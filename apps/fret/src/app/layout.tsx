@@ -43,7 +43,8 @@ export default function RootLayout({
             app works behind the music-apps proxy at /fret. */}
         <script dangerouslySetInnerHTML={{ __html: basepathShimSource("/fret") }} />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground font-[family-name:var(--font-geist-sans)]">
+      {/* system-ui after Geist: Geist has no ♭, and without it the browser picks a full-width one from a CJK font ("D ♭") */}
+      <body className="min-h-full flex flex-col bg-background text-foreground font-[family-name:var(--font-geist-sans),system-ui,sans-serif]">
         {children}
       </body>
     </html>

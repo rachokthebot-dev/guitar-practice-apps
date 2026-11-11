@@ -20,7 +20,7 @@ interface Geo { vertical: boolean; label: number; open: number; fret: number; en
 const HORIZONTAL: Geo = { vertical: false, label: 16, open: 30, fret: 346 / 12, end: 8, sg: 26, v0: 14, fretLabelV: 14 + 5 * 26 + 28, acrossLen: 14 + 5 * 26 + 34, r: 11, font: 11, heatFont: 9.5 };
 // phones: the same neck with the strings further apart, so the markers are bigger to read and tap
 // and the text larger: a phone draws this 400-wide neck at about 370px, and nothing should end up under ~12px
-const PHONE: Geo = { ...HORIZONTAL, sg: 38, fretLabelV: 14 + 5 * 38 + 28, acrossLen: 14 + 5 * 38 + 34, r: 12.5, font: 13.5, heatFont: 12.5 };
+const PHONE: Geo = { ...HORIZONTAL, sg: 44, fretLabelV: 14 + 5 * 44 + 28, acrossLen: 14 + 5 * 44 + 34, r: 12.5, font: 13.5, heatFont: 12.5 };
 
 /**
  * The neck. Strings are labelled by number, not letter: a letter beside the
@@ -63,7 +63,7 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, box, ariaLa
   const cellU = Math.min(g.fret, g.open) - 3, cellV = g.sg - 4;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={`${className} select-none touch-manipulation`} role="img" aria-label={ariaLabel}>
+    <svg viewBox={`0 0 ${W} ${H}`} className={`${className} overflow-visible select-none touch-manipulation`} role="img" aria-label={ariaLabel}>
       <rect {...rectAt(nut, vFirst - 10, alongLen - nut - g.end, vLast - vFirst + 20)} rx={5} className="fill-[#3a2a1e] dark:fill-[#2a1f17]" />
       {box !== undefined && (() => {
         // the position: from the nut (open strings included) or the fret wire before `box`, to the wire after box + 3

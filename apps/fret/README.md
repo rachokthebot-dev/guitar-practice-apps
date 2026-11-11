@@ -5,8 +5,10 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
 
 ## Modes
 
-- **Name it** — a fret is marked; pick its note from 2, 4, 7 or 12 choices (7 and 12 are a fixed keypad: every note always in the same slot) (wrong
-  choices are the notes a fret or two away, the mistakes people make).
+- **Name it** — a fret is marked; pick its note from 2, 4, 7 or 12 choices (wrong
+  choices are the notes a fret or two away, the mistakes people make). 7 and
+  12 are a piano keypad: naturals in a row, sharps above the gaps, every
+  note always in the same slot.
 - **Find it** — a note and a string are shown; tap the fret.
 - **Play it** — "Play E on string 5": find the fret and play it on the
   guitar. Nothing is marked until you play; the microphone checks the exact
@@ -55,6 +57,8 @@ recording fails to load.
 - `src/lib/intervals.ts` — interval shapes, picker and answer choices.
 - `src/components/Fretboard.tsx` — one horizontal neck (string 1 on top,
   like tab); phones get wider string spacing and larger text.
+- A phone on its side (the `land:` variant in `globals.css`) puts the neck
+  on the left and the answers on the right, and setup in two columns.
 
 The look follows the music-apps house style (elayadesign/ai-design-skills,
 as in Shreddy): the shared theme, nothing under 12px, pressed states, and

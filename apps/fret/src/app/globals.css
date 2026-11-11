@@ -6,6 +6,9 @@
 @source "../../../../packages/ui/src";
 @source "../../../../packages/shared/src";
 
+/* a phone on its side: wide and short */
+@custom-variant land (@media (orientation: landscape) and (max-height: 500px));
+
 /*
  * The music-apps house style (elayadesign/ai-design-skills, as in Shreddy):
  * the shared theme's colours, Geist, nothing under 12px, pressed states,

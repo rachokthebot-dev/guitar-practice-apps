@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { ArrowRightIcon, FireIcon, HandTapIcon, MicrophoneIcon, MusicNotesIcon, TargetIcon, TextAaIcon, XIcon } from "@phosphor-icons/react";
 import { Fretboard, type Marker } from "./Fretboard";
-import { PC_NAMES, midiAt, mod12, nameAt, pcAt, positionsIn, posKey, type Position, type Scope } from "@/lib/fretboard";
+import { NATURAL_PCS, PC_NAMES, isNatural, midiAt, mod12, nameAt, pcAt, positionsIn, posKey, type Position, type Scope } from "@/lib/fretboard";
 import { choicesFor, pickNext, TARGET_MS, weakPositions, type History } from "@/lib/picker";
 import { IN_KEY, INTERVALS, intervalChoices, intervalKey, intervalOf, intervalPairs, pickInterval, type IntervalQ } from "@/lib/intervals";
 import { ROOMS, noteBg, noteInk, roomHook } from "@/lib/notes";
@@ -17,7 +17,7 @@ type Mode = "name" | "find" | "mic" | "interval";
 const MODES: { id: Mode; label: string; hint: string; icon: typeof TextAaIcon; accent: string }[] = [
   { id: "name", label: "Name it", hint: "See a fret, pick the note", icon: TextAaIcon, accent: "#3e63dd" },
   { id: "find", label: "Find it", hint: "See a note, tap its fret", icon: HandTapIcon, accent: "#f76b15" },
-  { id: "mic", label: "Play it", hint: "See a fret, play it on your guitar", icon: MicrophoneIcon, accent: "#46a758" },
+  { id: "mic", label: "Play it", hint: "See a note, play it on your guitar", icon: MicrophoneIcon, accent: "#46a758" },
   { id: "interval", label: "Intervals", hint: "See a root and a note, name the interval", icon: MusicNotesIcon, accent: "#8e4ec6" },
 ];
 const MIC_TIMEOUT = 8000;
@@ -40,6 +40,8 @@ const keyName = (pc: number) => PC_NAMES[mod12(pc)].replace("/", " / ");
 
 /** How many answers to offer. 7 is every natural note (or every in-key interval), 12 every note. */
 const CHOICES = [2, 4, 7, 12];
+/** The answer keypad is a piano, 14 half-key columns wide: a natural's column, or a sharp's, above the gap after its natural. */
+const pianoCol = (pc: number) => (isNatural(pc) ? 2 * NATURAL_PCS.indexOf(pc) + 1 : 2 * NATURAL_PCS.indexOf(pc - 1) + 2);
 
 function loadSettings(): Settings {
   try {
@@ -174,7 +176,7 @@ export function Trainer() {
     resultsRef.current = all;
     setResults(all);
     // a miss stays up long enough to read how to find it next time
-    const wait = correct ? (s.mode === "interval" ? 900 : 450) : 2400;
+    const wait = correct ? (s.mode === "interval" ? 900 : 450) : 3000;
     setTimeout(() => (all.length >= s.length ? finish() : next()), wait);
   }, [q, s.sound, s.mode, s.length, next]);
 
@@ -223,31 +225,35 @@ export function Trainer() {
     markers.push(final ? asked(fb.correct ? "right" : "wrong") : { pos: q.pos, tone: "ask" });
   }
 
-  const keypad = s.choices > 4;
+  const keypad = (s.mode === "name" || s.mode === "interval") && s.choices > 4;
   const prompt = s.mode === "name" ? "What note is this?"
     : s.mode === "find" ? <>Find <NoteChip pc={rightPc} /> on string {q.pos.string}</>
     : s.mode === "mic" ? <>Play <NoteChip pc={rightPc} /> on string {q.pos.string}</>
     : <>Name the interval from <NoteChip pc={s.key} /></>;
 
+  const place = "row-start-6 land:row-start-3 land:col-start-2 land:self-end";
   return (
-    // a slim bar, the prompt and clock, the neck, and the answers floating at the bottom.
+    // upright: a slim bar, the prompt and clock, the neck with what to remember in the space between (nearer the prompt), and the answers floating at the bottom.
+    // A phone on its side: the neck on the left, as tall as the screen allows, and the answers in a column beside it.
     // The question rides along as data attributes, for tests.
-    <div className="min-h-dvh w-full max-w-3xl mx-auto flex flex-col" data-q={Math.round(q.shownAt)} data-final={final ? "1" : "0"} data-string={q.pos.string} data-fret={q.pos.fret} data-midi={midiAt(q.pos)} data-note={rightName} data-interval={q.iv?.semis}>
-      <header className="h-14 shrink-0 flex items-center gap-3 px-3">
-        <button onClick={quit} aria-label="End session" className="press size-10 grid place-items-center rounded-full bg-muted"><XIcon className="size-5" weight="bold" /></button>
-        <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden"><div className="h-full transition-[width] duration-500 rounded-full" style={{ width: `${(results.length / s.length) * 100}%`, background: mode.accent }} /></div>
+    <div
+      className={`min-h-dvh w-full max-w-3xl mx-auto grid grid-cols-1 grid-rows-[auto_1fr_auto_auto_2fr_auto] land:max-w-none land:grid-rows-[auto_auto_1fr] land:gap-x-2 land:pl-[env(safe-area-inset-left)] land:pr-[env(safe-area-inset-right)] ${keypad ? "land:grid-cols-[minmax(0,1fr)_20rem]" : "land:grid-cols-[minmax(0,1fr)_15rem]"}`}
+      data-q={Math.round(q.shownAt)} data-final={final ? "1" : "0"} data-string={q.pos.string} data-fret={q.pos.fret} data-midi={midiAt(q.pos)} data-note={rightName} data-interval={q.iv?.semis}
+    >
+      {/* upright the prompt and clock wrap onto their own line; on its side they sit in the bar */}
+      <header className="row-start-1 land:col-span-2 flex flex-wrap items-center gap-x-3 px-3">
+        <button onClick={quit} aria-label="End session" className="press size-10 my-2 land:size-9 land:my-1 grid place-items-center rounded-full bg-muted"><XIcon className="size-5" weight="bold" /></button>
+        <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden land:order-3"><div className="h-full transition-[width] duration-500 rounded-full" style={{ width: `${(results.length / s.length) * 100}%`, background: mode.accent }} /></div>
         {streak >= 3
-          ? <span className="h-7 inline-flex items-center gap-1 rounded-full bg-[#ffd21f] text-[#3a2f00] px-2.5 text-sm font-bold tabular-nums" aria-label={`${streak} in a row`}><FireIcon className="size-4" weight="fill" />{streak}</span>
-          : <span className="text-sm font-semibold tabular-nums text-muted-foreground">{results.length}/{s.length}</span>}
+          ? <span className="h-7 inline-flex items-center gap-1 rounded-full bg-[#ffd21f] text-[#3a2f00] px-2.5 text-sm font-bold tabular-nums land:order-4" aria-label={`${streak} in a row`}><FireIcon className="size-4" weight="fill" />{streak}</span>
+          : <span className="text-sm font-semibold tabular-nums text-muted-foreground land:order-4">{results.length}/{s.length}</span>}
+        <div className="basis-full land:basis-auto land:order-2 flex items-center justify-between gap-3 px-1 pt-1 pb-3 sm:pt-4 sm:pb-5 land:p-0">
+          <h1 className="min-w-0 text-xl sm:text-3xl land:text-base font-bold leading-tight tracking-tight">{prompt}</h1>
+          <div className={`text-2xl sm:text-4xl land:text-base leading-none font-bold tracking-tight tabular-nums ${timeTone}`} aria-live="off">{fmt(ms)}</div>
+        </div>
       </header>
 
-      {/* the prompt and the clock, big, above the neck */}
-      <div className="px-4 pt-2 pb-4 sm:pt-6 text-center">
-        <h1 className="text-xl sm:text-3xl font-bold leading-tight tracking-tight">{prompt}</h1>
-        <div className={`mt-1 text-6xl sm:text-7xl leading-none font-bold tracking-tight tabular-nums ${timeTone}`} aria-live="off">{fmt(ms)}</div>
-      </div>
-
-      <section className={`sheet mx-2 rounded-[28px] px-1.5 py-3 sm:px-4 sm:py-5 transition-shadow ${final ? (fb.correct ? "!shadow-[0_0_0_3px_var(--ok)]" : "!shadow-[0_0_0_3px_var(--miss)] animate-[shake_0.3s]") : ""}`}>
+      <section className={`row-start-3 land:row-start-2 land:row-span-2 land:col-start-1 land:self-center sheet mx-2 rounded-[28px] px-1.5 py-3 sm:px-4 sm:py-5 land:mr-0 land:mb-2 land:rounded-[20px] land:px-2 land:py-2 land:[&_svg]:max-h-[calc(100dvh-4.75rem)] transition-shadow ${final ? (fb.correct ? "!shadow-[0_0_0_3px_var(--ok)]" : "!shadow-[0_0_0_3px_var(--miss)] animate-[shake_0.3s]") : ""}`}>
         <Fretboard
           maxFret={12}
           markers={markers}
@@ -258,45 +264,80 @@ export function Trainer() {
         />
       </section>
 
-      <div className="px-4 pt-3 text-center"><Hook q={q} fb={fb} mode={s.mode} keyPc={s.key} /></div>
+      {/* find it and play it answer on the neck or the guitar, so they have no answer bar: what to do sits here instead */}
+      <div className="row-start-4 land:row-start-2 land:col-start-2 px-4 pt-3 text-center land:pl-1 land:pr-3 land:pt-1 land:text-left">
+        <Hook q={q} fb={fb} mode={s.mode} keyPc={s.key} />
+        {s.mode === "mic" && <MicPanel mic={mic} fb={fb} />}
+      </div>
 
       {/* the answers in a floating bar at the bottom, in thumb reach (the music-apps transport style, in Liquid Glass) */}
-      <section className="relative mt-auto mx-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] p-2 rounded-[2rem] glass">
+      {s.mode === "name" && (
+        <section className={`${place} relative mx-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] p-2 rounded-[2rem] glass land:ml-0 land:rounded-[1.5rem]`}>
+          {keypad ? (
+            // 7 or 12 answers: a piano, the sharps above the gaps between the naturals, so every note keeps its place.
+            // A note not offered this time stays as a faint label, so nothing moves. Naturals only: one row.
+            <div data-answers className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-x-1 gap-y-2">
+              {PC_NAMES.map((c, pc) => {
+                const natural = isNatural(pc);
+                if (!natural && !accidentals) return null;
+                const at = { gridColumn: `${pianoCol(pc)} / span 2`, gridRow: natural && accidentals ? 2 : 1 };
+                const [sharp, flat] = c.split("/");
+                if (!q.choices!.includes(c)) return <div key={c} aria-hidden data-answer={c} style={at} className={`grid place-items-center font-bold text-muted-foreground/40 ${natural ? "h-14 text-[20px]" : "h-12 text-[15px]"}`}>{sharp}</div>;
+                const isRight = c === rightName, picked = fb?.picked === c, lit = fb && (isRight || picked);
+                return (
+                  <button
+                    key={c}
+                    data-answer={c}
+                    aria-label={c}
+                    style={at}
+                    disabled={!!fb}
+                    onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, picked: c }); }}
+                    className={`press font-bold flex flex-col items-center justify-center rounded-[14px] transition-colors ${natural ? "h-14 text-[20px]" : "h-12 text-[15px]"} ${
+                      fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
+                    }`}
+                  >
+                    <span className="flex items-center gap-1 leading-none"><span className="size-2 rounded-full shrink-0" style={{ background: noteBg(pc) }} aria-hidden />{sharp}</span>
+                    {flat && <span className={`text-xs leading-none mt-1 font-semibold ${lit ? "text-white/85" : "text-muted-foreground"}`}>{flat}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div data-answers className="grid gap-2 grid-cols-2">
+              {q.choices!.map((c) => {
+                const isRight = c === rightName, picked = fb?.picked === c, pc = PC_NAMES.indexOf(c);
+                return (
+                  <button
+                    key={c}
+                    data-answer={c}
+                    disabled={!!fb}
+                    onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, picked: c }); }}
+                    className={`press font-bold flex items-center justify-center transition-colors h-[60px] rounded-[20px] text-[26px] gap-2.5 ${
+                      fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
+                    }`}
+                  >
+                    <span className="size-3 rounded-full shrink-0" style={{ background: noteBg(pc) }} aria-hidden />
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
-        {s.mode === "name" && (
-          // 7 or 12 answers: a fixed keypad, every note always in the same slot (C C♯ D D♯ / E F F♯ G / G♯ A A♯ B);
-          // notes not offered this time stay as faint placeholders so nothing moves
-          <div className={`grid gap-2 ${keypad ? "grid-cols-4" : "grid-cols-2"}`}>
-            {(keypad ? PC_NAMES : q.choices!).map((c) => {
-              if (!q.choices!.includes(c)) return <div key={c} aria-hidden className="h-12 rounded-[16px] grid place-items-center text-[17px] font-bold text-muted-foreground/40 shadow-[inset_0_0_0_1px_var(--line-2)]">{c}</div>;
-              const isRight = c === rightName, picked = fb?.picked === c, pc = PC_NAMES.indexOf(c);
-              return (
-                <button
-                  key={c}
-                  disabled={!!fb}
-                  onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, picked: c }); }}
-                  className={`press font-bold flex items-center justify-center transition-colors ${keypad ? "h-12 rounded-[16px] text-[17px] gap-1.5" : "h-[60px] rounded-[20px] text-[26px] gap-2.5"} ${
-                    fb && isRight ? "bg-[var(--ok)] text-white" : picked ? "bg-[var(--miss)] text-white" : "glass-btn"
-                  }`}
-                >
-                  <span className={`rounded-full shrink-0 ${keypad ? "size-2" : "size-3"}`} style={{ background: noteBg(pc) }} aria-hidden />
-                  {c}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {s.mode === "interval" && (
-          // 7 or 12 answers: the same fixed keypad, m2 … P8 always in the same slot
-          <div className={`grid gap-2 ${keypad ? "grid-cols-4" : "grid-cols-2"}`}>
-            {(keypad ? INTERVALS.map((i) => i.semis) : q.ivChoices!).map((semis) => {
+      {s.mode === "interval" && (
+        <section className={`${place} relative mx-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] p-2 rounded-[2rem] glass land:ml-0 land:rounded-[1.5rem]`}>
+          {/* 7 or 12 answers: a fixed keypad of the intervals in play, each always in the same slot */}
+          <div data-answers className={`grid gap-2 ${keypad ? "grid-cols-4" : "grid-cols-2"}`}>
+            {(keypad ? allowed : q.ivChoices!).map((semis) => {
               const iv = intervalOf(semis);
-              if (!q.ivChoices!.includes(semis)) return <div key={semis} aria-hidden className="h-[52px] rounded-[16px] grid place-items-center text-[19px] font-bold text-muted-foreground/40 shadow-[inset_0_0_0_1px_var(--line-2)]">{iv.short}</div>;
+              if (!q.ivChoices!.includes(semis)) return <div key={semis} aria-hidden data-answer={iv.short} className="h-[52px] grid place-items-center text-[19px] font-bold text-muted-foreground/40">{iv.short}</div>;
               const isRight = semis === q.iv!.semis, picked = fb?.pickedSemis === semis;
               return (
                 <button
                   key={semis}
+                  data-answer={iv.short}
                   disabled={!!fb}
                   onPointerDown={(e) => { e.preventDefault(); answer(isRight, { correct: isRight, pickedSemis: semis }); }}
                   className={`press flex flex-col items-center justify-center transition-colors ${keypad ? "h-[52px] rounded-[16px]" : "h-[60px] rounded-[20px]"} ${
@@ -309,16 +350,13 @@ export function Trainer() {
               );
             })}
           </div>
-        )}
-
-        {s.mode === "find" && <p className="h-[60px] grid place-items-center text-sm text-muted-foreground">{final ? "" : "Tap anywhere along the fret."}</p>}
-        {s.mode === "mic" && <MicPanel mic={mic} fb={fb} />}
-      </section>
+        </section>
+      )}
     </div>
   );
 }
 
-/** What to remember after an answer: how to find the note from a room, or the interval's song. */
+/** Before an answer, what to do (find it); after it, what to remember: how to find the note from a room, or the interval's song. */
 function Hook({ q, fb, mode, keyPc }: { q: Q; fb: Feedback | null; mode: Mode; keyPc: number }) {
   const final = !!fb?.final, pc = pcAt(q.pos);
   let body: React.ReactNode = null;
@@ -327,20 +365,25 @@ function Hook({ q, fb, mode, keyPc }: { q: Q; fb: Feedback | null; mode: Mode; k
     body = (
       <>
         <span className="font-semibold">{fb.correct ? "Right: " : "It's "}{/^[aeiou]/.test(iv.name) ? "an" : "a"} {iv.name} ({iv.short}), {short(keyPc)} → {short(pc)}.</span>
-        <span className="block text-muted-foreground">Sounds like the start of <i>{iv.song}</i>.</span>
+        <span className="block text-sm text-muted-foreground mt-0.5">Sounds like the start of <i>{iv.song}</i>.</span>
       </>
     );
   } else if (final) {
     const wrongTap = mode === "find" && fb.tapped && !fb.correct;
     body = (
       <>
-        <span className="font-semibold">{fb.correct ? <>Right: <NoteChip pc={pc} className="text-sm" /></> : wrongTap ? <>That was {PC_NAMES[pcAt(fb.tapped!)]}. <NoteChip pc={pc} className="text-sm" /> is at fret {q.pos.fret}.</> : mode === "mic" ? <>Time&apos;s up: it was <NoteChip pc={pc} className="text-sm" /></> : <>It&apos;s <NoteChip pc={pc} className="text-sm" /></>}</span>
-        {!fb.correct && <span className="block text-muted-foreground mt-0.5">{roomHook(q.pos)}</span>}
+        <span className="font-semibold">{fb.correct ? <>Right: <NoteChip pc={pc} /></> : wrongTap ? <>That was {PC_NAMES[pcAt(fb.tapped!)]}. <NoteChip pc={pc} /> is at fret {q.pos.fret}.</> : mode === "mic" ? <>Time&apos;s up: it was <NoteChip pc={pc} /></> : <>It&apos;s <NoteChip pc={pc} /></>}</span>
+        {!fb.correct && <span className="block text-sm text-muted-foreground mt-1">{roomHook(q.pos)}</span>}
       </>
     );
   }
-  // a fixed height, so the answer buttons never jump
-  return <div className="min-h-[46px] text-sm leading-snug" aria-live="polite">{body}</div>;
+  // a fixed height, so the neck and the answer buttons never jump
+  return (
+    <div className="min-h-[58px] text-[17px] leading-snug">
+      <div aria-live="polite">{body}</div>
+      {mode === "find" && !final && <p className="text-sm text-muted-foreground">Tap anywhere along the fret.</p>}
+    </div>
+  );
 }
 
 function MicPanel({ mic, fb }: { mic: ReturnType<typeof useMic>; fb: Feedback | null }) {
@@ -353,7 +396,7 @@ function MicPanel({ mic, fb }: { mic: ReturnType<typeof useMic>; fb: Feedback | 
   if (mic.state !== "on") return <p className="text-sm text-muted-foreground">Starting the microphone…</p>;
   const heard = mic.heard ? PC_NAMES[mod12(mic.heard.midi)] : null;
   return (
-    <div className="flex items-center gap-3 h-[60px] rounded-[20px] bg-muted px-4">
+    <div className="flex items-center gap-3 h-[60px] rounded-[20px] bg-muted px-4 text-left">
       <MicrophoneIcon className="size-6 text-[var(--ok)] shrink-0" weight="fill" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold truncate">
@@ -375,14 +418,15 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
   const mode = MODES.find((m) => m.id === s.mode)!;
   // compact enough to fit an iPhone screen without scrolling: one row per decision
   return (
-    <div className="min-h-dvh w-full max-w-xl mx-auto flex flex-col">
-      <div className="px-4 pt-2 lg:pt-8 pb-4 flex flex-col gap-4">
-        <header className="flex items-center gap-1 -ml-1">
+    // a phone on its side: the modes and Start on the left, the settings on the right, nothing covered
+    <div className="min-h-dvh w-full max-w-xl mx-auto flex flex-col land:max-w-4xl land:grid land:grid-cols-2 land:grid-rows-[auto_auto_1fr] land:gap-x-4 land:gap-y-3 land:py-2 land:pl-[max(1rem,env(safe-area-inset-left))] land:pr-[max(1rem,env(safe-area-inset-right))]">
+      <div className="px-4 pt-2 lg:pt-8 pb-4 flex flex-col gap-4 land:contents">
+        <header className="flex items-center gap-1 -ml-1 land:col-start-1">
           <span className="lg:hidden"><SidebarMenuButton /></span>
           <h1 className="text-[28px] sm:text-[40px] leading-none font-bold tracking-tight">Fret Sprint</h1>
         </header>
 
-        <section>
+        <section className="land:col-start-1">
           <div role="group" aria-label="Mode" className="grid grid-cols-4 gap-1.5">
             {MODES.map((m) => {
               const on = s.mode === m.id, Icon = m.icon;
@@ -397,7 +441,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
           <p className="text-sm text-muted-foreground mt-2 text-center">{mode.hint}.</p>
         </section>
 
-        <section className="sheet rounded-[24px] p-4 flex flex-col gap-4">
+        <section className="sheet rounded-[24px] p-4 flex flex-col gap-4 land:col-start-2 land:row-start-1 land:row-span-3 land:self-start land:p-3 land:gap-3">
           {s.mode === "interval" ? (
             <div>
               <h2 className={label}>Key</h2>
@@ -466,7 +510,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
       </div>
 
       {/* the action bar floats at the bottom in thumb reach, like Shreddy's transport */}
-      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] glass">
+      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] glass land:static land:col-start-1 land:row-start-3 land:self-start land:m-0">
         <button onClick={onStart} disabled={empty} aria-label="Start" className="press w-full h-[56px] rounded-full bg-primary text-primary-foreground text-[17px] font-semibold flex items-center justify-between pl-7 pr-5 disabled:bg-muted disabled:text-muted-foreground">
           <span>Start · {mode.label}</span>
           <ArrowRightIcon className="size-5" weight="bold" />
