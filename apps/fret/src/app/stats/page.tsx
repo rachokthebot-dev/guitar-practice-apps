@@ -5,21 +5,25 @@ import { Fretboard, type HeatCell } from "@/components/Fretboard";
 import { ResetHeatmap } from "@/components/ResetHeatmap";
 import { NoteChip } from "@/components/Trainer";
 import { INTERVALS, intervalKey } from "@/lib/intervals";
-import { loadStats } from "@/lib/stats";
-import { nameAt, pcAt, type Position } from "@/lib/fretboard";
+import { loadStats, type SessionSummary } from "@/lib/stats";
+import { isNatural, nameAt, pcAt, type Position } from "@/lib/fretboard";
 import { statOf, TARGET_MS } from "@/lib/picker";
 
 export const dynamic = "force-dynamic";
 
-// One hue, light → dark as the typical answer gets slower (dataviz: sequential = one hue).
+// One hue, stronger as the typical answer gets slower. The colours are theme tokens (globals.css):
+// stronger is darker on a light page and brighter on a dark one.
 const RAMP = [
-  { max: 1000, fill: "#fbe3d3", ink: "#5a2a14", label: "under 1 s" },
-  { max: 2000, fill: "#f3ad86", ink: "#4a200d", label: "1–2 s" },
-  { max: 3000, fill: "#de6c3c", ink: "#ffffff", label: "2–3 s" },
-  { max: Infinity, fill: "#a63c16", ink: "#ffffff", label: "over 3 s" },
+  { max: 1000, fill: "var(--heat-1)", ink: "var(--heat-1-ink)", label: "under 1 s" },
+  { max: 2000, fill: "var(--heat-2)", ink: "var(--heat-2-ink)", label: "1–2 s" },
+  { max: 3000, fill: "var(--heat-3)", ink: "var(--heat-3-ink)", label: "2–3 s" },
+  { max: Infinity, fill: "var(--heat-4)", ink: "var(--heat-4-ink)", label: "over 3 s" },
 ];
 // opaque, so the dark wood behind an unasked cell does not read as "slow"
 const UNSEEN = "color-mix(in oklab, var(--muted-foreground) 18%, var(--card))";
+// a position that isn't being practised: a faint dot on the bare neck
+const OFF = "rgb(216 203 184 / 0.45)";
+const TREND_MODES = ["name", "find", "mic", "interval"];
 const fmt = (ms: number) => (ms / 1000).toFixed(1);
 const MODE_LABEL: Record<string, string> = { name: "Name it", find: "Find it", mic: "Play it", interval: "Intervals" };
 
@@ -27,26 +31,37 @@ export default async function StatsPage() {
   const { history, sessions, total, resetAt } = await loadStats();
   const heat: Record<string, HeatCell> = {};
   const rows: { pos: Position; n: number; acc: number; med: number | null; mastered: boolean }[] = [];
-  for (let string = 1; string <= 6; string++)
-    for (let fret = 0; fret <= 12; fret++) {
-      const pos = { string, fret }, k = `${string}:${fret}`, st = statOf(history[k]);
-      if (!st.n) { heat[k] = { fill: UNSEEN, title: `String ${string}, fret ${fret} (${nameAt(pos)}): not asked yet` }; continue; }
-      rows.push({ pos, n: st.n, acc: st.accuracy, med: st.medianMs, mastered: st.mastered });
-      const band = st.medianMs === null ? RAMP[3] : RAMP.find((b) => st.medianMs! <= b.max)!;
-      heat[k] = {
-        fill: band.fill,
-        ink: band.ink,
-        missed: st.accuracy < 1,
-        text: st.medianMs === null ? "✕" : fmt(st.medianMs),
-        title: `String ${string}, fret ${fret} (${nameAt(pos)}): ${st.medianMs === null ? "no right answers yet" : `typical ${fmt(st.medianMs)} s`}, ${Math.round(st.accuracy * 100)}% right of the last ${st.n}`,
-      };
+  const all: Position[] = [];
+  for (let string = 1; string <= 6; string++) for (let fret = 0; fret <= 12; fret++) all.push({ string, fret });
+  // sharps and flats join the map and the mastered count once one has been asked;
+  // until then they aren't being practised, which is not the same as unfinished
+  const sharps = all.some((p) => !isNatural(pcAt(p)) && history[`${p.string}:${p.fret}`]?.length);
+  const inScope = all.filter((p) => sharps || isNatural(pcAt(p))).length;
+  for (const pos of all) {
+    const { string, fret } = pos, k = `${string}:${fret}`, st = statOf(history[k]);
+    if (!st.n) {
+      const where = `String ${string}, fret ${fret} (${nameAt(pos)})`;
+      heat[k] = sharps || isNatural(pcAt(pos)) ? { fill: UNSEEN, title: `${where}: not asked yet` } : { fill: OFF, small: true, title: `${where}: not practised (sharps and flats are off)` };
+      continue;
     }
+    rows.push({ pos, n: st.n, acc: st.accuracy, med: st.medianMs, mastered: st.mastered });
+    const band = st.medianMs === null ? RAMP[3] : RAMP.find((b) => st.medianMs! <= b.max)!;
+    heat[k] = {
+      fill: band.fill,
+      ink: band.ink,
+      missed: st.accuracy < 1,
+      text: st.medianMs === null ? "✕" : fmt(st.medianMs),
+      title: `String ${string}, fret ${fret} (${nameAt(pos)}): ${st.medianMs === null ? "no right answers yet" : `typical ${fmt(st.medianMs)} s`}, ${Math.round(st.accuracy * 100)}% right of the last ${st.n}`,
+    };
+  }
   const missed = rows.filter((r) => r.acc < 1);
   const mastered = rows.filter((r) => r.mastered).length;
   const meds = rows.map((r) => r.med).filter((m): m is number => m !== null).sort((a, b) => a - b);
   const typical = meds.length ? meds[meds.length >> 1] : null;
   const intervals = INTERVALS.map((iv) => ({ iv, st: statOf(history[intervalKey(iv.semis)]) }));
   const worst = [...rows].sort((a, b) => (a.acc - b.acc) || ((b.med ?? 1e9) - (a.med ?? 1e9))).slice(0, 8);
+  // per mode, the last 20 sessions with a typical time, oldest first; one session is not a trend
+  const trends = TREND_MODES.map((m) => ({ m, runs: sessions.filter((x) => x.mode === m && x.medianMs !== null).slice(0, 20).reverse() })).filter((t) => t.runs.length > 1);
 
   return (
     <Shell>
@@ -54,13 +69,16 @@ export default async function StatsPage() {
         <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
           <h1 className="text-[40px] leading-none font-bold tracking-tight">Heatmap</h1>
-          <p className="text-muted-foreground mt-1">Your typical time on each position, from your last 8 answers there across all sessions and modes. The darker it is, the more practice it gets.</p>
+          <p className="text-muted-foreground mt-1">Your typical time on each position, from your last 8 answers there across all sessions and modes. The stronger the colour, the more practice it needs.</p>
         </section>
 
-        <section className="grid grid-cols-3 gap-3">
-          <Tile label="Typical time" value={typical === null ? "—" : `${fmt(typical)} s`} good={typical !== null && typical <= TARGET_MS} />
-          <Tile label="Mastered" value={`${mastered}/78`} />
-          <Tile label="Answers" value={String(total)} />
+        <section>
+          <div className="grid grid-cols-3 gap-3">
+            <Tile label="Typical time" value={typical === null ? "—" : `${fmt(typical)} s`} good={typical !== null && typical <= TARGET_MS} />
+            <Tile label="Mastered" value={`${mastered}/${inScope}`} />
+            <Tile label="Answers" value={String(total)} />
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">Mastered: your last three answers on a position were right and your typical time there is under 1 s.{!sharps && ` Counted over the ${inScope} natural notes until you practise sharps and flats.`}</p>
         </section>
 
         <section className="p-3 sm:p-5 rounded-[28px] sheet">
@@ -68,6 +86,7 @@ export default async function StatsPage() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-muted-foreground">
             {RAMP.map((b) => <span key={b.label} className="inline-flex items-center gap-1.5"><span className="size-3 rounded" style={{ background: b.fill }} />{b.label}</span>)}
             <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded" style={{ background: UNSEEN }} />not asked yet</span>
+            {!sharps && <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded grid place-items-center bg-[#3a2a1e] dark:bg-[#2a1f17]"><span className="size-1.5 rounded-full" style={{ background: OFF }} /></span>sharps and flats, not practised</span>}
             <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded border-2 border-[#e03131]" />missed recently</span>
             <span className="inline-flex items-center gap-1.5">✕ no right answer yet</span>
           </div>
@@ -116,6 +135,16 @@ export default async function StatsPage() {
           </section>
         )}
 
+        {trends.length > 0 && (
+          <section className="viz p-5 rounded-[28px] sheet">
+            <h2 className="font-semibold">Trend</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">Typical time per session, oldest on the left, each mode on its own scale. The dashed line is the 1 s target.</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-4 mt-3">
+              {trends.map((t) => <Trend key={t.m} label={MODE_LABEL[t.m]} runs={t.runs} />)}
+            </div>
+          </section>
+        )}
+
         <section>
           <h2 className="text-lg font-semibold tracking-tight mb-3">Sessions</h2>
           {sessions.length === 0 ? (
@@ -135,6 +164,33 @@ export default async function StatsPage() {
         </section>
       </div>
     </Shell>
+  );
+}
+
+/** One mode's typical time, session by session: is it coming down? */
+function Trend({ label, runs }: { label: string; runs: SessionSummary[] }) {
+  const W = 160, H = 56, pad = 6, last = runs.length - 1;
+  const ms = runs.map((r) => r.medianMs!);
+  const top = Math.max(...ms, TARGET_MS * 1.2);
+  const x = (i: number) => pad + (i / last) * (W - 2 * pad), y = (v: number) => H - pad - (v / top) * (H - 2 * pad);
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="text-sm font-semibold">{label}</h3>
+        <span className="text-sm font-semibold tabular-nums">{fmt(ms[last])} s</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-1 overflow-visible" role="img" aria-label={`${label}: typical time went from ${fmt(ms[0])} s to ${fmt(ms[last])} s over ${runs.length} sessions`}>
+        <line x1={0} x2={W} y1={y(TARGET_MS)} y2={y(TARGET_MS)} stroke="var(--viz-text-2)" strokeOpacity={0.6} strokeWidth={1} strokeDasharray="3 3" />
+        <polyline points={ms.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke="var(--viz-series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={x(last)} cy={y(ms[last])} r={4} fill="var(--viz-series-1)" stroke="var(--viz-surface)" strokeWidth={2} />
+        {runs.map((r, i) => (
+          <circle key={r.id} cx={x(i)} cy={y(ms[i])} r={7} fill="transparent">
+            <title>{`${new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: ${fmt(ms[i])} s, ${r.right}/${r.n} right`}</title>
+          </circle>
+        ))}
+      </svg>
+      <p className="text-xs text-muted-foreground mt-1">{runs.length} sessions, from {fmt(ms[0])} s</p>
+    </div>
   );
 }
 

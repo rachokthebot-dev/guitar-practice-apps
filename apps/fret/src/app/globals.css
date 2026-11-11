@@ -19,10 +19,20 @@
   --miss: #c8371d;
   --line-2: color-mix(in oklab, var(--foreground) 16%, transparent);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* heatmap: one hue, stronger as the typical answer gets slower (dataviz: sequential = one hue) */
+  --heat-1: #fbe3d3; --heat-1-ink: #5a2a14;
+  --heat-2: #f3ad86; --heat-2-ink: #4a200d;
+  --heat-3: #de6c3c; --heat-3-ink: #ffffff;
+  --heat-4: #a63c16; --heat-4-ink: #ffffff;
 }
 .dark {
   --ok: #2f9e5f;
   --miss: #e0533a;
+  /* on a dark page stronger means brighter, so the ramp runs the other way: slow positions catch the eye, not fast ones */
+  --heat-1: #4a2b1c; --heat-1-ink: #f6d3bf;
+  --heat-2: #8c4322; --heat-2-ink: #ffffff;
+  --heat-3: #d9652f; --heat-3-ink: #2a1005;
+  --heat-4: #ffb089; --heat-4-ink: #3a1505;
 }
 body {
   -webkit-tap-highlight-color: transparent;

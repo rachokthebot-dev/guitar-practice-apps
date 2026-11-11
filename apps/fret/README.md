@@ -20,9 +20,10 @@ in the music-apps hub at `/fret` (port 3008), data in `data/fret.db`.
   string, the way a scale is played in one position). Name the interval.
   "In the key" asks only the major-scale intervals. Each interval comes
   with a song to hear it by; weak intervals come up more often.
-- **Which frets**: pick the strings and Naturals or All notes. **Weak** (first
-  three modes) narrows that to positions you have missed or answered slowly
-  lately; the heatmap's Review link opens it on the whole neck.
+- **Which frets**: pick the strings and Naturals or All notes. The **Weak
+  only** switch (first three modes) narrows that to positions you have
+  missed or answered slowly lately; the heatmap's Review link opens it on
+  the whole neck.
 
 ## Memory devices ("Moonwalking with Einstein")
 
@@ -38,7 +39,13 @@ Every answer is stored (`Attempt`). The next position is picked from your
 last 8 answers on each position: unseen first, then missed and slow ones,
 mastered ones (three right in a row, typically under 1 s) rarely. The
 Heatmap page shows typical time per position, recent misses outlined —
-across all sessions and modes. **Reset heatmap** starts it (and the picker)
+across all sessions and modes. The colours are theme tokens (`--heat-1…4`
+in `globals.css`): the slower a position, the stronger its colour, which is
+darker on a light page and brighter on a dark one. Sharps and flats show as
+dots, and stay out of the mastered count, until one has been asked. Below
+it, a trend line per mode of typical time per session. A session of fewer
+than five answers is not listed, charted or compared with (its answers
+still count on the heatmap). **Reset heatmap** starts it (and the picker)
 from scratch without deleting anything: a `Reset` row marks the moment,
 session history keeps every answer, and Undo deletes the row.
 
@@ -58,7 +65,9 @@ recording fails to load.
 - `src/components/Fretboard.tsx` — one horizontal neck (string 1 on top,
   like tab); phones get wider string spacing and larger text.
 - A phone on its side (the `land:` variant in `globals.css`) puts the neck
-  on the left and the answers on the right, and setup in two columns.
+  on the left and the answers on the right, and setup and the summary in
+  two columns. On an iPad the answers keep to a hand's width, just under
+  the neck.
 
 The look follows the music-apps house style (elayadesign/ai-design-skills,
 as in Shreddy): the shared theme, nothing under 12px, pressed states, and

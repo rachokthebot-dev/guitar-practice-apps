@@ -2,6 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { RECENT, type History } from "@/lib/picker";
 import { intervalKey } from "@/lib/intervals";
 
+/** A session ended after a few answers isn't one to list, chart or compare the next one with (its answers still count on the heatmap). */
+const MIN_ANSWERS = 5;
+
 export interface SessionSummary { id: string; mode: string; at: string; n: number; right: number; medianMs: number | null }
 
 /**
@@ -26,7 +29,7 @@ export async function loadStats() {
 
   const bySession = new Map<string, typeof rows>();
   for (const r of rows) bySession.set(r.sessionId, [...(bySession.get(r.sessionId) ?? []), r]);
-  const sessions: SessionSummary[] = [...bySession.entries()].map(([id, rs]) => {
+  const sessions: SessionSummary[] = [...bySession.entries()].filter(([, rs]) => rs.length >= MIN_ANSWERS).map(([id, rs]) => {
     const right = rs.filter((r) => r.correct).map((r) => r.ms).sort((a, b) => a - b);
     return {
       id, mode: rs[0].mode, at: rs[0].createdAt.toISOString(), n: rs.length, right: right.length,

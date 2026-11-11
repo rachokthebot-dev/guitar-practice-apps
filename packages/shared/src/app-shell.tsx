@@ -42,7 +42,7 @@ export function AppShell({
   return (
     <DrawerContext.Provider value={{ open, close }}>
       <div className="flex-1 w-full min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-        {drawerOpen && <div className="fixed inset-0 z-30 bg-black/20 lg:hidden" onClick={close} />}
+        {drawerOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={close} />}
         {/* Liquid Glass: the sidebar floats a little off the edges over the page's colour wash.
             Content beside it stays on solid cards. */}
         <aside

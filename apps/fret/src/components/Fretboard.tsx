@@ -9,7 +9,8 @@ import { looksOf } from "@/lib/notes";
  * pc colours the marker by note; leave it off where the colour would give the answer away.
  */
 export interface Marker { pos: Position; label?: string; tone: "ask" | "right" | "wrong" | "hint" | "root" | "note"; pc?: number }
-export interface HeatCell { fill: string; text?: string; ink?: string; title: string; missed?: boolean }
+/** small: a position that isn't being practised, drawn as a dot rather than a cell. */
+export interface HeatCell { fill: string; text?: string; ink?: string; title: string; missed?: boolean; small?: boolean }
 
 const INLAYS = [3, 5, 7, 9, 15];
 
@@ -70,8 +71,9 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, box, ariaLa
         const u0 = box === 0 ? g.label + 2 : nut + (box - 1) * g.fret, u1 = nut + Math.min(maxFret, box + 3) * g.fret;
         return <rect {...rectAt(u0, vFirst - 13, u1 - u0, vLast - vFirst + 26)} rx={7} fill="#8e4ec6" fillOpacity={0.28} stroke="#b98ae6" strokeWidth={2} />;
       })()}
-      {INLAYS.filter((f) => f <= maxFret).map((f) => <g key={f}>{dot(along(f), (across(3) + across(4)) / 2)}</g>)}
-      {maxFret >= 12 && [2, 4].map((s) => <g key={s}>{dot(along(12), (across(s) + across(s + 1)) / 2)}</g>)}
+      {/* the heatmap's cells cover the inlays, and the dots would poke out between them */}
+      {!heat && INLAYS.filter((f) => f <= maxFret).map((f) => <g key={f}>{dot(along(f), (across(3) + across(4)) / 2)}</g>)}
+      {!heat && maxFret >= 12 && [2, 4].map((s) => <g key={s}>{dot(along(12), (across(s) + across(s + 1)) / 2)}</g>)}
       {Array.from({ length: maxFret }, (_, i) => i + 1).map((f) => (
         <line key={f} {...line(nut + f * g.fret, vFirst - 10, nut + f * g.fret, vLast + 10)} className="stroke-[#a99a86]" strokeWidth={1.4} />
       ))}
@@ -94,6 +96,7 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, box, ariaLa
         const h = heat[posKey({ string: s, fret: f })];
         if (!h) return null;
         const c = xy(along(f), across(s));
+        if (h.small) return <g key={`${s}:${f}`}><title>{h.title}</title><rect {...rectAt(along(f) - cellU / 2, across(s) - cellV / 2, cellU, cellV)} fill="transparent" /><circle cx={c.x} cy={c.y} r={3} fill={h.fill} /></g>;
         return (
           <g key={`${s}:${f}`}>
             <title>{h.title}</title>

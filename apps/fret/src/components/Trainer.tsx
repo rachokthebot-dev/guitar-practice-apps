@@ -231,13 +231,15 @@ export function Trainer() {
     : s.mode === "mic" ? <>Play <NoteChip pc={rightPc} /> on string {q.pos.string}</>
     : <>Name the interval from <NoteChip pc={s.key} /></>;
 
-  const place = "row-start-6 land:row-start-3 land:col-start-2 land:self-end";
+  // on an iPad the bar keeps to a width a hand covers, centred, instead of stretching across the screen
+  const place = `row-start-6 land:row-start-3 land:col-start-2 land:self-end sm:w-full sm:mx-auto land:w-auto land:mx-0 land:mr-2 land:max-w-none ${keypad ? "sm:max-w-xl" : "sm:max-w-md"}`;
   return (
     // upright: a slim bar, the prompt and clock, the neck with what to remember in the space between (nearer the prompt), and the answers floating at the bottom.
+    // An iPad has height to spare: the answers sit just under the neck and the spare is split above and below.
     // A phone on its side: the neck on the left, as tall as the screen allows, and the answers in a column beside it.
     // The question rides along as data attributes, for tests.
     <div
-      className={`min-h-dvh w-full max-w-3xl mx-auto grid grid-cols-1 grid-rows-[auto_1fr_auto_auto_2fr_auto] land:max-w-none land:grid-rows-[auto_auto_1fr] land:gap-x-2 land:pl-[env(safe-area-inset-left)] land:pr-[env(safe-area-inset-right)] ${keypad ? "land:grid-cols-[minmax(0,1fr)_20rem]" : "land:grid-cols-[minmax(0,1fr)_15rem]"}`}
+      className={`min-h-dvh w-full max-w-3xl mx-auto grid grid-cols-1 grid-rows-[auto_1fr_auto_auto_2fr_auto] sm:grid-rows-[auto_1fr_auto_auto_1rem_auto_1fr] land:max-w-none land:grid-rows-[auto_auto_1fr] land:gap-x-2 land:pl-[env(safe-area-inset-left)] land:pr-[env(safe-area-inset-right)] ${keypad ? "land:grid-cols-[minmax(0,1fr)_20rem]" : "land:grid-cols-[minmax(0,1fr)_15rem]"}`}
       data-q={Math.round(q.shownAt)} data-final={final ? "1" : "0"} data-string={q.pos.string} data-fret={q.pos.fret} data-midi={midiAt(q.pos)} data-note={rightName} data-interval={q.iv?.semis}
     >
       {/* upright the prompt and clock wrap onto their own line; on its side they sit in the bar */}
@@ -413,6 +415,7 @@ function MicPanel({ mic, fb }: { mic: ReturnType<typeof useMic>; fb: Feedback | 
 
 function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (p: Partial<Settings>) => void; poolSize: number; weakCount: number; onStart: () => void }) {
   const label = "text-[13px] font-semibold text-muted-foreground mb-2";
+  const row = "w-12 shrink-0 text-xs text-muted-foreground"; // names a row of chips
   const reviewing = s.mode !== "interval" && s.preset === "weak";
   const empty = poolSize === 0;
   const mode = MODES.find((m) => m.id === s.mode)!;
@@ -441,7 +444,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
           <p className="text-sm text-muted-foreground mt-2 text-center">{mode.hint}.</p>
         </section>
 
-        <section className="sheet rounded-[24px] p-4 flex flex-col gap-4 land:col-start-2 land:row-start-1 land:row-span-3 land:self-start land:p-3 land:gap-3">
+        <section className="sheet rounded-[24px] p-4 flex flex-col gap-4 land:col-start-2 land:row-start-1 land:row-span-3 land:self-start land:p-3 land:gap-2">
           {s.mode === "interval" ? (
             <div>
               <h2 className={label}>Key</h2>
@@ -458,9 +461,10 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2.5 land:gap-2">
               <h2 className={`${label} !mb-0`}>Which frets</h2>
-              <div role="group" aria-label="Strings" className="flex gap-1.5">
+              <div role="group" aria-label="Strings" className="flex items-center gap-1.5">
+                <span className={row}>Strings</span>
                 {[6, 5, 4, 3, 2, 1].map((n) => {
                   const on = s.strings.includes(n);
                   return (
@@ -468,20 +472,20 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
                   );
                 })}
               </div>
-              <div className="flex gap-1.5">
-                <div role="group" aria-label="Notes" className="flex gap-1.5 flex-1">
-                  <button aria-pressed={!s.accidentals} onClick={() => save({ accidentals: false })} className="chip flex-1 !px-2">Naturals</button>
-                  <button aria-pressed={s.accidentals} onClick={() => save({ accidentals: true })} className="chip flex-1 !px-2">All notes</button>
-                </div>
-                <button onClick={() => save({ preset: reviewing ? "custom" : "weak" })} aria-pressed={reviewing} className={`chip shrink-0 !px-3 ${reviewing ? "" : "!text-[var(--miss)] !shadow-[inset_0_0_0_1.5px_var(--miss)]"}`}>
-                  <TargetIcon className="size-4" weight="bold" /> Weak · {weakCount}
-                </button>
+              <div role="group" aria-label="Notes" className="flex items-center gap-1.5">
+                <span className={row}>Notes</span>
+                <button aria-pressed={!s.accidentals} onClick={() => save({ accidentals: false })} className="chip flex-1 !px-2">Naturals</button>
+                <button aria-pressed={s.accidentals} onClick={() => save({ accidentals: true })} className="chip flex-1 !px-2">All notes</button>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {reviewing
-                  ? empty ? "No weak spots on these strings right now: everything you've answered here is right and under 1 s." : `Weak spots only: ${poolSize} positions on these strings you've missed or answered slowly lately.`
-                  : `${poolSize} positions, frets 0–12.`}
-              </p>
+              {/* what that adds up to, and a switch that narrows it: Weak is a filter on the rows above, not a third kind of note */}
+              <div className="flex items-center gap-3">
+                <p className="flex-1 text-xs text-muted-foreground leading-snug">
+                  {reviewing
+                    ? empty ? "No weak spots on these strings right now." : `${poolSize} positions, missed or slow lately.`
+                    : `${poolSize} positions, frets 0–12.`}
+                </p>
+                <Toggle on={reviewing} onClick={() => save({ preset: reviewing ? "custom" : "weak" })} title={<span className="inline-flex items-center gap-1.5"><TargetIcon className="size-4 text-[var(--miss)]" weight="bold" /> Weak only · {weakCount}</span>} fit />
+              </div>
             </div>
           )}
 
@@ -520,10 +524,10 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
   );
 }
 
-/** A switch with its name inside, half a row wide. */
-function Toggle({ on, onClick, title }: { on: boolean; onClick: () => void; title: string }) {
+/** A switch with its name inside, half a row wide (fit: as wide as its name). */
+function Toggle({ on, onClick, title, fit }: { on: boolean; onClick: () => void; title: React.ReactNode; fit?: boolean }) {
   return (
-    <button role="switch" aria-checked={on} onClick={onClick} className="press flex-1 h-11 rounded-full bg-muted pl-4 pr-1.5 flex items-center justify-between gap-2 text-sm font-semibold">
+    <button role="switch" aria-checked={on} onClick={onClick} className={`press ${fit ? "shrink-0" : "flex-1"} h-11 rounded-full bg-muted pl-4 pr-1.5 flex items-center justify-between gap-2 text-sm font-semibold`}>
       {title}
       <span className={`w-11 h-8 rounded-full p-0.5 transition-colors shrink-0 ${on ? "bg-[var(--ok)]" : "bg-[var(--line-2)]"}`}>
         <span className={`block size-7 rounded-full bg-white shadow transition-transform ${on ? "translate-x-3" : ""}`} />
@@ -544,20 +548,21 @@ function Summary({ mode, results, before, onAgain, onSetup, onReview }: { mode: 
   const lines = mode === "interval" ? worst.filter((r, i) => worst.findIndex((x) => x.semis === r.semis) === i).slice(0, 3) : worst.slice(0, 3);
   const perfect = right.length === results.length;
   return (
-    <div className="flex-1 w-full max-w-xl mx-auto flex flex-col">
-      <div className="px-4 pt-6 pb-6 flex flex-col gap-4">
-        <h1 className="text-[40px] leading-none font-bold tracking-tight">Session done</h1>
-        <div className="grid grid-cols-3 gap-2">
+    // a phone on its side: the result and the buttons on the left, what to work on on the right, nothing covered
+    <div className="flex-1 w-full max-w-xl mx-auto flex flex-col land:max-w-4xl land:grid land:grid-cols-2 land:grid-rows-[auto_auto_auto_auto_1fr] land:gap-x-4 land:gap-y-2 land:py-2 land:pl-[max(1rem,env(safe-area-inset-left))] land:pr-[max(1rem,env(safe-area-inset-right))]">
+      <div className="px-4 pt-6 pb-6 flex flex-col gap-4 land:contents">
+        <h1 className="text-[40px] land:text-[28px] leading-none font-bold tracking-tight land:col-start-1 land:row-start-1">Session done</h1>
+        <div className="grid grid-cols-3 gap-2 land:col-start-1 land:row-start-2">
           <Stat label="Right" value={`${right.length}/${results.length}`} />
           <Stat label="Typical time" value={med === null ? "—" : fmt(med)} good={med !== null && med <= TARGET_MS} />
           <Stat label="Under 1 s" value={`${under}`} />
         </div>
         {delta !== null && (
-          <p className={`text-sm text-center ${delta < 0 ? "text-[var(--ok)] font-semibold" : "text-muted-foreground"}`}>
+          <p className={`text-sm text-center land:col-start-1 land:row-start-3 ${delta < 0 ? "text-[var(--ok)] font-semibold" : "text-muted-foreground"}`}>
             {delta < 0 ? `▲ ${fmt(-delta)} faster than last time.` : delta === 0 ? "Same pace as last time." : `${fmt(delta)} slower than last time. Speed comes back after a few sessions at the edge.`}
           </p>
         )}
-        <section className="sheet p-4 rounded-[28px]">
+        <section className="sheet p-4 rounded-[28px] land:col-start-2 land:row-start-1 land:row-span-5 land:self-start land:rounded-[20px]">
           <h2 className="font-semibold">{perfect ? "Slowest this time" : "Work on these"}</h2>
           <ul className="mt-2 divide-y divide-border text-sm">
             {lines.map((r, i) => (
@@ -573,12 +578,12 @@ function Summary({ mode, results, before, onAgain, onSetup, onReview }: { mode: 
           </ul>
           <p className="text-xs text-muted-foreground mt-2">They&apos;ll come up more often next time.</p>
         </section>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 land:col-start-1 land:row-start-4">
           <button onClick={onSetup} className="press h-12 rounded-full bg-muted font-semibold">Change settings</button>
           <Link href="/stats" className="press h-12 rounded-full bg-muted font-semibold grid place-items-center">Heatmap</Link>
         </div>
       </div>
-      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] glass flex gap-2">
+      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] mt-auto mx-2 p-2 rounded-[2rem] glass flex gap-2 land:static land:col-start-1 land:row-start-5 land:self-start land:m-0">
         {mode !== "interval" && !perfect && (
           <button onClick={onReview} aria-label="Review weak spots" className="press h-[58px] px-5 rounded-full shadow-[inset_0_0_0_1.5px_var(--miss)] text-[var(--miss)] font-semibold inline-flex items-center gap-1.5"><TargetIcon className="size-5" weight="bold" /> Review</button>
         )}

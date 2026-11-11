@@ -228,6 +228,10 @@
 .glass-panel {
   --glass-tint: var(--glass-panel-tint);
 }
+/* below lg the panel is a drawer that slides over the page: nearly solid, so its text reads over whatever is underneath */
+@media (width < 64rem) {
+  .glass-panel { --glass-tint: color-mix(in oklab, var(--card) 90%, transparent); }
+}
 /* The page background: a fixed, very soft wash of colour behind everything
    (cards stay solid), so glass panels and bars have something to show. */
 body::before {
