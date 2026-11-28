@@ -40,11 +40,15 @@ export function weightOf(answers: Answer[] | undefined, targetMs = TARGET_MS) {
   return 1 + (1 - s.accuracy) * 4 + slow;
 }
 
-/** Weighted random pick, never one of the last two positions asked (if there is a choice). */
+/**
+ * Weighted random pick, never one of the last two positions asked (if there is a choice).
+ * The open string and fret 12 are the same note, so each gets half weight:
+ * together they come up as often as any one other fret.
+ */
 export function pickNext(pool: Position[], history: History, recent: string[], rng = Math.random, targetMs = TARGET_MS): Position {
   const fresh = pool.filter((p) => !recent.slice(-2).includes(posKey(p)));
   const from = fresh.length ? fresh : pool;
-  const w = from.map((p) => weightOf(history[posKey(p)], targetMs));
+  const w = from.map((p) => weightOf(history[posKey(p)], targetMs) * (p.fret % 12 === 0 ? 0.5 : 1));
   let r = rng() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < from.length; i++) if ((r -= w[i]) <= 0) return from[i];
   return from[from.length - 1];

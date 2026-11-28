@@ -102,7 +102,7 @@ export function useHelixCapture() {
       setError(null);
       if (!window.isSecureContext) {
         setError(
-          "Microphone access needs a secure context. Open this over https (the ngrok URL) or on localhost — a plain LAN http:// address will always be refused."
+          "Microphone access needs a secure context. Open this over https (the LAN https://…:8443 address or the Cloudflare tunnel) or on localhost — a plain LAN http:// address will always be refused."
         );
         return;
       }

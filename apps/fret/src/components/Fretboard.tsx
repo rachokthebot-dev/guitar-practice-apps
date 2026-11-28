@@ -34,6 +34,7 @@ export function Fretboard(props: {
   maxFret?: number;
   markers?: Marker[];
   liveString?: number; // find mode: only this string is tappable, the others dim
+  focusString?: number; // the question's string: glows, so it's obvious which string the note is on
   onTap?: (p: Position) => void;
   heat?: Record<string, HeatCell>;
   box?: number; // intervals: shade the four-fret position starting at this fret
@@ -48,7 +49,7 @@ export function Fretboard(props: {
   );
 }
 
-function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, box, ariaLabel, g, className }: Parameters<typeof Fretboard>[0] & { g: Geo; className: string }) {
+function Neck({ maxFret = 12, markers = [], liveString, focusString, onTap, heat, box, ariaLabel, g, className }: Parameters<typeof Fretboard>[0] & { g: Geo; className: string }) {
   const nut = g.label + g.open;
   const alongLen = nut + maxFret * g.fret + g.end;
   const along = (f: number) => (f === 0 ? g.label + g.open / 2 : nut + (f - 0.5) * g.fret); // centre of a fret
@@ -78,12 +79,15 @@ function Neck({ maxFret = 12, markers = [], liveString, onTap, heat, box, ariaLa
         <line key={f} {...line(nut + f * g.fret, vFirst - 10, nut + f * g.fret, vLast + 10)} className="stroke-[#a99a86]" strokeWidth={1.4} />
       ))}
       <rect {...rectAt(nut - 4, vFirst - 10, 5, vLast - vFirst + 20)} className="fill-[#efe6d6]" />
+      {focusString !== undefined && <rect {...rectAt(nut, across(focusString) - g.sg * 0.32, alongLen - g.end - nut, g.sg * 0.64)} rx={g.sg * 0.32} fill="#ffd21f" fillOpacity={0.28} />}
       {[1, 2, 3, 4, 5, 6].map((s) => {
         const t = xy(g.label / 2, across(s));
+        const focus = s === focusString;
         return (
           <g key={s} opacity={dim(s) ? 0.3 : 1}>
-            <line {...line(nut, across(s), alongLen - g.end, across(s))} className="stroke-[#e9e1d3]" strokeWidth={0.8 + (s - 1) * 0.35} />
-            <text x={t.x} y={t.y + 4} textAnchor="middle" fontSize={g.font - 1} className="fill-muted-foreground font-semibold">{s}</text>
+            <line {...line(nut, across(s), alongLen - g.end, across(s))} stroke={focus ? "#ffd21f" : undefined} className={focus ? undefined : "stroke-[#e9e1d3]"} strokeWidth={(0.8 + (s - 1) * 0.35) * (focus ? 2 : 1)} />
+            {focus && <circle cx={t.x} cy={t.y} r={g.font * 0.8} fill="#ffd21f" />}
+            <text x={t.x} y={t.y + 4} textAnchor="middle" fontSize={g.font - 1} className={focus ? "fill-[#3a2f00] font-bold" : "fill-muted-foreground font-semibold"}>{s}</text>
           </g>
         );
       })}

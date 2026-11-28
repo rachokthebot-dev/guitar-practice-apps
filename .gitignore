@@ -42,3 +42,4 @@ packages/helix-builder/out/
 .playwright-mcp/
 soundpath-*.png
 apps/data/sandbox/
+.fret-test/

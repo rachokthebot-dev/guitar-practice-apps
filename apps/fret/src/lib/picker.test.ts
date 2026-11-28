@@ -55,6 +55,19 @@ test("never repeats either of the last two positions", () => {
   }
 });
 
+test("open string and fret 12 together come up about as often as one other fret", () => {
+  const pool = positionsIn({ strings: [1, 2, 3, 4, 5, 6], maxFret: 12, accidentals: false }), rng = seeded(11), recent: string[] = [];
+  const counts: Record<number, number> = {};
+  for (let i = 0; i < 20000; i++) {
+    const p = pickNext(pool, {}, recent, rng);
+    counts[p.fret] = (counts[p.fret] ?? 0) + 1;
+    recent.push(`${p.string}:${p.fret}`);
+  }
+  const per = (f: number) => pool.filter((p) => p.fret === f).length;
+  const ends = (counts[0] + counts[12]) / per(0), mid = Object.entries(counts).filter(([f]) => +f % 12).reduce((a, [f, v]) => a + v / per(+f), 0) / Object.keys(counts).filter((f) => +f % 12).length;
+  assert.ok(Math.abs(ends / mid - 1) < 0.2, `open+12 ${ends} vs other frets ~${Math.round(mid)}`);
+});
+
 test("choices: the right note plus near misses, no duplicates, in note order", () => {
   const rng = seeded(5);
   for (const k of [2, 4, 7, 12]) {
