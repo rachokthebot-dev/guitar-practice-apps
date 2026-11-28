@@ -20,7 +20,7 @@ If something is already running, stop first:
 ~/claude/run-all.sh stop && ~/claude/run-all.sh hub
 ```
 
-First run only: `cd ~/claude/projects/music-apps && npm install`.
+First run only: `cd ~/claude/projects/guitar-practice-apps && npm install`.
 
 ## What runs where
 
@@ -65,7 +65,7 @@ curl -s -o /dev/null -w "landing %{http_code}\n" http://localhost:8080/
 curl -s -o /dev/null -w "shreddy %{http_code}\n" http://localhost:8080/shreddy
 ```
 
-Both should be `200`. Runtime logs: `~/claude/projects/music-apps/.logs/`.
+Both should be `200`. Runtime logs: `~/claude/projects/guitar-practice-apps/.logs/`.
 
 ## Gotchas
 
