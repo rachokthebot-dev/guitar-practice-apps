@@ -32,8 +32,8 @@ export default function Help() {
       <Section title="The four views">
         <ul>
           <li>
-            <strong>Library</strong>{" "}— every setlist and preset stored here, plus presets sent over
-            from HelAIx. Open one to work on it.
+            <strong>Library</strong>{" "}— every setlist and preset stored here, plus presets sent in
+            through the ingest endpoint. Open one to work on it.
           </li>
           <li>
             <strong>Quick level</strong>{" "}— check whatever is on the Helix right now. Nothing to
@@ -109,7 +109,7 @@ export default function Help() {
         <ol>
           <li>
             Open <strong>Preset</strong>{" "}and upload a <code>.hlx</code>, or pick one from the
-            Library (HelAIx presets land there).
+            Library.
           </li>
           <li>
             Download <strong>original .hlx</strong>{" "}and load it onto the Helix. Check{" "}

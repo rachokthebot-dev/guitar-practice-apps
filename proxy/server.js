@@ -165,7 +165,6 @@ const APPS = {
   chordcraft: { port: 3002, name: "ChordCraft", tag: "Ear",      desc: "Train your ear to hear progressions. Listen, guess, level up.",     accent: "#17c27a", stripPrefix: false },
   metronome:  { port: 3003, name: "Metronome",  tag: "Time",     desc: "A focused metronome that gets out of the way.",                     accent: "#f5f5f7", stripPrefix: false },
   soundpath:  { port: 3004, name: "SoundPath",  tag: "Tone",     desc: "Explore signal paths and gain staging.",                            accent: "#a855f7", stripPrefix: false },
-  helaix:     { port: 3005, name: "HelAIx",     tag: "Presets",  desc: "AI preset engineer for Line 6 Helix. Describe a tone, get a .hlx.", accent: "#fb923c", stripPrefix: true  },
   setlists:   { port: 3006, name: "Setlists",   tag: "Gigs",     desc: "Paste a playlist. Get practice tracks, licks and Helix patches.",   accent: "#8b5cf6", stripPrefix: false },
   course:     { port: 3007, name: "Course",     tag: "Learn",    desc: "Twelve weeks of guitar theory and ear training, one module a day.", accent: "#eab308", stripPrefix: false },
   fret:       { port: 3008, name: "Fret Sprint", tag: "Fretboard", desc: "Name any note on the neck in under a second.",                  accent: "#10b981", stripPrefix: false },

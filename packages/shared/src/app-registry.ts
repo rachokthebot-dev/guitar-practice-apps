@@ -22,7 +22,6 @@ export const APP_REGISTRY: AppEntry[] = [
   { id: "chordcraft", name: "ChordCraft", description: "Chord progressions",   basePath: "/chordcraft" },
   { id: "metronome",  name: "Metronome",  description: "Tempo & timer",        basePath: "/metronome" },
   { id: "soundpath",  name: "SoundPath",  description: "Tone & signal paths",  basePath: "/soundpath" },
-  { id: "helaix",     name: "HelAIx",     description: "AI Helix presets",     basePath: "/helaix" },
   { id: "setlists",   name: "Setlists",   description: "Gig prep & patches",   basePath: "/setlists" },
   { id: "tones",      name: "Tone Search", description: "Find a Helix preset", basePath: "/tones" },
   { id: "course",     name: "Course",     description: "12-week theory & ear",  basePath: "/course" },

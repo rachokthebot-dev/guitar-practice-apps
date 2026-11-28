@@ -210,8 +210,6 @@ function AppIcon({ appId }: { appId: string }) {
       return <div className={`${iconClass} bg-rose-500/15 text-rose-400`}>M</div>;
     case "soundpath":
       return <div className={`${iconClass} bg-violet-500/15 text-violet-400`}>P</div>;
-    case "helaix":
-      return <div className={`${iconClass} bg-amber-500/15 text-amber-400`}>H</div>;
     // Emerald, since violet is already SoundPath's.
     case "setlists":
       return <div className={`${iconClass} bg-emerald-500/15 text-emerald-500`}>G</div>;

@@ -216,7 +216,7 @@ export default function Library() {
         {presets === null ? (
           <p className="text-sm text-muted-foreground py-4">Loading…</p>
         ) : presets.length === 0 ? (
-          <Empty>No presets stored. They arrive from HelAIx, or from a generation here.</Empty>
+          <Empty>No presets stored. They arrive from a generation here, or through the ingest endpoint.</Empty>
         ) : (
           <ul className="flex flex-col gap-2">
             {presets.map((p) => (
