@@ -1,6 +1,8 @@
-# music-apps
+# Guitar Practice Apps — free, local-first web apps for slowing down songs, ear training and Helix tone
 
 > Six web apps for guitarists who like to practice slowly, listen carefully, and own their tools.
+
+**Shreddy** (slow down and loop songs, stem separation, section detection) · **LickBank** (clip licks from YouTube) · **ChordCraft** (chord progression ear training) · **Metronome** · **SoundPath** (level Line 6 Helix presets from real recordings) · **Setlists**. Built with Next.js, React and TypeScript; runs on your own machine and works on iPad.
 
 I'm a guitar player. I built these because the off-the-shelf options either kept changing their pricing model, lost my data when the company pivoted, or just weren't quite right for how I actually practice. Everything here is **local-first, iPad-ready, free, and yours to fork.**
 
@@ -216,7 +218,7 @@ Assemble a setlist from Apple Music or a pasted list, match each song to a Helix
 
 ---
 
-## How they complement each other
+## How the apps fit into one practice loop
 
 You're not meant to use all six at once. The point is they share enough scaffolding that a session flows naturally:
 
@@ -229,7 +231,7 @@ Same look-and-feel across all of them — not by convention but by construction:
 
 ---
 
-## Running it
+## Running it locally
 
 Install once at the root:
 
