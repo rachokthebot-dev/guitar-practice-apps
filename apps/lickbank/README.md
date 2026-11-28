@@ -33,7 +33,7 @@ npm run dev:lickbank          # → http://localhost:3001/lickbank
 To run all music-apps behind one URL:
 
 ```bash
-~/claude/run-all.sh hub        # apps + proxy at http://localhost:8080
+~/claude/bin/run-all.sh hub        # apps + proxy at http://localhost:8080
 ```
 
 ## Setup

@@ -40,10 +40,10 @@ The proxy also forwards WebSocket upgrades (needed for Next dev HMR).
 From any directory:
 
 ```sh
-~/claude/run-all.sh hub        # start all 6 apps in dev mode + the proxy
-~/claude/run-all.sh prod       # build all and run in production mode
-~/claude/run-all.sh proxy      # just the proxy (apps must already be running)
-~/claude/run-all.sh stop       # kill ports 3000-3005 and the proxy
+~/claude/bin/run-all.sh hub        # start all 6 apps in dev mode + the proxy
+~/claude/bin/run-all.sh prod       # build all and run in production mode
+~/claude/bin/run-all.sh proxy      # just the proxy (apps must already be running)
+~/claude/bin/run-all.sh stop       # kill ports 3000-3005 and the proxy
 ```
 
 Then expose to the internet:

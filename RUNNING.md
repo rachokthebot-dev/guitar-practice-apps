@@ -2,13 +2,13 @@
 
 Deterministic steps to run all six apps behind the single-URL proxy. Two ways to reach
 them: **local network** or **public via ngrok**. Everything is driven by one script:
-`~/claude/run-all.sh`.
+`~/claude/bin/run-all.sh`.
 
 ## The one command
 
 ```bash
-~/claude/run-all.sh hub     # start all 6 apps (dev) + the reverse proxy
-~/claude/run-all.sh stop    # stop everything (ports 3000-3005 + 8080)
+~/claude/bin/run-all.sh hub     # start all 6 apps (dev) + the reverse proxy
+~/claude/bin/run-all.sh stop    # stop everything (ports 3000-3005 + 8080)
 ```
 
 **Never** start apps individually (`npm run dev:<app>`) — that misses HelAIx (`:3005`)
@@ -17,7 +17,7 @@ and the proxy, and cross-app navigation breaks. Always use `run-all.sh hub`.
 If something is already running, stop first:
 
 ```bash
-~/claude/run-all.sh stop && ~/claude/run-all.sh hub
+~/claude/bin/run-all.sh stop && ~/claude/bin/run-all.sh hub
 ```
 
 First run only: `cd ~/claude/projects/guitar-practice-apps && npm install`.
@@ -40,7 +40,7 @@ Always use `:8080` to actually *use* the apps.
 
 ## Option A — Local network (Mac + iPad/phone on the same Wi-Fi)
 
-1. `~/claude/run-all.sh hub`
+1. `~/claude/bin/run-all.sh hub`
 2. On the Mac: **http://localhost:8080/**
 3. On another device on the same network: **http://&lt;mac-ip&gt;:8080/**
    Find the IP: `ipconfig getifaddr en1` (or `en0`). Currently `192.168.1.18` →
@@ -50,7 +50,7 @@ LAN/localhost traffic skips the auth prompt.
 
 ## Option B — Public via ngrok (e.g. iPad on cellular)
 
-1. `~/claude/run-all.sh hub`   (leave it running)
+1. `~/claude/bin/run-all.sh hub`   (leave it running)
 2. In another terminal: `ngrok http 8080`
 3. Open the `https://<random>.ngrok.app` URL ngrok prints.
 
