@@ -240,8 +240,8 @@ npm install
 ### Recommended — the whole thing behind one URL
 
 ```bash
-~/claude/run-all.sh hub    # all 6 apps + the reverse proxy → http://localhost:8080
-~/claude/run-all.sh stop   # stop everything
+~/claude/bin/run-all.sh hub    # all 6 apps + the reverse proxy → http://localhost:8080
+~/claude/bin/run-all.sh stop   # stop everything
 ```
 
 Then open **http://localhost:8080/** — the launcher landing, with every app at
