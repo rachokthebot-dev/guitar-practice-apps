@@ -112,7 +112,7 @@ projects/
         └── bin/helaix-web                ← built binary
 
 run-all.sh                                ← orchestrator (top of ~/claude)
-projects/music-apps/.logs/                ← runtime logs for all six
+projects/guitar-practice-apps/.logs/                ← runtime logs for all six
 ```
 
 ## Auth
