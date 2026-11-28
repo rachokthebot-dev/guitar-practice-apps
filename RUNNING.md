@@ -11,8 +11,7 @@ them: **local network** or **public via ngrok**. Everything is driven by one scr
 ~/claude/bin/run-all.sh stop    # stop everything (ports 3000-3005 + 8080)
 ```
 
-**Never** start apps individually (`npm run dev:<app>`) — that misses HelAIx (`:3005`)
-and the proxy, and cross-app navigation breaks. Always use `run-all.sh hub`.
+**Never** start apps individually (`npm run dev:<app>`) — that misses the proxy, and cross-app navigation breaks. Always use `run-all.sh hub`.
 
 If something is already running, stop first:
 
@@ -31,7 +30,6 @@ First run only: `cd ~/claude/projects/guitar-practice-apps && npm install`.
 | ChordCraft | 3002 | `/chordcraft`    |
 | Metronome  | 3003 | `/metronome`     |
 | SoundPath  | 3004 | `/soundpath`     |
-| HelAIx     | 3005 | `/helaix`        |
 | **Proxy — landing + routing** | **8080** | **`/`** |
 
 Ports **3000–3005 are backends only**. The launcher landing and app-to-app links use

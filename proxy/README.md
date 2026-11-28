@@ -13,11 +13,11 @@ forward a single port — so only one app would be reachable from the iPad/phone
         │  port 8080            │   ← path-based routing
         └─────┬───┬───┬───┬───┬─┘
               │   │   │   │   │
-         /shreddy /lickbank ... /helaix
+         /shreddy /lickbank ... /setlists
               │   │   │   │   │
-           :3000 :3001 :3002 :3003 :3004 :3005
+           :3000 :3001 :3002 :3003 :3004 :3006
             ▼     ▼     ▼     ▼     ▼     ▼
-        Next.js  Next.js ...    Go + Vite SPA
+        Next.js  Next.js ...           Next.js
 ```
 
 ## What's wired
@@ -30,7 +30,6 @@ forward a single port — so only one app would be reachable from the iPad/phone
 | `/chordcraft`| `127.0.0.1:3002` | Next.js 16    | Next `basePath` |
 | `/metronome` | `127.0.0.1:3003` | Next.js 16    | Next `basePath` |
 | `/soundpath` | `127.0.0.1:3004` | Next.js 16    | Next `basePath` |
-| `/helaix`    | `127.0.0.1:3005` | Go + Vite SPA | Path-stripped (Vite `BASE_URL`) |
 | `/__proxy/health` | proxy itself | —          | JSON status     |
 
 The proxy also forwards WebSocket upgrades (needed for Next dev HMR).
@@ -76,21 +75,6 @@ wraps `window.fetch` and `XMLHttpRequest.prototype.open` to prepend the
 basePath whenever the URL starts with `/api/` or `/uploads/`. The shim is
 search-and-replaceable: look for `BP='/<slug>'` to find it.
 
-### HelAIx (prefix stripped)
-The Go server (`helaix/app/cmd/server/main.go`) serves the SPA from `/`. The
-proxy strips the `/helaix` prefix before forwarding:
-
-```
-browser  →  https://<ngrok>/helaix/assets/foo.js
-proxy    →  127.0.0.1:3005/assets/foo.js       (prefix stripped)
-Go       →  serves frontend/dist/assets/foo.js
-```
-
-The SPA was built with `VITE_BASE=/helaix/`, so all its `<script src>`/`<link
-href>` and the `fetch` shim (in `wailsjs/go/main/App.js`) emit URLs prefixed
-with `/helaix/`. That keeps the browser-side URL space consistent while
-letting the Go server stay path-prefix-unaware.
-
 ## File map
 
 ```
@@ -103,13 +87,6 @@ projects/
 │       ├── server.js                     ← the proxy (no npm deps)
 │       ├── public/index.html             ← landing page
 │       └── README.md                     ← this file
-└── helaix/
-    └── app/
-        ├── cmd/server/main.go            ← Go HTTP wrapper
-        ├── frontend/
-        │   ├── vite.config.js            ← base: process.env.VITE_BASE
-        │   └── wailsjs/go/main/App.js    ← dual-mode (Wails + web) shim
-        └── bin/helaix-web                ← built binary
 
 run-all.sh                                ← orchestrator (top of ~/claude)
 projects/guitar-practice-apps/.logs/                ← runtime logs for all six
@@ -169,6 +146,6 @@ To add another app:
 |---|---|
 | `502 Bad Gateway` on `/<slug>` | Upstream app not running. Check `.logs/<slug>.start.log`. |
 | App page loads but "Failed to load" | Fetch shim missing or wrong basePath. Inspect the source of `/<slug>` and grep for `BP='/<slug>'`. |
-| Asset 404s in DevTools | `basePath` not set in `next.config.ts` (Next) or `VITE_BASE` not set during build (HelAIx). |
+| Asset 404s in DevTools | `basePath` not set in `next.config.ts`. |
 | HMR / fast-refresh doesn't reconnect through proxy | WebSocket upgrade handler in `server.js`; check there's no 502 on `/_next/webpack-hmr`. |
 | ngrok returns an interstitial warning page | Free-tier first-visit gate. Click "Visit Site" once, or add header `ngrok-skip-browser-warning: 1` (curl). |

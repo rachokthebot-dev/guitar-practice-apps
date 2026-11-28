@@ -187,7 +187,7 @@ For anyone running a Line 6 Helix LT. Two patches that look identical on paper c
 **Supported features**
 
 - **Level a whole gig.** Record every snapshot in a setlist and ship one `.hls` where every song sits at the same target.
-- **Level one preset on its own.** Same maths, one patch — for something from HelAIx or a generation, or a song that changed after the gig was recorded. Its readings can be handed back to the setlist.
+- **Level one preset on its own.** Same maths, one patch — for something from a generation, or a song that changed after the gig was recorded. Its readings can be handed back to the setlist.
 - **Every reading carries the level it was taken through**, so re-recording one changed song is safe and the other twenty stay correct.
 - **Confirmed versions.** A pass is frozen with its gains and stays rebuildable, so the file you took to a gig doesn't quietly change meaning next time you record.
 - **Role offsets** — clean / rhythm / chorus / solo sit at chosen distances from one target, and a snapshot the output block can't reach is flagged rather than silently clamped.
@@ -280,12 +280,10 @@ npm run dev:setlists       # http://localhost:3006/setlists
 
 These run one app on its own port for isolated work. Each is mounted at `/<slug>` via
 `basePath`, so **cross-app links and the "All apps" launcher 404 on these direct ports** —
-they only work through the proxy on 8080. (`run-all.sh` also starts HelAIx on `:3005` →
-`/helaix`, which the `dev:*` scripts don't cover.)
+they only work through the proxy on 8080.
 
-The proxy additionally mounts two sibling projects that live outside this repo, so
-cross-app links resolve: **HelAIx** at `/helaix` (describe a tone, get a `.hlx`) and
-**Tone Search** at `/tones` (semantic search over indexed CustomTone Helix presets —
+The proxy additionally mounts a sibling project that lives outside this repo, so
+cross-app links resolve: **Tone Search** at `/tones` (semantic search over indexed CustomTone Helix presets —
 what Shreddy's *Find tone* button opens).
 
 If you want them reachable off your LAN — e.g. an iPad over cellular — point
