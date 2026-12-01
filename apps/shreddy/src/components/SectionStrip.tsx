@@ -8,6 +8,7 @@ import {
   DownloadSimpleIcon,
   PencilSimpleIcon,
   PlusIcon,
+  BookOpenTextIcon,
   ShareNetworkIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
@@ -55,7 +56,15 @@ interface SongMeta {
   durationSec: number | null;
 }
 
+/** A Song Theory lesson for one section (from /songtheory/api/lessons?song=). */
+interface LessonRef {
+  slug: string;
+  status: "queued" | "working" | "ready" | "error";
+  shreddy: { sectionId: string };
+}
+
 interface SectionStripProps {
+  songId: string;
   sections: Section[];
   selectedSectionIds: string[];
   currentTime: number;
@@ -72,6 +81,7 @@ interface SectionStripProps {
 }
 
 export function SectionStrip({
+  songId,
   sections,
   selectedSectionIds,
   currentTime,
@@ -89,6 +99,26 @@ export function SectionStrip({
   const [exportOpen, setExportOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
+  const [lessons, setLessons] = useState<Record<string, LessonRef>>({});
+
+  // Song Theory lessons for this song's sections. Song Theory is optional: if it isn't
+  // running, the cards just don't show lesson links.
+  useEffect(() => {
+    let live = true;
+    fetch(`/songtheory/api/lessons?song=${encodeURIComponent(songId)}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list: LessonRef[]) => {
+        if (!live) return;
+        const bySection: Record<string, LessonRef> = {};
+        // Newest first from the API, so the first one per section wins.
+        for (const l of list) bySection[l.shreddy.sectionId] ??= l;
+        setLessons(bySection);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [songId]);
 
   useEffect(() => {
     if (!exportOpen) return;
@@ -237,6 +267,34 @@ export function SectionStrip({
                     </div>
                   </div>
                 )}
+                {!editMode && (() => {
+                  const lesson = lessons[section.id];
+                  const stop = (e: React.MouseEvent) => e.stopPropagation();
+                  if (lesson?.status === "ready") {
+                    return (
+                      <a href={`/songtheory/l/${lesson.slug}`} onClick={stop} className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold bg-orange-500/15 text-orange-400 active:scale-95">
+                        <BookOpenTextIcon className="size-4" /> Lesson
+                      </a>
+                    );
+                  }
+                  if (lesson && lesson.status !== "error") {
+                    return (
+                      <a href={`/songtheory/l/${lesson.slug}`} onClick={stop} className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                        <span className="size-2 rounded-full bg-loop animate-pulse" /> Decoding…
+                      </a>
+                    );
+                  }
+                  if (!isSelected) return null;
+                  return (
+                    <a
+                      href={`/songtheory/new?song=${encodeURIComponent(songId)}&section=${encodeURIComponent(section.id)}`}
+                      onClick={stop}
+                      className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold border border-border text-foreground active:scale-95"
+                    >
+                      <BookOpenTextIcon className="size-4" /> Explain
+                    </a>
+                  );
+                })()}
                 {(loopCounts[section.id] ?? 0) > 0 && (
                   <span className="text-xs text-loop font-medium flex items-center gap-1 mt-1">
                     <ArrowClockwiseIcon className="size-3" />

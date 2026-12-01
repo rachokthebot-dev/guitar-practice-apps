@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../../../../packages/ui/src/theme.css";
+
+@source "../../../../packages/ui/src";
+@source "../../../../packages/shared/src";
+
+/* Song Theory's own colours. The neck is always dark wood, so its palette doesn't
+   follow the theme; the page around it does. */
+:root {
+  --sunset: #ff7a3d;
+  --sunset-ink: #b9481a;
+  --board: #3a281d;
+  --board-edge: #2a1c14;
+}
+.dark {
+  --sunset-ink: #ff9a66;
+}
+
+@theme inline {
+  --color-sunset: var(--sunset);
+  --color-sunset-ink: var(--sunset-ink);
+  --color-board: var(--board);
+}
+
+html {
+  scroll-padding-top: 4rem;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neck-dot {
+    transition: cx 180ms cubic-bezier(0.32, 0.72, 0, 1), cy 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}

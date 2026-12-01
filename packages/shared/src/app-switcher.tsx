@@ -213,6 +213,8 @@ function AppIcon({ appId }: { appId: string }) {
     // Emerald, since violet is already SoundPath's.
     case "setlists":
       return <div className={`${iconClass} bg-emerald-500/15 text-emerald-500`}>G</div>;
+    case "songtheory":
+      return <div className={`${iconClass} bg-amber-500/15 text-amber-500`}>ST</div>;
     case "tones":
       return <div className={`${iconClass} bg-cyan-500/15 text-cyan-500`}>T</div>;
     default:

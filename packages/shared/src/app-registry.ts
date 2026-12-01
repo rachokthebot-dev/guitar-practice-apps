@@ -23,6 +23,7 @@ export const APP_REGISTRY: AppEntry[] = [
   { id: "metronome",  name: "Metronome",  description: "Tempo & timer",        basePath: "/metronome" },
   { id: "soundpath",  name: "SoundPath",  description: "Tone & signal paths",  basePath: "/soundpath" },
   { id: "setlists",   name: "Setlists",   description: "Gig prep & patches",   basePath: "/setlists" },
+  { id: "songtheory", name: "Song Theory", description: "Parts, explained",     basePath: "/songtheory" },
   { id: "tones",      name: "Tone Search", description: "Find a Helix preset", basePath: "/tones" },
 ];
 

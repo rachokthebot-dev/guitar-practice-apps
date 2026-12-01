@@ -171,6 +171,7 @@ try{const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefe
   .a-soundpath  { --accent: #a855f7; }
   .a-setlists   { --accent: #8b5cf6; }
   .a-tones      { --accent: #22d3ee; }
+  .a-songtheory    { --accent: #ff7a3d; }
 
   /* Settings hub */
   .settings { margin-top: 40px; }
@@ -330,6 +331,18 @@ try{const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefe
       <span class="body">
         <span class="name">Setlists</span>
         <span class="desc">Paste a playlist. Get practice tracks, licks and patches.</span>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+
+    <a class="card a-songtheory" href="/songtheory">
+      <span class="icon" aria-hidden="true">
+        <!-- fretboard with a lit note -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="7" x2="22" y2="7"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="17" x2="22" y2="17"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/><circle cx="11.5" cy="12" r="2.2" fill="currentColor"/></svg>
+      </span>
+      <span class="body">
+        <span class="name">Song Theory</span>
+        <span class="desc">Guitar parts explained: the harmony, the intervals and why they work.</span>
       </span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     </a>

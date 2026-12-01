@@ -219,6 +219,14 @@ export default function PracticePage({
       // (rename/delete/add section, periodic bookmark saves) must not move the play head.
       if (initialPositionRef.current === null) {
         initialPositionRef.current = data.lastPositionSec ?? 0;
+        // ?section=<id> (links from Song Theory): open with that section looping.
+        const linked = new URLSearchParams(window.location.search).get("section");
+        const section = linked ? (data.sections as Section[]).find((s) => s.id === linked) : undefined;
+        if (section) {
+          initialPositionRef.current = section.startSec;
+          setSelectedSectionIds([section.id]);
+          setLoopEnabled(true);
+        }
       }
       setSong(data);
       setNotesDraft(data.notes || "");
@@ -571,7 +579,7 @@ export default function PracticePage({
     () => Object.values(stems.muted).some(Boolean),
     [stems.muted]
   );
-  // Decoded is not the same as driving. Eager preload means the engine exists
+  // Song Theory is not the same as driving. Eager preload means the engine exists
   // from page load on every song with stems, but it only becomes the audible
   // output once a stem is actually muted — otherwise it would mute the audio
   // element and silently discard the pitch-shifted source loaded into it.
@@ -1449,6 +1457,7 @@ export default function PracticePage({
       {/* === HORIZONTAL SECTIONS STRIP === */}
       <ErrorBoundary>
       <SectionStrip
+        songId={song.id}
         sections={song.sections}
         selectedSectionIds={selectedSectionIds}
         currentTime={currentTime}
