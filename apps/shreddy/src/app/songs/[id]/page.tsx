@@ -38,6 +38,8 @@ import { WaveformBar } from "@/components/WaveformBar";
 import { SectionStrip } from "@/components/SectionStrip";
 import { MetronomePanel } from "@/components/MetronomePanel";
 import { NotesPanel } from "@/components/NotesPanel";
+import { ChordsPanel } from "@/components/ChordsPanel";
+import { buildChordChart, type ChordSegment } from "@/lib/chord-chart";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SilentToggle } from "@/components/SilentToggle";
 import { CueOverlay } from "@/components/CueOverlay";
@@ -77,6 +79,9 @@ interface Song {
   genre: string;
   year: string;
   timeSignature: number;
+  downbeats: string | null;
+  chords: string | null;
+  chordsState: string;
   sections: Section[];
 }
 
@@ -650,6 +655,18 @@ export default function PracticePage({
     }, 10000);
     return () => clearInterval(interval);
   }, [playing, id]);
+
+  // Chord chart, rebuilt from the current sections so it follows section edits.
+  const chordChart = useMemo(() => {
+    if (!song?.downbeats || !song.chords) return null;
+    try {
+      const downbeats: number[] = JSON.parse(song.downbeats);
+      const chords: ChordSegment[] = JSON.parse(song.chords);
+      return buildChordChart(downbeats, chords, song.sections, song.timeSignature || 4);
+    } catch {
+      return null;
+    }
+  }, [song?.downbeats, song?.chords, song?.sections, song?.timeSignature]);
 
   const loopRange = useMemo(() => {
     if (selectedSectionIds.length === 0 || !song) return null;
@@ -1469,6 +1486,18 @@ export default function PracticePage({
         onDeleteSection={deleteSection}
         onAddSection={openNewSection}
       />
+      </ErrorBoundary>
+
+      {/* === CHORD CHART === */}
+      <ErrorBoundary>
+        <ChordsPanel
+          chart={chordChart}
+          state={song.chordsState}
+          semitones={pitch}
+          currentTime={currentTime}
+          onSeek={seek}
+          onLoopBar={setLoop}
+        />
       </ErrorBoundary>
 
       {/* === COMPACT BOTTOM: Metronome + Notes === */}
