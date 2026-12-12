@@ -36,7 +36,8 @@ function run(bin: string, args: string[], cwd?: string): Promise<void> {
 /** Append the chart to notes unless an auto chart is already there. Returns the new notes, or null if unchanged. */
 export function notesWithChart(notes: string, chartText: string): string | null {
   if (!chartText || notes.includes(CHART_MARKER)) return null;
-  return notes.trim() ? `${notes.trimEnd()}\n\n${chartText}` : chartText;
+  if (!notes.trim()) return notes + chartText;
+  return notes + (notes.endsWith("\n\n") ? "" : notes.endsWith("\n") ? "\n" : "\n\n") + chartText; // existing text kept byte-for-byte
 }
 
 export async function processChords(songId: string, audioPath: string): Promise<void> {

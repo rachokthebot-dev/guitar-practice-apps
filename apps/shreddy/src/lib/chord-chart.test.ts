@@ -34,5 +34,7 @@ import { notesWithChart } from "./process-chords";
 test("notesWithChart appends once and never rewrites existing notes", () => {
   assert.equal(notesWithChart("", "Chords (key: A minor)\nVerse  | Am |"), "Chords (key: A minor)\nVerse  | Am |");
   assert.equal(notesWithChart("my tips\n", "Chords (key: A minor)"), "my tips\n\nChords (key: A minor)");
+  assert.equal(notesWithChart("my tips", "C"), "my tips\n\nC");
+  assert.ok(notesWithChart("tips  \n", "C")!.startsWith("tips  \n"));
   assert.equal(notesWithChart("x\nChords (key: E major)\n| E |", "Chords (key: A minor)"), null);
 });
