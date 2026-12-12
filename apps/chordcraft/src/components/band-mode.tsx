@@ -8,6 +8,12 @@ import { progressions } from "@/lib/progressions";
 const BASE = "/chordcraft"; // next.config basePath
 const STYLES = ["blues", "rock", "pop", "jazz", "funk", "country"] as const;
 
+const bars = (n: number) => (n === 0.5 ? "½ bar" : n === 1 ? "1 bar" : `${n} bars`);
+function lengths(t: BandTrack): string {
+  if (t.barsPerChord !== null) return `${bars(t.barsPerChord)} each`;
+  return (t.chordBars ?? []).map((n) => (n === 0.5 ? "½" : String(n))).join(" + ") + " bars";
+}
+
 /** Guess the chord loop a real band (ACE Music backing track) is playing. */
 export function BandMode() {
   const [tracks, setTracks] = useState<BandTrack[] | null>(null);
@@ -88,7 +94,7 @@ export function BandMode() {
               {playing ? <StopIcon className="w-5 h-5" /> : <PlayIcon className="w-5 h-5" />} {playing ? "Stop" : "Play band"}
             </button>
             <p className="text-xs text-muted-foreground">
-              {q.track.style} · {q.track.bpm} BPM · {q.track.chords.length} chords, {q.track.barsPerChord === 1 ? "1 bar" : `${q.track.barsPerChord} bars`} each
+              {q.track.style} · {q.track.bpm} BPM · {q.track.chords.length} chords, {lengths(q.track)}
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

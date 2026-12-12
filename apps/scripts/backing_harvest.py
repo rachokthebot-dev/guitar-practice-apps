@@ -141,7 +141,8 @@ def segments(chords, min_len=0.4):
 
 def find_loop_seq(chords, bar_sec):
     """Like find_loop, but on the chord changes themselves, so it does not depend on downbeats lining up.
-    Chord lengths must be steady (each within 35% of the loop's median)."""
+    Chords may differ in length (Bbm 1/2 bar, Db 1/2, Gb 1), but each loop position must keep its length from cycle
+    to cycle (within 30%; the run's first and last segments may be clipped)."""
     segs, best = segments(chords), None
     for L in (2, 3, 4):
         for k in range(len(segs) - 2 * L + 1):
@@ -152,14 +153,15 @@ def find_loop_seq(chords, bar_sec):
             cycles = j // L
             if cycles < (3 if L == 2 else 2): continue
             run_ = segs[k:k + cycles * L]
-            durs = [e - b for _, b, e in run_]
-            med = statistics.median(durs)
-            if any(abs(d - med) > 0.35 * med for d in durs[1:-1]): continue  # ends may be clipped
+            n = len(run_)
+            per_pos = [[e - b for idx, (_, b, e) in enumerate(run_) if idx % L == i and 0 < idx < n - 1] for i in range(L)]
+            meds = [statistics.median(d) if d else None for d in per_pos]
+            if any(m is None or any(abs(x - m) > 0.3 * m for x in d) for d, m in zip(per_pos, meds)): continue
             start, end = run_[0][1], run_[-1][2]
             if best is None or end - start > best["end"] - best["start"]:
-                bpc = med / bar_sec if bar_sec else 1
-                best = {"chords": pat, "cycles": cycles, "barsPerChord": min((0.5, 1, 2, 4), key=lambda x: abs(x - bpc)),
-                        "start": start, "end": end}
+                bars = [max(0.5, round(2 * m / bar_sec) / 2) if bar_sec else 1 for m in meds]
+                best = {"chords": pat, "cycles": cycles, "chordBars": bars,
+                        "barsPerChord": bars[0] if len(set(bars)) == 1 else None, "start": start, "end": end}
     return best
 
 
@@ -212,7 +214,7 @@ def harvest_one(style, progs, log):
             pid, pkey = named_progression(m["chords"], progs)
             entry = {"id": tid, "file": mp3.name, "chords": [name(c) for c in m["chords"]], "style": style,
                      "bpm": round(60 / gaps[len(gaps) // 2]) if gaps else bpm, "cycles": m["cycles"],
-                     "barsPerChord": m["barsPerChord"], "seconds": round(m["end"] - m["start"], 2),
+                     "barsPerChord": m["barsPerChord"], "chordBars": m.get("chordBars") or [m["barsPerChord"]] * len(m["chords"]), "seconds": round(m["end"] - m["start"], 2),
                      "progressionId": pid, "progressionKey": pkey, "createdAt": rec["ts"]}
             manifest = json.loads((OUT / "manifest.json").read_text()) if (OUT / "manifest.json").exists() else []
             manifest.append(entry); (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1))

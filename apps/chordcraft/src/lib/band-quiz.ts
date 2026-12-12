@@ -9,7 +9,8 @@ export interface BandTrack {
   style: string;
   bpm: number;
   cycles: number;
-  barsPerChord: number;
+  barsPerChord: number | null; // null when chords differ in length
+  chordBars?: number[]; // bars per chord, in loop order
   seconds: number;
   progressionId: string | null; // set when the loop is one of ChordCraft's named progressions
   progressionKey: string | null;
