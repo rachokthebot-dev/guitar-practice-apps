@@ -186,10 +186,11 @@ export function chordChartText(chart: ChordChart, semitones = 0, perLine = 4): s
   const flats = keyUsesFlats(mod12(chart.tonic + semitones), chart.minor);
   const width = Math.max(0, ...chart.sections.map((s) => s.name.length));
   const lines = [`Chords (key: ${formatKey(chart, semitones)})`];
+  const cellsOf = (s: ChartSection) => s.bars.map((b) => b.chords.map((c) => formatChord(c, flats, semitones)).join(" "));
+  const cw = Math.max(1, ...chart.sections.flatMap((s) => cellsOf(s).map((c) => c.length))); // one width: bars line up
   for (const s of chart.sections) {
-    const cells = s.bars.map((b) => b.chords.map((c) => formatChord(c, flats, semitones)).join(" "));
+    const cells = cellsOf(s);
     if (!cells.length) continue;
-    const cw = Math.max(...cells.map((c) => c.length));
     for (let i = 0; i < cells.length; i += perLine) {
       const row = "| " + cells.slice(i, i + perLine).map((c) => c.padEnd(cw)).join(" | ") + " |";
       lines.push(`${(i === 0 ? s.name : "").padEnd(width)}  ${row}`);
