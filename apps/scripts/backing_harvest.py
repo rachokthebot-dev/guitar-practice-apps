@@ -1,9 +1,10 @@
 """Harvest ACE Music backing tracks for ChordCraft's progression ear training.
 
-ACE does not reliably play a requested progression, so the label comes from what it actually plays: each track
-is generated with a style + target progression in the prompt, then Beat This! (bars) and ChordMini (chords)
-read it back. If the bars contain at least two full, exact cycles of any ChordCraft progression (any key),
-that stretch is cut out and kept with that label; otherwise the track is thrown away.
+ACE does not play a requested progression (0/6 in the first trial), so the label comes from what it actually plays:
+each track is generated with a style (and a suggested progression), then Beat This! (bars) and ChordMini (chords)
+read it back. If the bars hold a clean repeating 2-4 chord loop (>= 2 exact cycles, >= 3 for 2-chord vamps, steady
+chord length), that stretch is cut out and kept, labelled with its chords (and the ChordCraft progression id if the
+loop happens to be one); otherwise the track is thrown away.
 
     python3 backing_harvest.py [--count N] [--styles blues,rock,...] [--hours H]
 Output: apps/data/backing/<id>.mp3 + manifest.json (appended). Log: apps/data/backing/harvest.log.
@@ -101,25 +102,42 @@ def clean_downbeats(db):
     return out
 
 
-def best_match(downbeats, chords, progs):
-    """Longest stretch of >= 2 exact full cycles of any progression, in any key. Every chord of the loop lasts the
-    same time: half a bar, one bar or two bars."""
+def find_loop(downbeats, chords):
+    """Longest stretch where a 2-4 chord pattern repeats exactly (>= 2 cycles; >= 3 for 2-chord vamps), every chord
+    lasting the same time (half, one or two bars). Returns {chords: [(pc, q)], cycles, bars, barsPerChord, start, end}."""
     best = None
     downbeats = clean_downbeats(downbeats)
     for per_bar, stretch in ((2, 1), (1, 1), (1, 2)):
         cs = cells(downbeats, chords, per_bar)
-        for p in progs:
-            exp = [numeral(n) for n in p["numerals"] for _ in range(stretch)]; L = len(exp)
-            for tonic in range(12):
-                want = [((tonic + o) % 12, q) for o, q in exp]
-                for k in range(len(cs)):
-                    j = 0
-                    while k + j < len(cs) and cs[k + j][0] == want[j % L]: j += 1
-                    cycles = j // L
-                    if cycles >= 2 and (best is None or cycles * L / per_bar > best["bars"]):
-                        best = {"progressionId": p["id"], "tonic": tonic, "cycles": cycles, "bars": cycles * L / per_bar,
-                                "barsPerChord": stretch / per_bar, "start": cs[k][1], "end": cs[k + cycles * L - 1][2]}
+        for L in (2, 3, 4):
+            P = L * stretch
+            for k in range(len(cs) - 2 * P + 1):
+                pat = [cs[k + i * stretch][0] for i in range(L)]
+                if None in pat or any(pat[i] == pat[(i + 1) % L] for i in range(L)): continue
+                want = [c for c in pat for _ in range(stretch)]
+                j = 0
+                while k + j < len(cs) and cs[k + j][0] == want[j % P]: j += 1
+                cycles = j // P
+                if cycles < (3 if L == 2 else 2): continue
+                bars = cycles * P / per_bar
+                if best is None or bars > best["bars"] or (bars == best["bars"] and L > len(best["chords"])):
+                    best = {"chords": pat, "cycles": cycles, "bars": bars, "barsPerChord": stretch / per_bar,
+                            "start": cs[k][1], "end": cs[k + cycles * P - 1][2]}
     return best
+
+
+def named_progression(loop, progs):
+    """ChordCraft progression id (and key) whose numerals are exactly this loop, if any."""
+    for p in progs:
+        exp = [numeral(n) for n in p["numerals"]]
+        if len(exp) != len(loop): continue
+        for tonic in range(12):
+            if [((tonic + o) % 12, q) for o, q in exp] == loop: return p["id"], KEYS[tonic]
+    return None, None
+
+
+def name(c):
+    return KEYS[c[0]] + {"M": "", "m": "m", "d": "dim"}[c[1]]
 
 
 def harvest_one(style, progs, log):
@@ -143,7 +161,7 @@ def harvest_one(style, progs, log):
         downbeats = json.load(open(bj))["downbeats"]
         beats = json.load(open(bj))["beats"]
         chords = json.load(open(cj))["chords"]
-        m = best_match(downbeats, chords, progs)
+        m = find_loop(downbeats, chords)
         played = " ".join(c["chord"] for c in chords if c["end"] - c["start"] >= 1.0)[:200]
         rec = {"ts": time.strftime("%Y-%m-%d %H:%M"), "style": style, "target": target["id"], "targetKey": KEYS[tonic],
                "bpm": bpm, "genSec": gen, "hit": bool(m), "played": played}
@@ -152,13 +170,14 @@ def harvest_one(style, progs, log):
             run(["ffmpeg", "-v", "error", "-y", "-ss", f"{m['start']:.3f}", "-to", f"{m['end']:.3f}", "-i", flac,
                  "-af", "afade=t=in:d=0.05,areverse,afade=t=in:d=0.3,areverse", "-b:a", "192k", mp3])
             gaps = sorted(b - a for a, b in zip(beats, beats[1:]))
-            entry = {"id": tid, "file": mp3.name, "progressionId": m["progressionId"], "key": KEYS[m["tonic"]],
-                     "style": style, "bpm": round(60 / gaps[len(gaps) // 2]) if gaps else bpm, "cycles": m["cycles"],
+            pid, pkey = named_progression(m["chords"], progs)
+            entry = {"id": tid, "file": mp3.name, "chords": [name(c) for c in m["chords"]], "style": style,
+                     "bpm": round(60 / gaps[len(gaps) // 2]) if gaps else bpm, "cycles": m["cycles"],
                      "barsPerChord": m["barsPerChord"], "seconds": round(m["end"] - m["start"], 2),
-                     "targetMatched": m["progressionId"] == target["id"], "createdAt": rec["ts"]}
+                     "progressionId": pid, "progressionKey": pkey, "createdAt": rec["ts"]}
             manifest = json.loads((OUT / "manifest.json").read_text()) if (OUT / "manifest.json").exists() else []
             manifest.append(entry); (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1))
-            rec.update(kept=entry["file"], label=f"{m['progressionId']} in {entry['key']}", cycles=m["cycles"])
+            rec.update(kept=entry["file"], label=" ".join(entry["chords"]), cycles=m["cycles"], progressionId=pid)
     except Exception as e:
         rec = {"ts": time.strftime("%Y-%m-%d %H:%M"), "style": style, "target": target["id"], "error": str(e)[:300]}
     finally:

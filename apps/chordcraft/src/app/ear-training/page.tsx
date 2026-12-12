@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { PlayIcon, SkipForwardIcon, MusicNotesIcon, CaretUpIcon, CaretDownIcon, SpeakerHighIcon, NumberCircleOneIcon, PianoKeysIcon, WaveSineIcon, CircleHalfIcon } from "@phosphor-icons/react";
+import { PlayIcon, SkipForwardIcon, MusicNotesIcon, CaretUpIcon, CaretDownIcon, SpeakerHighIcon, NumberCircleOneIcon, PianoKeysIcon, WaveSineIcon, CircleHalfIcon, GuitarIcon } from "@phosphor-icons/react";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/shell";
 import { progressions, type Progression } from "@/lib/progressions";
 import { getProgressionInKey, ALL_KEYS, type Chord } from "@/lib/music-theory";
+import { BandMode } from "@/components/band-mode";
 import { playProgressionOnce, playChord, ensureAudioContext, stopPlayback } from "@/lib/audio-engine";
 import { getProgressionInKey as getRootChord } from "@/lib/music-theory";
 import {
@@ -25,7 +26,7 @@ import { ModeMode, parseModeParams, type ModeSettings } from "@/components/mode-
 
 // ---------- Types ----------
 
-type Mode = "progression" | "interval" | "degrees" | "quality" | "melody" | "modes";
+type Mode = "progression" | "interval" | "degrees" | "quality" | "melody" | "modes" | "band";
 type ProgressionDifficulty = "easy" | "medium" | "hard";
 
 interface ProgressionQuestion {
@@ -131,7 +132,7 @@ export default function EarTrainingPage() {
     const m = q.get("mode");
     const level = q.get("level");
     const isLevel = (l: string | null): l is "easy" | "medium" | "hard" => l === "easy" || l === "medium" || l === "hard";
-    if (m === "progression" || m === "interval" || m === "degrees" || m === "quality" || m === "melody" || m === "modes") setMode(m);
+    if (m === "progression" || m === "interval" || m === "degrees" || m === "quality" || m === "melody" || m === "modes" || m === "band") setMode(m);
     if (isLevel(level)) {
       if (m === "interval") setIntDifficulty(level);
       else setProgDifficulty(level);
@@ -318,7 +319,7 @@ export default function EarTrainingPage() {
           </div>
 
           {/* Mode tabs */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 p-1 mb-6 rounded-2xl bg-muted">
+          <div className="grid grid-cols-4 sm:grid-cols-7 p-1 mb-6 rounded-2xl bg-muted">
             {(
               [
                 ["degrees", "Degrees", NumberCircleOneIcon],
@@ -327,6 +328,7 @@ export default function EarTrainingPage() {
                 ["modes", "Modes", CircleHalfIcon],
                 ["progression", "Progressions", MusicNotesIcon],
                 ["interval", "Intervals", SpeakerHighIcon],
+                ["band", "Band", GuitarIcon],
               ] as const
             ).map(([m, label, Icon]) => (
               <button
@@ -357,6 +359,8 @@ export default function EarTrainingPage() {
             melodySettings && <MelodyMode initial={melodySettings} />
           ) : mode === "modes" ? (
             modeSettings && <ModeMode initial={modeSettings} />
+          ) : mode === "band" ? (
+            <BandMode />
           ) : mode === "progression" ? (
             <ProgressionMode
               question={progQuestion}
