@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PlayIcon, StopIcon, SkipForwardIcon } from "@phosphor-icons/react";
 import { makeBandQuestion, spellLoop, type BandQuestion, type BandTrack } from "@/lib/band-quiz";
 import { progressions } from "@/lib/progressions";
+import { JamPanel } from "@/components/jam-panel";
 
 const BASE = "/chordcraft"; // next.config basePath
 const STYLES = ["blues", "rock", "pop", "jazz", "funk", "country"] as const;
@@ -14,8 +15,26 @@ function lengths(t: BandTrack): string {
   return (t.chordBars ?? []).map((n) => (n === 0.5 ? "½" : String(n))).join(" + ") + " bars";
 }
 
-/** Guess the chord loop a real band (ACE Music backing track) is playing. */
+/** Band tab: guess a real band's chord loop, or paste chords and get a backing track. */
 export function BandMode() {
+  const [view, setView] = useState<"quiz" | "jam">("quiz");
+  const tab = (on: boolean) =>
+    `h-9 px-4 rounded-xl text-sm font-semibold transition-all duration-300 ease-spring ${on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-center">
+        <div className="flex bg-muted rounded-2xl p-1">
+          <button onClick={() => setView("quiz")} className={tab(view === "quiz")}>Guess the chords</button>
+          <button onClick={() => setView("jam")} className={tab(view === "jam")}>Jam on my chords</button>
+        </div>
+      </div>
+      {view === "quiz" ? <BandQuiz /> : <JamPanel />}
+    </div>
+  );
+}
+
+/** Guess the chord loop a real band (ACE Music backing track) is playing. */
+function BandQuiz() {
   const [tracks, setTracks] = useState<BandTrack[] | null>(null);
   const [style, setStyle] = useState<string>("all");
   const [q, setQ] = useState<BandQuestion | null>(null);
