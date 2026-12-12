@@ -37,6 +37,12 @@ model Song {
   stemsState         String    @default("pending")
   stemsErrorMessage  String?
   stemsCompletedAt   DateTime?
+  // Chord chart pipeline (Beat This! downbeats + ChordMini chords, background job after analysis).
+  // The bar chart itself is built in the app from these + the song's sections, so it follows section edits.
+  downbeats          String?   // JSON array of downbeat times (s)
+  chords             String?   // JSON array of {start, end, chord} (Harte names, e.g. "A:min", "D:maj/3", "N")
+  chordsState        String    @default("pending") // pending, processing, ready, error
+  chordsErrorMessage String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
