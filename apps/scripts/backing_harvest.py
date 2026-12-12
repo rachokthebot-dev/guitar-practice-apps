@@ -126,6 +126,43 @@ def find_loop(downbeats, chords):
     return best
 
 
+def segments(chords, min_len=0.4):
+    """Chord changes as [(chord, start, end)]: no-chord and blips under min_len merged into neighbours, repeats joined."""
+    segs = []
+    for c in chords:
+        h = harte(c["chord"])
+        if h is None: continue
+        if segs and (segs[-1][0] == h or c["end"] - c["start"] < min_len):
+            segs[-1] = (segs[-1][0], segs[-1][1], c["end"])
+        else:
+            segs.append((h, c["start"], c["end"]))
+    return segs
+
+
+def find_loop_seq(chords, bar_sec):
+    """Like find_loop, but on the chord changes themselves, so it does not depend on downbeats lining up.
+    Chord lengths must be steady (each within 35% of the loop's median)."""
+    segs, best = segments(chords), None
+    for L in (2, 3, 4):
+        for k in range(len(segs) - 2 * L + 1):
+            pat = [segs[k + i][0] for i in range(L)]
+            if len(set(pat)) < 2: continue
+            j = 0
+            while k + j < len(segs) and segs[k + j][0] == pat[j % L]: j += 1
+            cycles = j // L
+            if cycles < (3 if L == 2 else 2): continue
+            run_ = segs[k:k + cycles * L]
+            durs = [e - b for _, b, e in run_]
+            med = statistics.median(durs)
+            if any(abs(d - med) > 0.35 * med for d in durs[1:-1]): continue  # ends may be clipped
+            start, end = run_[0][1], run_[-1][2]
+            if best is None or end - start > best["end"] - best["start"]:
+                bpc = med / bar_sec if bar_sec else 1
+                best = {"chords": pat, "cycles": cycles, "barsPerChord": min((0.5, 1, 2, 4), key=lambda x: abs(x - bpc)),
+                        "start": start, "end": end}
+    return best
+
+
 def named_progression(loop, progs):
     """ChordCraft progression id (and key) whose numerals are exactly this loop, if any."""
     for p in progs:
@@ -161,7 +198,9 @@ def harvest_one(style, progs, log):
         downbeats = json.load(open(bj))["downbeats"]
         beats = json.load(open(bj))["beats"]
         chords = json.load(open(cj))["chords"]
-        m = find_loop(downbeats, chords)
+        db = clean_downbeats(downbeats)
+        bar_sec = statistics.median(b - a for a, b in zip(db, db[1:])) if len(db) > 2 else 0
+        m = find_loop(downbeats, chords) or find_loop_seq(chords, bar_sec)
         played = " ".join(c["chord"] for c in chords if c["end"] - c["start"] >= 1.0)[:200]
         rec = {"ts": time.strftime("%Y-%m-%d %H:%M"), "style": style, "target": target["id"], "targetKey": KEYS[tonic],
                "bpm": bpm, "genSec": gen, "hit": bool(m), "played": played}
@@ -181,7 +220,10 @@ def harvest_one(style, progs, log):
     except Exception as e:
         rec = {"ts": time.strftime("%Y-%m-%d %H:%M"), "style": style, "target": target["id"], "error": str(e)[:300]}
     finally:
-        for f in (flac, bj, cj): f.unlink(missing_ok=True)
+        dbg = OUT / "debug"; dbg.mkdir(exist_ok=True)
+        for f in (bj, cj):  # keep the analysis (small) for tuning the matcher; audio is dropped
+            if f.exists(): f.rename(dbg / f.name)
+        flac.unlink(missing_ok=True)
     log.write(json.dumps(rec, ensure_ascii=False) + "\n"); log.flush()
     print(json.dumps(rec, ensure_ascii=False), flush=True)
     return rec.get("hit", False)

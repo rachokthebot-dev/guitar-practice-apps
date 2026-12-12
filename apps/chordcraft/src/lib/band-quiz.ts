@@ -68,3 +68,9 @@ export function makeBandQuestion(tracks: BandTrack[], style: string | "all", ran
   for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
   return { track, options };
 }
+
+/** Spell a loop consistently: F# becomes Gb when the loop already uses flats (Gb Db Ab Bbm, not F# Db Ab Bbm). */
+export function spellLoop(chords: string[], context: string[] = chords): string[] {
+  const flats = context.some((c) => /^[A-G]b/.test(c));
+  return flats ? chords.map((c) => c.replace(/^F#/, "Gb")) : chords;
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { distractors, isRotation, makeBandQuestion, type BandTrack } from "./band-quiz";
+import { distractors, isRotation, makeBandQuestion, spellLoop, type BandTrack } from "./band-quiz";
 
 const seeded = (s = 1) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
@@ -33,4 +33,10 @@ test("question includes the answer among 4 options, filtered by style", () => {
   assert.equal(q.options.length, 4);
   assert.ok(q.options.some((o) => o.join() === "Gm,Cm"));
   assert.equal(makeBandQuestion(tracks, "jazz"), null);
+});
+
+test("spellLoop uses Gb next to flats, keeps F# otherwise", () => {
+  assert.deepEqual(spellLoop(["F#", "Db", "Ab", "Bbm"]), ["Gb", "Db", "Ab", "Bbm"]);
+  assert.deepEqual(spellLoop(["D", "F#m", "G"]), ["D", "F#m", "G"]);
+  assert.deepEqual(spellLoop(["F#", "Ab"], ["Db", "Ab"]), ["Gb", "Ab"]);
 });

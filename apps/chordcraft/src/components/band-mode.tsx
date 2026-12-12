@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PlayIcon, StopIcon, SkipForwardIcon } from "@phosphor-icons/react";
-import { makeBandQuestion, type BandQuestion, type BandTrack } from "@/lib/band-quiz";
+import { makeBandQuestion, spellLoop, type BandQuestion, type BandTrack } from "@/lib/band-quiz";
 import { progressions } from "@/lib/progressions";
 
 const BASE = "/chordcraft"; // next.config basePath
@@ -97,7 +97,7 @@ export function BandMode() {
               const cls = !done ? "bg-card border-border active:scale-[0.98]" : right ? "bg-green-500/15 border-green-500/50 text-green-300" : i === answer ? "bg-red-500/15 border-red-500/50 text-red-300" : "bg-card/50 border-border/50 opacity-50";
               return (
                 <button key={i} onClick={() => choose(i)} disabled={done} className={`h-16 rounded-3xl border text-lg font-bold font-mono transition-all ${cls}`}>
-                  | {o.join(" | ")} |
+                  | {spellLoop(o, q.track.chords).join(" | ")} |
                 </button>
               );
             })}
@@ -105,7 +105,7 @@ export function BandMode() {
           {answer !== null && (
             <div className="flex flex-col items-center gap-3 text-center">
               <div className={`text-lg font-bold ${answer === correctIdx ? "text-green-400" : "text-red-400"}`}>
-                {answer === correctIdx ? "Correct" : `It was | ${q.track.chords.join(" | ")} |`}
+                {answer === correctIdx ? "Correct" : `It was | ${spellLoop(q.track.chords).join(" | ")} |`}
               </div>
               {named && <p className="text-sm text-muted-foreground">That&apos;s <span className="text-foreground font-semibold">{named.name}</span> ({named.numerals.join(" ")}) in {q.track.progressionKey}</p>}
               <button onClick={next} className="flex items-center gap-2 h-12 px-6 rounded-full font-semibold text-sm bg-primary text-primary-foreground active:scale-95"><SkipForwardIcon className="w-4 h-4" /> Next</button>

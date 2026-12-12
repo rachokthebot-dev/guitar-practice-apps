@@ -319,7 +319,7 @@ export default function EarTrainingPage() {
           </div>
 
           {/* Mode tabs */}
-          <div className="grid grid-cols-4 sm:grid-cols-7 p-1 mb-6 rounded-2xl bg-muted">
+          <div className="grid grid-cols-4 xl:grid-cols-7 p-1 mb-6 rounded-2xl bg-muted">
             {(
               [
                 ["degrees", "Degrees", NumberCircleOneIcon],
