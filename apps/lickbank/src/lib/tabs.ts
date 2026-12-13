@@ -14,4 +14,6 @@ export interface LickTab {
   lickId: string;
   source: string; // how it was made, shown in the UI
   events: TabEvent[];
+  chords?: { start: number; end: number; chord: string }[]; // detected from the lick's audio (Harte names, sounding pitch)
+  capo?: number; // semitones the audio sounds above the tab's frets (capo / transposition)
 }

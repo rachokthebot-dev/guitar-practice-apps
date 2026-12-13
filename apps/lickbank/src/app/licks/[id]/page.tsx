@@ -15,6 +15,7 @@ import { BackToHome } from "@music-apps/shared/back-to-home";
 import { ArrowRightIcon, CornersInIcon, CornersOutIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { PracticeControls, ViewSwitch, CROP_PRESETS, type CropValue } from "@/components/PracticeControls";
 import { TabView } from "@/components/TabView";
+import { TheoryCorner } from "@/components/TheoryCorner";
 import type { LickTab } from "@/lib/tabs";
 
 function formatTime(sec: number): string {
@@ -976,6 +977,7 @@ export default function PracticePage({
                 controls={false}
                 onClick={handlePlayPause}
               />
+              {tab && !chainMode && !fullscreen && <TheoryCorner tab={tab} currentTime={currentTime} />}
               {/* Countdown overlay */}
               {countdown !== null && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60">
