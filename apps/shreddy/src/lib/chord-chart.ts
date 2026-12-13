@@ -63,6 +63,15 @@ export function formatKey(chart: Pick<ChordChart, "tonic" | "minor">, semitones 
   return `${spell(t, keyUsesFlats(t, chart.minor))} ${chart.minor ? "minor" : "major"}`;
 }
 
+/** Key in Shreddy's musicalKey format ("B Minor", sharps only, as transposeKey expects), from chord segments.
+ *  More reliable than librosa's chroma estimate (Hotel California: librosa says F# Minor, chords say B Minor). */
+export function songKeyFromChords(chords: ChordSegment[]): string | null {
+  if (!chords.some((c) => !isNoChord(c.chord))) return null;
+  const { tonic, minor } = estimateKey(chords);
+  const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  return `${SHARPS[tonic]} ${minor ? "Minor" : "Major"}`;
+}
+
 export function estimateKey(chords: ChordSegment[]): { tonic: number; minor: boolean } {
   const MAJ: Record<number, string> = { 0: "M", 2: "m", 4: "m", 5: "M", 7: "M", 9: "m", 11: "d" };
   const MIN: Record<number, string> = { 0: "m", 2: "d", 3: "M", 5: "m", 7: "Mm", 8: "M", 10: "M" }; // V may be major

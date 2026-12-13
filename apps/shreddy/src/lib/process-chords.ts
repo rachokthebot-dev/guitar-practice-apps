@@ -12,7 +12,7 @@ import path from "path";
 import { mkdir, readFile, rm } from "fs/promises";
 import { TMP_DIR } from "./paths";
 import { prisma } from "./prisma";
-import { buildChordChart, chordChartText, type ChordSegment } from "./chord-chart";
+import { buildChordChart, chordChartText, songKeyFromChords, type ChordSegment } from "./chord-chart";
 
 const PROJECT_ROOT = path.resolve(process.cwd(), "..");
 const SCRIPTS = path.join(PROJECT_ROOT, "scripts");
@@ -73,6 +73,7 @@ export async function processChords(songId: string, audioPath: string): Promise<
         chords: JSON.stringify(chords),
         chordsState: "ready",
         chordsErrorMessage: null,
+        ...(songKeyFromChords(chords) && { musicalKey: songKeyFromChords(chords)! }),
         ...(notes !== null && { notes }),
       },
     });

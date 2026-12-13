@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "fs";
 import path from "path";
-import { buildChordChart, chordChartText, formatChord } from "./chord-chart";
+import { buildChordChart, chordChartText, formatChord, songKeyFromChords } from "./chord-chart";
 
 const FIX = path.join(__dirname, "__fixtures__", "chords");
 
@@ -37,4 +37,12 @@ test("notesWithChart appends once and never rewrites existing notes", () => {
   assert.equal(notesWithChart("my tips", "C"), "my tips\n\nC");
   assert.ok(notesWithChart("tips  \n", "C")!.startsWith("tips  \n"));
   assert.equal(notesWithChart("x\nChords (key: E major)\n| E |", "Chords (key: A minor)"), null);
+});
+
+test("songKeyFromChords gives Shreddy's key format", () => {
+  const key = (f: string) => songKeyFromChords(JSON.parse(readFileSync(path.join(FIX, f), "utf-8")).chords);
+  assert.equal(key("hotel.json"), "B Minor");
+  assert.equal(key("teen.json"), "F Minor");
+  assert.equal(key("werewolf.json"), "G Major");
+  assert.equal(songKeyFromChords([{ start: 0, end: 1, chord: "N" }]), null);
 });

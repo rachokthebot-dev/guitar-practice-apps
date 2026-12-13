@@ -5,6 +5,7 @@ import { AUDIO_DIR, SETTINGS_FILE } from "./paths";
 import { prisma } from "./prisma";
 import { processStems } from "./process-stems";
 import { processChords } from "./process-chords";
+import { songKeyFromChords } from "./chord-chart";
 
 const PROJECT_ROOT = path.resolve(process.cwd(), "..");
 // SongFormer-based analyzer runs in its own Python 3.11 venv (.venv-sf).
@@ -335,6 +336,14 @@ export async function reanalyzeAudio(songId: string, audioPath: string) {
     }
 
     const analysis = await analyzeAudio(audioPath, song?.title || "", song?.originalFilename || "");
+    // Keep the chord-based key when chords exist; librosa's chroma key is often a 4th/5th off.
+    if (song?.chordsState === "ready" && song.chords) {
+      try {
+        analysis.key = songKeyFromChords(JSON.parse(song.chords)) ?? analysis.key;
+      } catch {
+        // malformed chords JSON: keep librosa's key
+      }
+    }
 
     // Update BPM, key, and beat timestamps
     await prisma.song.update({
