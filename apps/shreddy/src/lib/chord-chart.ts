@@ -58,6 +58,24 @@ export function formatChord(harte: string, flats = false, semitones = 0): string
   return out;
 }
 
+const NUMERAL_MAJOR = ["I", "♭II", "II", "♭III", "III", "IV", "♯IV", "V", "♭VI", "VI", "♭VII", "VII"];
+const NUMERAL_MINOR = ["I", "♭II", "II", "III", "♯III", "IV", "♯IV", "V", "VI", "♯VI", "VII", "♯VII"]; // natural-minor degrees
+
+/** Roman numeral of a chord in a key: lower case = minor, ° = diminished, ø = half-diminished, 7 / maj7 kept.
+ *  Minor keys count from the minor tonic (Hotel California in B minor: Bm i, F#7 V7, A VII, E7 IV7, G VI, D III, Em iv). */
+export function romanNumeral(harte: string, tonic: number, minor: boolean): string {
+  if (isNoChord(harte)) return "–";
+  const m = HARTE.exec(harte);
+  if (!m) return "?";
+  const q = m[2] ?? "maj";
+  const n = (minor ? NUMERAL_MINOR : NUMERAL_MAJOR)[mod12((PC[m[1]] ?? 0) - tonic)];
+  const lower = q.startsWith("min") || q.startsWith("dim") || q.startsWith("hdim");
+  const base = lower ? n.toLowerCase() : n;
+  const suffix = q === "hdim7" ? "ø7" : q.startsWith("dim") ? "°" + (q === "dim7" ? "7" : "") : q.startsWith("sus") ? "sus"
+    : q === "maj7" ? "maj7" : /^(min7|7|9|11|13|min9)$/.test(q) ? (q.endsWith("9") ? "9" : q.endsWith("11") ? "11" : q.endsWith("13") ? "13" : "7") : "";
+  return base + suffix;
+}
+
 export function formatKey(chart: Pick<ChordChart, "tonic" | "minor">, semitones = 0): string {
   const t = mod12(chart.tonic + semitones);
   return `${spell(t, keyUsesFlats(t, chart.minor))} ${chart.minor ? "minor" : "major"}`;

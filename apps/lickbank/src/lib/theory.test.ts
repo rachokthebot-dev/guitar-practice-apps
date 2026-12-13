@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { boxFor, boxShape, parseChord, pentatonicRoot, pitchClass, role, transposeHarte } from "./theory";
+import { boxFor, boxShape, estimateKey, numeral, parseChord, pentatonicRoot, pitchClass, role, transposeHarte } from "./theory";
 
 test("chord parsing and roles", () => {
   const em = parseChord("E:min")!, d = parseChord("D:maj")!;
@@ -35,4 +35,17 @@ test("transposeHarte handles sharps and flats", () => {
   assert.equal(transposeHarte("C#:min", -2), "B:min");
   assert.equal(transposeHarte("A#:7", 2), "C:7");
   assert.equal(transposeHarte("N", 2), "N");
+});
+
+test("numerals for printed chord names", () => {
+  const bMinor = { tonic: 11, minor: true }, gMajor = { tonic: 7, minor: false };
+  assert.deepEqual(["Bm", "F#7", "A", "E7", "G", "D", "Em"].map((c) => numeral(c, bMinor)), ["i", "V7", "VII", "IV7", "VI", "III", "iv"]);
+  assert.deepEqual(["Cadd9", "Bm", "Em", "Asus2", "A13", "Dmaj7", "F#m7b5", "G5", "Esus9"].map((c) => numeral(c, gMajor)),
+    ["IV", "iii", "vi", "IIsus", "II7", "Vmaj7", "viiø7", "I", "VIsus"]);
+});
+
+test("estimateKey from detected chords", () => {
+  const segs = (xs: [string, number][]) => { let t = 0; return xs.map(([c, d]) => ({ start: t, end: (t += d), chord: c })); };
+  assert.deepEqual(estimateKey(segs([["E:min", 4], ["D:maj", 2], ["E:min", 4], ["D:maj", 2]])), { tonic: 4, minor: true });
+  assert.deepEqual(estimateKey(segs([["G:maj", 3], ["D:maj", 3], ["E:min", 3], ["C:maj", 3]])), { tonic: 7, minor: false });
 });

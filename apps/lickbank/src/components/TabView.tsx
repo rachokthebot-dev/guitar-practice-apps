@@ -61,13 +61,13 @@ export function TabView({ tab, currentTime, onSeek }: TabViewProps) {
   return (
     <div className="shrink-0 rounded-2xl bg-muted p-3">
       <div className="flex items-center justify-between mb-1.5 text-xs text-muted-foreground">
-        <span className="font-semibold uppercase tracking-wider">Tab</span>
+        <span className="font-semibold uppercase tracking-wider">Tab{theory.keyLabel && <span className="ml-2 normal-case tracking-normal font-normal">key {theory.keyLabel}</span>}</span>
         <span>{tab.source}</span>
       </div>
       <div ref={scroller} className="overflow-x-auto overscroll-x-contain">
         <div className="flex font-mono text-sm select-none">
           <div className="sticky left-0 z-10 flex flex-col pr-1 bg-muted text-muted-foreground">
-            <div className="h-5" />
+            <div className="h-8" />
             {STRINGS.map((s) => <div key={s} className="h-6 leading-6 text-xs">{s}</div>)}
           </div>
           {columns.map((c, i) => {
@@ -81,7 +81,10 @@ export function TabView({ tab, currentTime, onSeek }: TabViewProps) {
                 className={`flex flex-col items-stretch min-w-7 px-0.5 rounded-md transition-colors ${on ? "bg-primary/20" : "hover:bg-background/60"}`}
                 aria-label={`Jump to ${c.t.toFixed(1)} s`}
               >
-                <div className="h-5 text-[11px] leading-5 font-sans font-semibold text-foreground whitespace-nowrap text-left">{labels[i]}</div>
+                <div className="h-8 text-[11px] leading-4 font-sans font-semibold text-foreground whitespace-nowrap text-left">
+                  {labels[i]}
+                  {labels[i] && <div className="font-normal text-muted-foreground">{theory.numeralOf(labels[i])}</div>}
+                </div>
                 {STRINGS.map((_, s) => {
                   const f = frets.get(s + 1);
                   const tc = theory.cols[i];

@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { EyeSlashIcon, GuitarIcon } from "@phosphor-icons/react";
 import type { LickTab } from "@/lib/tabs";
-import { boxFor, chordAt, fretOf, NOTE_NAMES, pentatonicRoot, pitchClass, role, transposeHarte, type Box, type Chord, type RoleKey } from "@/lib/theory";
+import { boxFor, chordAt, estimateKey, fretOf, keyName, NOTE_NAMES, numeral, pentatonicRoot, pitchClass, role, transposeHarte, type Box, type Chord, type RoleKey } from "@/lib/theory";
 
 export const ROLE_COLOR: Record<RoleKey, string> = {
   R: "#e4572e", "3": "#f2a541", "5": "#2a9d8f", "7": "#7b61ff", ext: "#4f86c6", out: "#a0a0aa",
@@ -24,9 +24,11 @@ export function useTheory(tab: LickTab) {
     }));
     const played = cols.flatMap((c) => c.notes.filter((n) => n.f !== null).map((n) => ({ s: n.s, f: n.f! })));
     const root = pentatonicRoot(played, chords);
+    const key = estimateKey(chords);
     const roleOf = (col: TheoryCol, s: number, f: number | null): RoleKey | null =>
       f === null || !col.chord ? null : role(pitchClass(s, f), col.chord).k;
-    return { cols, root, capo, roleOf };
+    const numeralOf = (name: string | undefined) => (key && name ? numeral(name, key) : "");
+    return { cols, root, capo, roleOf, key, keyLabel: key ? keyName(key) : "", numeralOf };
   }, [tab]);
 }
 
@@ -38,8 +40,9 @@ export function currentIndex(cols: { t: number }[], time: number) {
 
 /** Small fretboard window over the video's corner: chord now, scale + box, the box shape, the note being played. */
 export function TheoryCorner({ tab, currentTime }: { tab: LickTab; currentTime: number }) {
-  const { cols, root, capo } = useTheory(tab);
-  const [hidden, setHidden] = useState(() => typeof window !== "undefined" && localStorage.getItem("lickbank.theoryCorner") === "off");
+  const { cols, root, capo, numeralOf, keyLabel } = useTheory(tab);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { setHidden(localStorage.getItem("lickbank.theoryCorner") === "off"); }, []);
   const i = Math.max(0, currentIndex(cols, currentTime));
   const col = cols[i];
   const box: Box | null = useMemo(() => {
@@ -69,6 +72,7 @@ export function TheoryCorner({ tab, currentTime }: { tab: LickTab; currentTime: 
     <div className="absolute left-3 bottom-3 z-10 rounded-2xl bg-black/60 backdrop-blur-md px-3 pt-2 pb-1 text-white select-none">
       <div className="flex items-center gap-2 text-xs mb-1">
         <b className="text-sm">{col.chord?.name ?? "—"}</b>
+        {col.chord && <span className="px-1.5 rounded bg-white/15 text-[11px] font-semibold" title={keyLabel ? `in ${keyLabel}` : undefined}>{numeralOf(col.chord.name)}</span>}
         <span className="opacity-80">{NOTE_NAMES[root]} minor pentatonic{box ? ` · box ${box.n}` : ""}{capo ? ` · capo ${capo}` : ""}</span>
         <span className="ml-auto flex gap-0.5 pl-2">
           {[1, 2, 3, 4, 5].map((n) => (

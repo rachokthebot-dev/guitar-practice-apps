@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CaretDownIcon, CaretUpIcon, MusicNotesIcon } from "@phosphor-icons/react";
-import { formatChord, formatKey, keyUsesFlats, type ChordChart } from "@/lib/chord-chart";
+import { formatChord, formatKey, keyUsesFlats, romanNumeral, type ChordChart } from "@/lib/chord-chart";
 
 interface ChordsPanelProps {
   chart: ChordChart | null;
@@ -18,6 +18,10 @@ const LONG_PRESS_MS = 450;
 /** Bar chart per section: tap a bar to jump there, press and hold to loop it. Follows pitch shift. */
 export function ChordsPanel({ chart, state, semitones, currentTime, onSeek, onLoopBar }: ChordsPanelProps) {
   const [open, setOpen] = useState(true);
+  // chord names or their roles in the key (I–V); remembered across songs
+  const [roman, setRoman] = useState(false);
+  useEffect(() => { setRoman(localStorage.getItem("shreddy.chordLabels") === "roman"); }, []);
+  const setLabels = (r: boolean) => { setRoman(r); localStorage.setItem("shreddy.chordLabels", r ? "roman" : "chords"); };
   const [pressTimer, setPressTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
 
   const ready = state === "ready" && chart && chart.sections.length > 0;
@@ -46,6 +50,14 @@ export function ChordsPanel({ chart, state, semitones, currentTime, onSeek, onLo
         )}
         {open ? <CaretUpIcon className="size-4 text-muted-foreground ml-auto" /> : <CaretDownIcon className="size-4 text-muted-foreground ml-auto" />}
       </button>
+      {open && ready && (
+        <div className="mt-2 flex">
+          <div className="flex bg-muted rounded-lg p-0.5 text-xs font-semibold">
+            <button onClick={() => setLabels(false)} className={`h-7 px-2.5 rounded-md ${!roman ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}>Chords</button>
+            <button onClick={() => setLabels(true)} className={`h-7 px-2.5 rounded-md ${roman ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}>I–V</button>
+          </div>
+        </div>
+      )}
 
       {open && !ready && (
         <p className="mt-3 text-xs text-muted-foreground">
@@ -72,7 +84,7 @@ export function ChordsPanel({ chart, state, semitones, currentTime, onSeek, onLo
                         now ? "bg-primary/15 border-primary text-foreground" : "border-border bg-background text-foreground hover:bg-muted/50"
                       }`}
                     >
-                      {b.chords.map((c) => formatChord(c, flats, semitones)).join("  ")}
+                      {b.chords.map((c) => (roman ? romanNumeral(c, chart.tonic, chart.minor) : formatChord(c, flats, semitones))).join("  ")}
                     </button>
                   );
                 })}
