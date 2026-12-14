@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { EyeSlashIcon, GuitarIcon } from "@phosphor-icons/react";
 import type { LickTab } from "@/lib/tabs";
 import { boxFor, chordAt, estimateKey, fretOf, keyName, NOTE_NAMES, numeral, pentatonicRoot, pitchClass, role, transposeHarte, type Box, type Chord, type RoleKey } from "@/lib/theory";
+
+// A remembered on/off setting in localStorage, read without a hydration mismatch (server renders the default).
+function useStoredFlag(key: string, on: string): [boolean, (v: boolean) => void] {
+  const subscribe = (cb: () => void) => { window.addEventListener("storage", cb); window.addEventListener(`local:${key}`, cb); return () => { window.removeEventListener("storage", cb); window.removeEventListener(`local:${key}`, cb); }; };
+  const value = useSyncExternalStore(subscribe, () => localStorage.getItem(key) === on, () => false);
+  const set = (v: boolean) => { localStorage.setItem(key, v ? on : ""); window.dispatchEvent(new Event(`local:${key}`)); };
+  return [value, set];
+}
 
 export const ROLE_COLOR: Record<RoleKey, string> = {
   R: "#e4572e", "3": "#f2a541", "5": "#2a9d8f", "7": "#7b61ff", ext: "#4f86c6", out: "#a0a0aa",
@@ -41,8 +49,7 @@ export function currentIndex(cols: { t: number }[], time: number) {
 /** Small fretboard window over the video's corner: chord now, scale + box, the box shape, the note being played. */
 export function TheoryCorner({ tab, currentTime }: { tab: LickTab; currentTime: number }) {
   const { cols, root, capo, numeralOf, keyLabel } = useTheory(tab);
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => { setHidden(localStorage.getItem("lickbank.theoryCorner") === "off"); }, []);
+  const [hidden, setHidden] = useStoredFlag("lickbank.theoryCorner", "off");
   const i = Math.max(0, currentIndex(cols, currentTime));
   const col = cols[i];
   const box: Box | null = useMemo(() => {
@@ -51,7 +58,7 @@ export function TheoryCorner({ tab, currentTime }: { tab: LickTab; currentTime: 
     return boxFor(root, cols.slice(Math.max(0, i - 4), i + 5).flatMap(pts), pts(cols[i]));
   }, [cols, i, root]);
 
-  const toggle = (off: boolean) => { setHidden(off); localStorage.setItem("lickbank.theoryCorner", off ? "off" : "on"); };
+  const toggle = (off: boolean) => setHidden(off);
   if (!col) return null;
   if (hidden) {
     return (
