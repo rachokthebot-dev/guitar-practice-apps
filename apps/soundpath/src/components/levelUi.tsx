@@ -535,12 +535,17 @@ export function ConnectHelix({
 
   if (!cap.applied) {
     return (
-      <button
-        onClick={() => cap.enable()}
-        className="text-[12.5px] font-semibold px-3 py-2 rounded-lg border border-border hover:bg-secondary"
-      >
-        Connect Helix
-      </button>
+      <span className="flex flex-col items-end gap-1">
+        <button
+          onClick={() => cap.enable()}
+          className="text-[12.5px] font-semibold px-3 py-2 rounded-lg border border-border hover:bg-secondary"
+        >
+          Connect Helix
+        </button>
+        {cap.error && (
+          <span className="text-[11px] text-destructive max-w-72 text-right">{cap.error}</span>
+        )}
+      </span>
     );
   }
 

@@ -155,7 +155,7 @@ export function getChordForNumeral(
   numeral: string
 ): Chord {
   const keyIdx = keyToIndex(key);
-  const preferFlats = key.includes("b") || ["F", "Bb", "Eb", "Ab", "Db"].includes(key);
+  const preferFlats = key.includes("b") || ["F", "Bb", "Eb", "Ab", "Db"].includes(key) || /^(b|\u266d)/.test(numeral);
   const info = parseNumeral(numeral);
   const rootIdx = (keyIdx + info.chromaticOffset + 12) % 12;
   const root = noteName(rootIdx, preferFlats);
@@ -176,7 +176,7 @@ export function getChordForNumeralAtLevel(
   }
 
   const keyIdx = keyToIndex(key);
-  const preferFlats = key.includes("b") || ["F", "Bb", "Eb", "Ab", "Db"].includes(key);
+  const preferFlats = key.includes("b") || ["F", "Bb", "Eb", "Ab", "Db"].includes(key) || /^(b|\u266d)/.test(numeral);
   const info = parseNumeral(numeral);
   const rootIdx = (keyIdx + info.chromaticOffset + 12) % 12;
   const root = noteName(rootIdx, preferFlats);

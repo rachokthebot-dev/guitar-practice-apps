@@ -4,6 +4,8 @@ import { unlink, access, readFile } from "fs/promises";
 import { AUDIO_DIR, SETTINGS_FILE } from "./paths";
 import { prisma } from "./prisma";
 import { processStems } from "./process-stems";
+import { processChords } from "./process-chords";
+import { songKeyFromChords } from "./chord-chart";
 
 const PROJECT_ROOT = path.resolve(process.cwd(), "..");
 // SongFormer-based analyzer runs in its own Python 3.11 venv (.venv-sf).
@@ -299,6 +301,9 @@ export async function processAudio(songId: string, inputPath: string, options?: 
     // immediately — the practice UI shows stems as "rendering" until done.
     // processStems never throws; failures are written to stemsErrorMessage.
     void processStems(songId, outputPath);
+    // Chord chart (downbeats + chords). Also fire-and-forget; runs after sections exist so the
+    // chart appended to notes is split by section. Never throws.
+    void processChords(songId, outputPath);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     await prisma.song.update({
@@ -331,6 +336,14 @@ export async function reanalyzeAudio(songId: string, audioPath: string) {
     }
 
     const analysis = await analyzeAudio(audioPath, song?.title || "", song?.originalFilename || "");
+    // Keep the chord-based key when chords exist; librosa's chroma key is often a 4th/5th off.
+    if (song?.chordsState === "ready" && song.chords) {
+      try {
+        analysis.key = songKeyFromChords(JSON.parse(song.chords)) ?? analysis.key;
+      } catch {
+        // malformed chords JSON: keep librosa's key
+      }
+    }
 
     // Update BPM, key, and beat timestamps
     await prisma.song.update({
@@ -375,6 +388,9 @@ export async function reanalyzeAudio(songId: string, audioPath: string) {
       where: { id: songId },
       data: { processingStatus: "ready" },
     });
+
+    // Fill in chords if missing; a ready chart needs no rerun (it is rebuilt from the new sections on view).
+    if (song && song.chordsState !== "ready") void processChords(songId, audioPath);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Re-analysis failed";
     await prisma.song.update({

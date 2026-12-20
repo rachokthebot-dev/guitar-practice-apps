@@ -1,0 +1,142 @@
+[
+ [
+  "function days(n) { return n < 10 ? n.toFixed(1) : String(Math.round(n)); }",
+  "function days(n) { return n < 10 ? n.toFixed(1).replace('.', ',') : String(Math.round(n)); }\n  function plural(n, one, few, many) { var k = Math.abs(n) % 100, j = k % 10; return k > 10 && k < 20 ? many : j === 1 ? one : j > 1 && j < 5 ? few : many; }\n  function dayWord(n) { return days(n).indexOf(',') >= 0 ? 'дня' : plural(Math.round(n), 'день', 'дня', 'дней'); }"
+ ],
+ [
+  "'BEST GAP, AS A SHARE OF HOW LONG YOU WANT TO REMEMBER'",
+  "'ЛУЧШИЙ ПЕРЕРЫВ — ДОЛЯ ОТ СРОКА ПАМЯТИ'"
+ ],
+ [
+  "r < 30 ? r + 'd' : r < 365 ? Math.round(r / 30) + 'mo' : '1yr'",
+  "r < 30 ? r + 'д' : r < 365 ? Math.round(r / 30) + 'мес' : '1 год'"
+ ],
+ [
+  "'published'",
+  "'опубликовано'"
+ ],
+ [
+  "m.r < 30 ? m.r + ' days' : m.r < 365 ? Math.round(m.r / 30) + ' months' : '1 year'",
+  "m.r < 30 ? m.r + ' ' + plural(m.r, 'день', 'дня', 'дней') : m.r < 365 ? Math.round(m.r / 30) + ' ' + plural(Math.round(m.r / 30), 'месяц', 'месяца', 'месяцев') : '1 год'"
+ ],
+ [
+  "days(m.gLo) + '–' + days(m.gHi) + ' days';",
+  "days(m.gLo) + '–' + days(m.gHi) + ' ' + dayWord(m.gHi);"
+ ],
+ [
+  "'<strong>Outside the measured range.</strong> The study tested 1 week to 1 year; below a week the model just holds the one-week share. '",
+  "'<strong>Вне измеренного диапазона.</strong> Исследование проверяло сроки от 1 недели до 1 года; меньше недели модель просто держит долю для одной недели. '"
+ ],
+ [
+  "'To remember for <strong>' + el('gp-r-v').textContent + '</strong>, review about every <strong>' + days(m.gLo) + '–' + days(m.gHi) + ' days</strong>. Notice the share <em>falls</em> as the horizon grows: the longer you want to keep something, the smaller the gap relative to it — but the gap in days still grows. Anki does this arithmetic for you, card by card.'",
+  "'Чтобы помнить <strong>' + el('gp-r-v').textContent + '</strong>, повторяйте примерно раз в <strong>' + days(m.gLo) + '–' + days(m.gHi) + ' ' + dayWord(m.gHi) + '</strong>. Заметьте: доля <em>падает</em> с ростом срока — чем дольше нужно помнить, тем меньше перерыв относительно срока, но в днях он всё равно растёт. Anki делает эту арифметику за вас, карточка за карточкой.'"
+ ],
+ [
+  "'Pick how long you want to remember something.'",
+  "'Выберите, как долго нужно помнить.'"
+ ],
+ [
+  "v: function (m) { return m.r + ' days'; }",
+  "v: function (m) { return m.r + ' ' + plural(m.r, 'день', 'дня', 'дней'); }"
+ ],
+ [
+  "'The best gap is a share of that horizon — 20–40% at one week, 5–10% at one year in the study.'",
+  "'Лучший перерыв — доля от этого срока: в исследовании 20–40% для недели и 5–10% для года.'"
+ ],
+ [
+  "'Multiply to get the gap in days.'",
+  "'Умножьте, чтобы получить перерыв в днях.'"
+ ],
+ [
+  "'Over a 12-week course, that is how many spaced reviews fit at that gap.'",
+  "'Столько повторений с таким перерывом помещается в 12-недельный курс.'"
+ ],
+ [
+  "return m.reviews + ' reviews';",
+  "return m.reviews + ' ' + plural(m.reviews, 'повторение', 'повторения', 'повторений');"
+ ],
+ [
+  "'Prime'",
+  "'Настрой'"
+ ],
+ [
+  "'Recall'",
+  "'Вспом.'"
+ ],
+ [
+  "'Lesson'",
+  "'Урок'"
+ ],
+ [
+  "'Ear lab'",
+  "'Слух'"
+ ],
+ [
+  "'Hands'",
+  "'Руки'"
+ ],
+ [
+  "'Song'",
+  "'Песня'"
+ ],
+ [
+  "'Close'",
+  "'Итог'"
+ ],
+ [
+  "(m.minimum ? 'MINIMUM SESSION' : 'STANDARD SESSION') + ' · ' + p.min + ' MIN'",
+  "(m.minimum ? 'МИНИМАЛЬНОЕ ЗАНЯТИЕ' : 'СТАНДАРТНОЕ ЗАНЯТИЕ') + ' · ' + p.min + ' МИН'"
+ ],
+ [
+  "'Width is minutes. Recall, ear and hands never drop out.'",
+  "'Ширина — минуты. Вспоминание, слух и руки не выпадают никогда.'"
+ ],
+ [
+  "el('sp-m-v').textContent = p.min + ' min';",
+  "el('sp-m-v').textContent = p.min + ' мин';"
+ ],
+ [
+  "m.minimum ? 'minimum' : 'standard';",
+  "m.minimum ? 'минимальное' : 'стандартное';"
+ ],
+ [
+  "Math.round(m.recall) + ' min';",
+  "Math.round(m.recall) + ' мин';"
+ ],
+ [
+  "Math.round(m.ear) + ' min';",
+  "Math.round(m.ear) + ' мин';"
+ ],
+ [
+  "Math.round(m.hands) + ' min';",
+  "Math.round(m.hands) + ' мин';"
+ ],
+ [
+  "'<strong>The minimum session.</strong> Under 20 minutes the lesson, song and close drop out and only the three blocks that move the skill remain. Twelve minutes still counts — the habit matters more than the dose in the first ten weeks.'",
+  "'<strong>Минимальное занятие.</strong> Меньше 20 минут — и урок, песня и итог выпадают, остаются только три блока, которые двигают навык. Двенадцать минут тоже считаются — в первые десять недель привычка важнее дозы.'"
+ ],
+ [
+  "'<strong>The standard session, scaled.</strong> Every block keeps its share of the time. Past about 45 minutes, add a second session later in the day rather than stretching this one: spacing beats massing.'",
+  "'<strong>Стандартное занятие в масштабе.</strong> Каждый блок сохраняет свою долю времени. Больше примерно 45 минут — лучше добавьте второе занятие позже в тот же день, чем растягивать это: распределённость выигрывает у занятий подряд.'"
+ ],
+ [
+  "'Set the time you actually have today.'",
+  "'Укажите время, которое у вас действительно есть сегодня.'"
+ ],
+ [
+  "return m.minimum ? 'minimum session' : 'standard session';",
+  "return m.minimum ? 'минимальное занятие' : 'стандартное занятие';"
+ ],
+ [
+  "'Recall comes first, cold, before any reference.'",
+  "'Сначала вспоминание — без подсказок, до любых справок.'"
+ ],
+ [
+  "'The ear lab: cadence, sing, answer.'",
+  "'Слух: каденция, спеть, ответить.'"
+ ],
+ [
+  "'Hands: short mixed rotations with rests.'",
+  "'Руки: короткие смешанные ротации с отдыхом.'"
+ ]
+]

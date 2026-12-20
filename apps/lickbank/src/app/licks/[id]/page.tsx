@@ -14,6 +14,9 @@ import {
 import { BackToHome } from "@music-apps/shared/back-to-home";
 import { ArrowRightIcon, CornersInIcon, CornersOutIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { PracticeControls, ViewSwitch, CROP_PRESETS, type CropValue } from "@/components/PracticeControls";
+import { TabView } from "@/components/TabView";
+import { TheoryCorner } from "@/components/TheoryCorner";
+import type { LickTab } from "@/lib/tabs";
 
 function formatTime(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -130,6 +133,7 @@ export default function PracticePage({
 
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
+  const [tab, setTab] = useState<LickTab | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1.0);
   const [loopEnabled, setLoopEnabled] = useState(false);
@@ -262,6 +266,13 @@ export default function PracticePage({
   useEffect(() => {
     params.then(({ id }) => setLickId(id));
   }, [params]);
+
+  // Tab for this lick, if the tab pipeline has made one (404 = none yet)
+  useEffect(() => {
+    if (!lickId) return;
+    setTab(null);
+    fetch(`/lickbank/api/licks/${lickId}/tab`).then((r) => (r.ok ? r.json() : null)).then(setTab).catch(() => setTab(null));
+  }, [lickId]);
 
   const fetchLick = useCallback(async () => {
     if (!lickId) return;
@@ -966,6 +977,7 @@ export default function PracticePage({
                 controls={false}
                 onClick={handlePlayPause}
               />
+              {tab && !chainMode && !fullscreen && <TheoryCorner tab={tab} currentTime={currentTime} />}
               {/* Countdown overlay */}
               {countdown !== null && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60">
@@ -1103,6 +1115,15 @@ export default function PracticePage({
               <span>{formatTime(duration)}</span>
             </div>
           </div>
+
+          {/* Tab read from the lesson video, synced to the clip (hidden while a chain plays other licks) */}
+          {tab && !chainMode && (
+            <TabView
+              tab={tab}
+              currentTime={currentTime}
+              onSeek={(t) => { if (videoRef.current) videoRef.current.currentTime = t; }}
+            />
+          )}
 
           {/* Practice sequence — the licks queued after this one, in order */}
           <div className="shrink-0 flex items-center gap-2 flex-wrap">

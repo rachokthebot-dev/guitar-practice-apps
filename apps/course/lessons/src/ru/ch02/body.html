@@ -1,0 +1,227 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Струны 4 и 3 и сдвиг на струне B</h2><span class="count">часть 1 из 4</span></div>
+  <p class="sec-intro">Ещё две струны карты — и единственная неровность стандартного строя, которую должна учитывать каждая фигура.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Струна</th><th>0</th><th>2</th><th>3</th><th>4</th><th>5</th><th>7</th><th>9</th><th>10</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td><strong>4 (D)</strong></td><td>D</td><td>E</td><td>F</td><td>—</td><td>G</td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+        <tr><td><strong>3 (G)</strong></td><td>G</td><td>A</td><td>—</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Строй в одной строке</div>
+      <p>
+        Каждая пара соседних струн отстоит на <strong>чистую кварту</strong> (5 ладов) — кроме G и B, между которыми
+        <strong>большая терция</strong> (4 лада). Поэтому при настройке по 5-му ладу на струне G берут 4-й лад, и поэтому
+        каждая фигура, переходящая с G на B, сдвигается на лад вверх.
+      </p>
+    </div>
+    <p>
+      Октавная фигура это уже показывает: от 6-й или 5-й струны октава — через струну и на два лада выше; от 4-й или
+      3-й — через струну и на <strong>три</strong> лада выше, потому что она пересекает пару G–B.
+    </p>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте все натуральные ноты на 4-й струне от открытой D до 12-го лада, называя каждую <strong>до того</strong>, как сыграть. Потом 3-ю струну. Потом проверьте три из них октавной фигурой от 6-й и 5-й струн.</p>
+    </div>
+    <div class="check" id="ck1"><span class="tag">контроль 01</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Струны 4 и 3 · отвечайте по памяти</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Интервалы: расстояния с именами</h2><span class="count">часть 2 из 4</span></div>
+  <p class="sec-intro">Интервал — это расстояние между двумя нотами. На этой неделе выучите пять из них как фигуры; остальные подчиняются той же логике.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Интервал</th><th>Полутонов</th><th>Букв вверх</th><th>Фигура на соседней струне</th></tr></thead>
+      <tbody>
+        <tr><td>малая терция (м3)</td><td>3</td><td>2 (C→E♭)</td><td>на 2 лада назад</td></tr>
+        <tr><td>большая терция (б3)</td><td>4</td><td>2 (C→E)</td><td>на 1 лад назад</td></tr>
+        <tr><td>чистая кварта (ч4)</td><td>5</td><td>3 (C→F)</td><td>тот же лад</td></tr>
+        <tr><td>чистая квинта (ч5)</td><td>7</td><td>4 (C→G)</td><td>на 2 лада вверх</td></tr>
+        <tr><td>октава (ч8)</td><td>12</td><td>та же буква</td><td>через струну, на 2 лада вверх</td></tr>
+      </tbody>
+    </table></div>
+    <p>Фигуры из последнего столбца работают везде, кроме перехода через пару G–B, где каждая сдвигается на лад вверх.</p>
+
+    <div class="applet" id="ap-iv">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Где интервал на грифе?</div>
+      <div class="ap-sub">лад верхней ноты = нижняя нота + полутоны − открытая нота соседней струны</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="iv-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Нижняя нота: струна</span><span class="cv" id="iv-s-v">6</span></div>
+            <input type="range" id="iv-s" min="2" max="6" step="1" value="6">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Нижняя нота: лад</span><span class="cv" id="iv-f-v">3</span></div>
+            <input type="range" id="iv-f" min="0" max="12" step="1" value="3">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Интервал</span><span class="cv" id="iv-k-v">большая терция</span></div>
+            <input type="range" id="iv-k" min="0" max="4" step="1" value="1">
+            <div class="ch">м3, б3, ч4, ч5, октава.</div>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="iv-play" type="button">▶ Сыграть обе ноты</button></div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Нижняя</div><div class="rv" id="iv-ro-low">—</div></div>
+            <div class="ro"><div class="rl">Верхняя</div><div class="rv" id="iv-ro-up">—</div></div>
+            <div class="ro hero"><div class="rl">Фигура</div><div class="rv" id="iv-ro-shape">—</div></div>
+            <div class="ro good"><div class="rl">Верхняя нота</div><div class="rv" id="iv-ro-pos">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="iv-note"></p>
+    </div>
+
+    <div class="card trap">
+      <div class="label">Ошибка, которой стоит избегать</div>
+      <p><strong>Называть интервал только по числу ладов.</strong> От G четыре полутона вверх — это B, а никогда не C♭, потому что терция — всегда две буквы вверх. Буквы считайте для названия, полутоны — для размера.</p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">От G на 6-й струне (3-й лад) сыграйте каждую фигуру интервала из таблицы на 5-й струне, называя верхнюю ноту до того, как сыграть. Потом от A на 4-й струне (7-й лад) сыграйте её большую терцию, C♯, на 3-й струне на 6-м ладу: <strong>та же фигура «на лад назад»</strong>. Наконец, перейдите через пару G–B: от C на 3-й струне (5-й лад) большая терция E — на 2-й струне на 5-м ладу, на лад выше, чем везде.</p>
+    </div>
+    <div class="check" id="ck2"><span class="tag">контроль 02</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Интервалы: размеры, названия и фигуры</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Трезвучия: две терции друг на друге</h2><span class="count">часть 3 из 4</span></div>
+  <p class="sec-intro">Почти любой аккорд, который вам встретится, строится наложением терций. Начните с двух, которые звучат чаще всего.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Трезвучие</th><th>Нижняя терция</th><th>Верхняя терция</th><th>От основного тона</th><th>В C</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Мажорное</strong></td><td>большая терция (4)</td><td>малая терция (3)</td><td>1 – 3 – 5</td><td>C E G</td></tr>
+        <tr><td><strong>Минорное</strong></td><td>малая терция (3)</td><td>большая терция (4)</td><td>1 – ♭3 – 5</td><td>C E♭ G</td></tr>
+      </tbody>
+    </table></div>
+    <p>У обоих одна и та же чистая квинта (7 полутонов) от основного тона до верха. Разница только в терции — один полутон.</p>
+
+    <div class="applet" id="ap-tr">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Постройте мажорное или минорное трезвучие</div>
+      <div class="ap-sub">основной тон + терция + квинта, через букву · фигура на струнах 3-2-1</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="tr-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Основной тон</span><span class="cv" id="tr-r-v">C</span></div>
+            <input type="range" id="tr-r" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="tr-min">
+            <label for="tr-min">Минор <em>(смотрите, какая одна нота сдвигается)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="tr-play" type="button">▶ Сыграть по нотам, потом вместе</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Ноты</div><div class="rv" id="tr-ro-notes">—</div></div>
+            <div class="ro"><div class="rl">Терции</div><div class="rv" id="tr-ro-stack">—</div></div>
+            <div class="ro good"><div class="rl">Лады G · B · E</div><div class="rv" id="tr-ro-frets">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="tr-note"></p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте C мажор на ладах 5 · 5 · 3 на струнах 3-2-1, потом опустите среднюю ноту на лад — получится C минор. То же от D (7 · 7 · 5) и A (2 · 2 · 0). <strong>Перед тем как ударить по струнам, скажите «мажор» или «минор».</strong></p>
+    </div>
+    <div class="check" id="ck3"><span class="tag">контроль 03</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Трезвучия · плюс вопрос про интервалы</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Слышим 2 и 4, слышим терцию</h2><span class="count">часть 4 из 4</span></div>
+  <p class="sec-intro">Слуховая работа этой недели добавляет две первые неустойчивые ступени и ту единственную ноту, которая делает аккорд мажорным или минорным.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ступень</th><th>Ощущается</th><th>Пропеть до дома</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>дом</td><td>—</td></tr>
+        <tr><td>2</td><td>неустойчиво, тянется вниз</td><td>2 – 1</td></tr>
+        <tr><td>3</td><td>устойчиво</td><td>3 – 2 – 1</td></tr>
+        <tr><td>4</td><td>неустойчиво, тянется вниз к 3</td><td>4 – 3 – 2 – 1</td></tr>
+        <tr><td>5</td><td>устойчиво</td><td>5 – 4 – 3 – 2 – 1</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Мажор или минор: слушайте терцию</div>
+      <p>
+        Пропойте три ноты аккорда снизу вверх. Если средняя нота звучит светло и спокойно — это мажор; если темнее, на
+        полутон ниже, — минор. Мажор и минор — <em>не</em> «весело» и «грустно»: быстрая минорная песня может звучать
+        яростно, медленная мажорная — с тоской, — поэтому слушайте саму терцию, а не настроение.
+      </p>
+    </div>
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте G мажор на <strong>12 · 12 · 10</strong> на струнах 3-2-1 и пропойте его три ноты снизу вверх. Потом G минор на <strong>12 · 11 · 10</strong> и пропойте снова — сдвинулась только средняя нота. Потом пусть ChordCraft в режиме «Аккорды» сыграет пять аккордов, а вы перед каждым нажатием говорите вслух «мажор» или «минор».</p>
+    </div>
+    <div class="card">
+      <div class="label">Что проверяет замер недели 2</div>
+      <p>Двадцать нот после каденции на ступенях 1–5 и десять аккордов — мажор или минор. Запишите оба в воскресенье, плюс названия нот на струнах 6–3.</p>
+    </div>
+    <div class="check" id="ck4"><span class="tag">контроль 04</span>
+      <div class="ck-h">Последние контрольные вопросы</div>
+      <div class="ck-s">Ступени 1–5 и тип аккорда · плюс вопросы из прошлого</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Тест главы</h2><span class="count">10 вопросов</span></div>
+  <p class="sec-intro">Вперемешку по всей неделе. Проходите в день 5, без подготовки.</p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">с оценкой</span>
+      <div class="ck-h">Вся неделя 2 вперемешку</div>
+      <div class="ck-s">без подсказок до сдачи</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>Что вычисляется, а что нет</h2></div>
+  <p class="sec-intro">Каждая нота, лад и написание здесь вычисляются из строя и размеров интервалов.</p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Модель</th><th>Действительно вычисляется</th><th>Допущения и упрощения</th></tr></thead>
+      <tbody>
+        <tr><td>Фигуры интервалов</td><td>Лад верхней ноты по строю; её написание по счёту букв; пересекает ли фигура пару G–B.</td><td>Только пять интервалов; стандартный строй. Нижняя нота называется по списку диезов.</td></tr>
+        <tr><td>Конструктор трезвучий</td><td>Три ноты, прописанные терциями; размеры обеих терций; фигура в основном виде на струнах 3-2-1.</td><td>Только мажор и минор (уменьшённое — на неделе 3); одно расположение на аккорд.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Скопировать ошибки как запрос</button>
+        <button class="btn ghost" id="btn-reset">Сбросить прогресс главы</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>

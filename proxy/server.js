@@ -166,6 +166,8 @@ const APPS = {
   metronome:  { port: 3003, name: "Metronome",  tag: "Time",     desc: "A focused metronome that gets out of the way.",                     accent: "#f5f5f7", stripPrefix: false },
   soundpath:  { port: 3004, name: "SoundPath",  tag: "Tone",     desc: "Explore signal paths and gain staging.",                            accent: "#a855f7", stripPrefix: false },
   setlists:   { port: 3006, name: "Setlists",   tag: "Gigs",     desc: "Paste a playlist. Get practice tracks, licks and Helix patches.",   accent: "#8b5cf6", stripPrefix: false },
+  course:     { port: 3007, name: "Course",     tag: "Learn",    desc: "Twelve weeks of guitar theory and ear training, one module a day.", accent: "#eab308", stripPrefix: false },
+  fret:       { port: 3008, name: "Fret Sprint", tag: "Fretboard", desc: "Name any note on the neck in under a second.",                  accent: "#10b981", stripPrefix: false },
   songtheory: { port: 3009, name: "Song Theory", tag: "Theory",  desc: "Each song a folder of its guitar parts, explained: harmony, intervals and why they work.", accent: "#ff7a3d", stripPrefix: false },
   // No port: a static bundle served straight off disk, so there's no extra
   // process to start and nothing in run-all.sh to keep in sync.

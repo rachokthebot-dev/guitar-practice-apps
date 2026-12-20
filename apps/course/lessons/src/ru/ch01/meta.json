@@ -1,0 +1,53 @@
+{
+ "id": "ch01",
+ "file": "ch01-fretboard-scale-degrees.html",
+ "title": "Неделя 01 — Гриф, мажорная гамма и ступени 1-3-5",
+ "desc": "Музыкальный алфавит, карта басовых струн, рисунок шагов мажорной гаммы и слышание 1, 3 и 5 в тональности — три живые модели, контрольные вопросы с повторением и тест.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Неделя 01",
+ "h1": "Найти каждую ноту, прописать каждую гамму, <em>услышать</em> дом",
+ "intro": "На этой неделе строится карта, на которой держится всё остальное: где ноты на двух басовых струнах, как устроена мажорная гамма и как звучат ступени 1, 3 и 5 внутри тональности. Прочитайте часть, затем ответьте на контрольные вопросы по памяти, прежде чем листать дальше.",
+ "stats": "4 части · 3 живые модели · 4 блока контрольных вопросов · тест из 10 вопросов",
+ "herotag": "карта басовых струн",
+ "herosub": "здесь живут основные тоны большинства аккордов",
+ "next": "Дальше: <strong>Неделя 02 — Интервалы, трезвучия и ступени 1–5</strong>",
+ "toc": [
+  [
+   "c1",
+   "Алфавит и шаги",
+   "01"
+  ],
+  [
+   "c2",
+   "Басовые струны",
+   "02"
+  ],
+  [
+   "c3",
+   "Мажорная гамма",
+   "03"
+  ],
+  [
+   "c4",
+   "Ступени",
+   "04"
+  ],
+  [
+   "quiz",
+   "Тест главы",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 158\" role=\"img\" aria-label=\"Натуральные ноты на 6-й и 5-й струнах, лады 0–12\"><line x1=\"46\" y1=\"60\" x2=\"46\" y2=\"134\" stroke=\"#3D3D3A\" stroke-width=\"3\"/><line x1=\"65\" y1=\"60\" x2=\"65\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"84\" y1=\"60\" x2=\"84\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"103\" y1=\"60\" x2=\"103\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"122\" y1=\"60\" x2=\"122\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"141\" y1=\"60\" x2=\"141\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"160\" y1=\"60\" x2=\"160\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"179\" y1=\"60\" x2=\"179\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"198\" y1=\"60\" x2=\"198\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"217\" y1=\"60\" x2=\"217\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"236\" y1=\"60\" x2=\"236\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"255\" y1=\"60\" x2=\"255\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"274\" y1=\"60\" x2=\"274\" y2=\"134\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"46\" y1=\"118\" x2=\"274\" y2=\"118\" stroke=\"#D1CFC5\" stroke-width=\"2.2\"/><text x=\"8\" y=\"121\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">6</text><circle cx=\"33.0\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"33.0\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">E</text><circle cx=\"55.5\" cy=\"118\" r=\"8\" fill=\"#D97757\"/><text x=\"55.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">F</text><circle cx=\"93.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"93.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">G</text><circle cx=\"131.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"131.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">A</text><circle cx=\"169.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"169.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">B</text><circle cx=\"188.5\" cy=\"118\" r=\"8\" fill=\"#D97757\"/><text x=\"188.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">C</text><circle cx=\"226.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"226.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">D</text><circle cx=\"264.5\" cy=\"118\" r=\"8\" fill=\"#E3DACC\"/><text x=\"264.5\" y=\"121.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">E</text><line x1=\"46\" y1=\"76\" x2=\"274\" y2=\"76\" stroke=\"#D1CFC5\" stroke-width=\"1.8\"/><text x=\"8\" y=\"79\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">5</text><circle cx=\"33.0\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"33.0\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">A</text><circle cx=\"74.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"74.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">B</text><circle cx=\"93.5\" cy=\"76\" r=\"8\" fill=\"#D97757\"/><text x=\"93.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">C</text><circle cx=\"131.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"131.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">D</text><circle cx=\"169.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"169.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">E</text><circle cx=\"188.5\" cy=\"76\" r=\"8\" fill=\"#D97757\"/><text x=\"188.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#fff\">F</text><circle cx=\"226.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"226.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">G</text><circle cx=\"264.5\" cy=\"76\" r=\"8\" fill=\"#E3DACC\"/><text x=\"264.5\" y=\"79.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#3D3D3A\">A</text><text x=\"93.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">3</text><text x=\"131.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">5</text><text x=\"169.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">7</text><text x=\"207.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">9</text><text x=\"264.5\" y=\"150\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">12</text><text x=\"8\" y=\"22\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">НАТУРАЛЬНЫЕ НОТЫ · СТРУНЫ 6 И 5</text><circle cx=\"12\" cy=\"38\" r=\"5\" fill=\"#D97757\"/><text x=\"22\" y=\"41\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#3D3D3A\">F и C стоят сразу после полутонов</text></svg>"
+}

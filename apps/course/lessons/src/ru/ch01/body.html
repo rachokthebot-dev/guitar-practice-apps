@@ -1,0 +1,346 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Семь букв, двенадцать нот, два полутона</h2><span class="count">часть 1 из 4</span></div>
+  <p class="sec-intro">
+    Вся эта неделя держится на одном факте о музыкальном алфавите. Выучите его намертво — и гриф перестанет
+    быть 78 случайными позициями.
+  </p>
+  <div class="sec-body">
+    <p>
+      В музыке семь букв, <strong>A B C D E F G</strong>, а потом всё начинается сначала. Между большинством соседних
+      букв есть ещё одна нота — её называют диезом нижней буквы или бемолем верхней: C♯ — та же высота, что и D♭.
+      Получается <strong>12 разных нот</strong>, после чего рисунок повторяется.
+    </p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Расстояние</th><th>Название</th><th>На гитаре</th></tr></thead>
+      <tbody>
+        <tr><td>1 полутон</td><td><strong>Полутон</strong> (П)</td><td>Один лад</td></tr>
+        <tr><td>2 полутона</td><td><strong>Тон</strong> (Т)</td><td>Два лада</td></tr>
+        <tr><td>12 полутонов</td><td><strong>Октава</strong></td><td>Двенадцать ладов — снова та же буква</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Правило, которое нужно запомнить</div>
+      <p>
+        Каждая пара соседних букв отстоит на тон <strong>кроме E–F и B–C</strong> — между ними полутон.
+        Ни диеза, ни бемоля между ними нет.
+      </p>
+    </div>
+    <div class="card trap">
+      <div class="label">Ошибка, которой стоит избегать</div>
+      <p>
+        <strong>Считать буквы вместо шагов.</strong> От A до D — три буквы, но пять ладов
+        (A→B 2, B→C 1, C→D 2). Всегда считайте промежутки и следите за двумя полутонами.
+      </p>
+    </div>
+    <p>
+      В некоторых тональностях встретятся названия вроде E♯ и B♯. Это настоящие написания, но на грифе E♯ — тот же
+      лад, что F, а B♯ — тот же, что C.
+    </p>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Сыграйте открытую 6-ю струну (E), потом 1-й лад (F): полутон. Потом 7-й лад (B) и 8-й (C): второй полутон. Потом с 3-го на 5-й лад (G на A): тон. <strong>Перед каждой парой скажите «полутон» или «тон».</strong></p>
+    </div>
+
+    <div class="check" id="ck1"><span class="tag">контроль 01</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Алфавит и два его полутона · отвечайте по памяти, а не листая вверх</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Карта двух басовых струн</h2><span class="count">часть 2 из 4</span></div>
+  <p class="sec-intro">
+    На 6-й и 5-й струнах лежит основной тон почти каждой аппликатуры аккорда, которую вы выучите, поэтому они
+    первые. Выучите там натуральные ноты — и сможете найти основной тон любого аккорда по названию.
+  </p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Струна</th><th>0</th><th>1</th><th>3</th><th>5</th><th>7</th><th>8</th><th>10</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td><strong>6 (басовая E)</strong></td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td></tr>
+        <tr><td><strong>5 (A)</strong></td><td>A</td><td>—</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      На 5-й струне есть ещё B на 2-м ладу — в таблицу она не вошла, чтобы столбцы совпадали. Не учите эту таблицу,
+      читая её. Используйте её, чтобы проверить себя после попытки по памяти.
+    </p>
+
+    <div class="applet" id="ap-fb">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Найдите любую ноту на грифе</div>
+      <div class="ap-sub">нота = открытая струна + лады · частота = 440 × 2<sup>(midi − 69)/12</sup></div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="fb-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Струна</span><span class="cv" id="fb-s-v">6</span></div>
+            <input type="range" id="fb-s" min="1" max="6" step="1" value="6">
+            <div class="ch">6-я — басовая E, самая толстая струна.</div>
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Лад</span><span class="cv" id="fb-f-v">3</span></div>
+            <input type="range" id="fb-f" min="0" max="12" step="1" value="3">
+            <div class="ch">Назовите ноту вслух <em>до того</em>, как посмотрите на показания.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="fb-nat">
+            <label for="fb-nat">Показать все натуральные ноты на 6-й и 5-й струнах <em>(это шпаргалка — сначала попробуйте без неё)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="fb-play" type="button">▶ Сыграть ноту</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Нота</div><div class="rv" id="fb-ro-note">—</div></div>
+            <div class="ro"><div class="rl">С октавой</div><div class="rv" id="fb-ro-name">—</div></div>
+            <div class="ro"><div class="rl">Частота</div><div class="rv" id="fb-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Октавная фигура</div><div class="rv" id="fb-ro-oct">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="fb-note"></p>
+    </div>
+
+    <div class="card">
+      <div class="label">Октавная фигура</div>
+      <p>
+        От 6-й или 5-й струны та же нота октавой выше — <strong>через струну и на два лада выше</strong>.
+        От 4-й или 3-й — через струну и на <strong>три</strong> лада выше, потому что струна B настроена на лад ниже,
+        чем требует рисунок. Это встроенный способ проверить ответ.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Выключите шпаргалку. Сыграйте все натуральные ноты на 6-й струне от открытой E до 12-го лада, <strong>называя каждую вслух до того, как сыграть</strong>, и сверяйтесь с моделью. Потом 5-я струна, от открытой A.</p>
+    </div>
+
+    <div class="check" id="ck2"><span class="tag">контроль 02</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Карта басовых струн · представьте гриф, потом отвечайте</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Мажорная гамма — это рисунок шагов</h2><span class="count">часть 3 из 4</span></div>
+  <p class="sec-intro">
+    Один рисунок из тонов и полутонов даёт любую мажорную гамму. На неделе 3 из неё строятся аккорды, поэтому
+    написание важно не меньше звучания.
+  </p>
+  <div class="sec-body">
+    <div class="card accent">
+      <div class="label">Рисунок</div>
+      <p>
+        <strong>Т Т П Т Т Т П.</strong> Начните с любой ноты и шагайте вверх: тон, тон, полутон, тон, тон, тон,
+        полутон. Полутоны всегда приходятся между ступенями 3–4 и 7–8.
+      </p>
+    </div>
+    <p>
+      C мажор — единственный без диезов и бемолей, потому что его полутоны попадают ровно на E–F и B–C.
+      Начните с любой другой ноты — и, чтобы сохранить рисунок, понадобятся знаки альтерации.
+    </p>
+
+    <div class="applet" id="ap-sc">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Пропишите любую мажорную гамму</div>
+      <div class="ap-sub">на каждом шаге — следующая буква · плюс диез или бемоль, дающий нужную высоту</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="sc-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тоника</span><span class="cv" id="sc-r-v">G</span></div>
+            <input type="range" id="sc-r" min="0" max="11" step="1" value="1">
+            <div class="ch">По порядку C, G, D, A, E, B, F♯, потом бемольные тональности обратно до F — каждый шаг добавляет один знак.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="sc-trap">
+            <label for="sc-trap">Называть каждую ноту на чёрной клавише диезом <em>(частая ошибка — включите в F)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="sc-play" type="button">▶ Сыграть вверх по басовой E</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Гамма</div><div class="rv" id="sc-ro-scale">—</div></div>
+            <div class="ro"><div class="rl">Знаки</div><div class="rv" id="sc-ro-acc">—</div></div>
+            <div class="ro good"><div class="rl">Букв задействовано</div><div class="rv" id="sc-ro-letters">—</div></div>
+            <div class="ro"><div class="rl">Лады на 6-й струне</div><div class="rv" id="sc-ro-frets">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="sc-note"></p>
+    </div>
+
+    <div class="card trap">
+      <div class="label">Ошибка, которой стоит избегать</div>
+      <p>
+        <strong>Прописывать по списку диезов.</strong> F мажор, записанный как F G A A♯ C D E, звучит верно, но
+        повторяет A и пропускает B. Каждая буква встречается ровно один раз, поэтому 4-я ступень F — это B♭.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Поставьте тонику G и сыграйте лады из показаний на басовой E (3 5 7 8 10 12 14 15), называя ноты. Потом сыграйте C мажор на 5-й струне от 3-го лада: <strong>промежутки между ладами те же</strong>, потому что рисунок тот же.</p>
+    </div>
+
+    <div class="check" id="ck3"><span class="tag">контроль 03</span>
+      <div class="ck-h">Прежде чем листать дальше</div>
+      <div class="ck-s">Рисунок шагов и написание · плюс вопрос про алфавит</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Ступени: слышать ноты как роли</h2><span class="count">часть 4 из 4</span></div>
+  <p class="sec-intro">
+    Здесь начинается слуховая половина курса. Вы научитесь слышать каждую ноту как её роль в тональности, начиная
+    с трёх самых устойчивых: 1, 3 и 5.
+  </p>
+  <div class="sec-body">
+    <p>
+      Пронумеруйте мажорную гамму от 1 до 7 — это её <strong>ступени</strong>. Одна и та же ступень ощущается одинаково
+      в любой тональности: 3-я ступень — это E в C мажоре и B в G мажоре, но звучит она как «3» в обоих. Слышать эту
+      роль называется <strong>функциональным</strong> слушанием — именно так музыку и воспринимают на самом деле.
+    </p>
+
+    <div class="applet" id="ap-dg">
+      <span class="tag">модель · живая</span>
+      <div class="ap-title">Что такое ступень — в любой тональности</div>
+      <div class="ap-sub">нота = тоника × 2<sup>полутоны/12</sup> · кнопка воспроизведения сначала задаёт тональность</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="dg-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Тональность</span><span class="cv" id="dg-k-v">C мажор</span></div>
+            <input type="range" id="dg-k" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Ступень</span><span class="cv" id="dg-d-v">3</span></div>
+            <input type="range" id="dg-d" min="1" max="7" step="1" value="3">
+            <div class="ch">Нажмите воспроизведение и спойте ноту, прежде чем что-либо читать.</div>
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="dg-sine">
+            <label for="dg-sine">Другой звук <em>(та же ступень, новый тембр — роль не должна меняться)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="dg-play" type="button">▶ Каденция, потом нота</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Нота</div><div class="rv" id="dg-ro-note">—</div></div>
+            <div class="ro"><div class="rl">Полутонов от 1</div><div class="rv" id="dg-ro-semi">—</div></div>
+            <div class="ro"><div class="rl">Частота</div><div class="rv" id="dg-ro-hz">—</div></div>
+            <div class="ro good"><div class="rl">Ощущается</div><div class="rv" id="dg-ro-fn">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="dg-note"></p>
+    </div>
+
+    <h4>Как устроено ежедневное упражнение</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Шаг</th><th>Что вы делаете</th><th>Зачем</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Слушаете каденцию</td><td>Она задаёт дом. У одинокой ноты ступени нет.</td></tr>
+        <tr><td>2</td><td><strong>Поёте ноту</strong>, прежде чем ответить</td><td>Слышать и воспроизводить высоту — разные навыки, так что тренируете оба.</td></tr>
+        <tr><td>3</td><td>Пропеваете по ступеням вниз (или вверх) до 1, считая</td><td>Число спетых шагов и называет ступень.</td></tr>
+        <tr><td>4</td><td>Отвечаете, потом проверяете</td><td>Догадка с последующей обратной связью — так и работает предтест.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card">
+      <div class="label">Что проверяет замер недели 1</div>
+      <p>
+        Двадцать нот после каденции в случайных тональностях, каждая — 1, 3 или 5. Запишите процент на странице
+        «Замеры». И засеките время, за которое назовёте 20 случайных позиций на 6-й и 5-й струнах. Это ваши исходные
+        цифры: неделя 4 задаёт те же вопросы, так что их можно будет сравнить.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="label">На гитаре · 2 минуты, перед контрольными вопросами</div>
+      <p style="margin-bottom:0">Нажмите <strong>Каденция, потом нота</strong>. Спойте ноту, пропойте вниз до 1, затем найдите ноту на 6-й или 5-й струне. Сделайте так для ступеней 1, 3 и 5 в двух разных тональностях.</p>
+    </div>
+
+    <div class="check" id="ck4"><span class="tag">контроль 04</span>
+      <div class="ck-h">Последние контрольные вопросы</div>
+      <div class="ck-s">Ступени · плюс вопросы из всей главы</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Тест главы</h2><span class="count">10 вопросов</span></div>
+  <p class="sec-intro">
+    Вперемешку, а не по темам: смешивание помогает различать похожее, хотя и кажется труднее.
+    Проходите в день 5, без подготовки и не перечитывая.
+  </p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">с оценкой</span>
+      <div class="ck-h">Вся неделя 1 вперемешку</div>
+      <div class="ck-s">без подсказок до сдачи</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>Что вычисляется, а что нет</h2></div>
+  <p class="sec-intro">
+    Каждое название ноты, лад и частота на этой странице вычисляются, а не берутся из таблицы. Честная граница:
+  </p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Модель</th><th>Действительно вычисляется</th><th>Допущения и упрощения</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Гриф</td>
+          <td>Нота на любой струне и ладу в стандартном строе; номер октавы; частота в 12-ступенном равномерно
+              темперированном строе; позиция октавной фигуры.</td>
+          <td>Стандартный строй (E A D G B E) при A4 = 440 Гц. Настоящая струна от нажима пальца немного завышает;
+              модель это не учитывает.</td>
+        </tr>
+        <tr>
+          <td>Пропись гаммы</td>
+          <td>Семь нот по рисунку Т Т П Т Т Т П; верное побуквенное написание; число знаков;
+              лады вдоль 6-й струны.</td>
+          <td>Только мажорная гамма. Минорные гаммы и лады — на неделях 9–12.</td>
+        </tr>
+        <tr>
+          <td>Слушатель ступеней</td>
+          <td>Нота ступени в любой тональности, её расстояние в полутонах и частота; аккорды каденции.</td>
+          <td>«Устойчивая» и «неустойчивая» — привычные учебные ярлыки для того, как ступени ощущаются в мажоре, модель
+              их не измеряет. Звуки — простые синтезированные волны, а не гитара.</td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <div class="card">
+      <div class="label">Как устроено повторение</div>
+      <p>
+        Вопрос, где вы ошиблись, возвращается в следующем же блоке контрольных вопросов; верно отвеченный — через два
+        блока; ответили верно дважды — он уходит в тест. Ответы сохраняются в базу данных приложения «Курс», так что
+        они следуют за вами между iPad и любым другим устройством, где открыт курс.
+      </p>
+      <p style="margin-bottom:0">
+        Ежедневные интервалы — работа Anki: кнопка ниже копирует всё, в чём вы ошиблись, в виде запроса.
+      </p>
+    </div>
+
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Скопировать ошибки как запрос</button>
+        <button class="btn ghost" id="btn-reset">Сбросить прогресс главы</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>

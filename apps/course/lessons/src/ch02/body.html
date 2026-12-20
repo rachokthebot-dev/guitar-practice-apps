@@ -1,0 +1,227 @@
+<!-- ============================ chunk 1 ============================ -->
+<section id="c1">
+  <div class="sec-head"><span class="idx">01</span><h2>Strings 4 and 3, and the B-string shift</h2><span class="count">chunk 1 of 4</span></div>
+  <p class="sec-intro">Two more strings of the map, and the one irregularity in standard tuning that every shape has to account for.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>String</th><th>0</th><th>2</th><th>3</th><th>4</th><th>5</th><th>7</th><th>9</th><th>10</th><th>12</th></tr></thead>
+      <tbody>
+        <tr><td><strong>4 (D)</strong></td><td>D</td><td>E</td><td>F</td><td>—</td><td>G</td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+        <tr><td><strong>3 (G)</strong></td><td>G</td><td>A</td><td>—</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">The tuning, in one line</div>
+      <p>
+        Every pair of neighbouring strings is a <strong>perfect 4th</strong> (5 frets) apart — except G to B, which is a
+        <strong>major 3rd</strong> (4 frets). That is why the 5th-fret tuning trick uses the 4th fret on the G string,
+        and why every shape that crosses from G to B moves up one fret.
+      </p>
+    </div>
+    <p>
+      The octave shape shows it already: from string 6 or 5 the octave is two strings over and two frets up; from
+      string 4 or 3 it is two strings over and <strong>three</strong> frets up, because it crosses the G–B pair.
+    </p>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">Play every natural note on string 4 from the open D to fret 12, naming each one <strong>before</strong> you play it. Then string 3. Then check three of them with the octave shape from strings 6 and 5.</p>
+    </div>
+    <div class="check" id="ck1"><span class="tag">checkpoint 01</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Strings 4 and 3 · answer from memory</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 2 ============================ -->
+<section id="c2">
+  <div class="sec-head"><span class="idx">02</span><h2>Intervals: distances with names</h2><span class="count">chunk 2 of 4</span></div>
+  <p class="sec-intro">An interval is the distance between two notes. Learn five of them as shapes this week; the rest follow the same logic.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Interval</th><th>Semitones</th><th>Letters up</th><th>Next-string shape</th></tr></thead>
+      <tbody>
+        <tr><td>minor 3rd (m3)</td><td>3</td><td>2 (C→E♭)</td><td>2 frets back</td></tr>
+        <tr><td>major 3rd (M3)</td><td>4</td><td>2 (C→E)</td><td>1 fret back</td></tr>
+        <tr><td>perfect 4th (P4)</td><td>5</td><td>3 (C→F)</td><td>same fret</td></tr>
+        <tr><td>perfect 5th (P5)</td><td>7</td><td>4 (C→G)</td><td>2 frets up</td></tr>
+        <tr><td>octave (P8)</td><td>12</td><td>same letter</td><td>two strings over, 2 frets up</td></tr>
+      </tbody>
+    </table></div>
+    <p>The shapes in the last column hold everywhere except across the G–B pair, where each moves one fret up.</p>
+
+    <div class="applet" id="ap-iv">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Where is the interval on the neck?</div>
+      <div class="ap-sub">upper fret = lower note + semitones − the next string’s open note</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="iv-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Lower note: string</span><span class="cv" id="iv-s-v">6</span></div>
+            <input type="range" id="iv-s" min="2" max="6" step="1" value="6">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Lower note: fret</span><span class="cv" id="iv-f-v">3</span></div>
+            <input type="range" id="iv-f" min="0" max="12" step="1" value="3">
+          </div>
+          <div class="ctrl">
+            <div class="cl"><span>Interval</span><span class="cv" id="iv-k-v">major 3rd</span></div>
+            <input type="range" id="iv-k" min="0" max="4" step="1" value="1">
+            <div class="ch">m3, M3, P4, P5, octave.</div>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="iv-play" type="button">▶ Play both notes</button></div>
+          <div class="ro-grid">
+            <div class="ro"><div class="rl">Lower</div><div class="rv" id="iv-ro-low">—</div></div>
+            <div class="ro"><div class="rl">Upper</div><div class="rv" id="iv-ro-up">—</div></div>
+            <div class="ro hero"><div class="rl">Shape</div><div class="rv" id="iv-ro-shape">—</div></div>
+            <div class="ro good"><div class="rl">Upper note at</div><div class="rv" id="iv-ro-pos">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="iv-note"></p>
+    </div>
+
+    <div class="card trap">
+      <div class="label">The mistake to avoid</div>
+      <p><strong>Spelling an interval by fret count alone.</strong> From G, four semitones up is B — never C♭ — because a 3rd is always two letters up. Count letters for the name, semitones for the size.</p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">From G on string 6 (fret 3), play each interval shape in the table on string 5, naming the upper note before you play it. Then from A on string 4 (fret 7) play its major 3rd, C♯, on string 3 at fret 6: <strong>the same one-fret-back shape</strong>. Finally cross the G–B pair: from C on string 3 (fret 5), the major 3rd E is on string 2 at fret 5 — one fret further up than everywhere else.</p>
+    </div>
+    <div class="check" id="ck2"><span class="tag">checkpoint 02</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Intervals as sizes, names and shapes</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 3 ============================ -->
+<section id="c3">
+  <div class="sec-head"><span class="idx">03</span><h2>Triads: two thirds stacked</h2><span class="count">chunk 3 of 4</span></div>
+  <p class="sec-intro">Almost every chord you will meet is built by stacking thirds. Start with the two you will hear most.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Triad</th><th>Bottom third</th><th>Top third</th><th>From the root</th><th>In C</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Major</strong></td><td>major 3rd (4)</td><td>minor 3rd (3)</td><td>1 – 3 – 5</td><td>C E G</td></tr>
+        <tr><td><strong>Minor</strong></td><td>minor 3rd (3)</td><td>major 3rd (4)</td><td>1 – ♭3 – 5</td><td>C E♭ G</td></tr>
+      </tbody>
+    </table></div>
+    <p>Both have the same perfect 5th (7 semitones) from root to top. The only difference is the 3rd: one semitone.</p>
+
+    <div class="applet" id="ap-tr">
+      <span class="tag">model · live</span>
+      <div class="ap-title">Build a major or minor triad</div>
+      <div class="ap-sub">root + 3rd + 5th, spelled every other letter · shape on strings 3-2-1</div>
+      <div class="ap-grid">
+        <div class="ap-fig" id="tr-fig"></div>
+        <div>
+          <div class="ctrl">
+            <div class="cl"><span>Root</span><span class="cv" id="tr-r-v">C</span></div>
+            <input type="range" id="tr-r" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="ctrl toggle">
+            <input type="checkbox" id="tr-min">
+            <label for="tr-min">Minor <em>(watch which single note moves)</em></label>
+          </div>
+          <div class="ctrl"><button class="btn ghost" id="tr-play" type="button">▶ Play it, one note then together</button></div>
+          <div class="ro-grid">
+            <div class="ro hero"><div class="rl">Notes</div><div class="rv" id="tr-ro-notes">—</div></div>
+            <div class="ro"><div class="rl">Thirds</div><div class="rv" id="tr-ro-stack">—</div></div>
+            <div class="ro good"><div class="rl">Frets G · B · E</div><div class="rv" id="tr-ro-frets">—</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="ap-note" id="tr-note"></p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">Play C major at frets 5 · 5 · 3 on strings 3-2-1, then lower the middle note one fret for C minor. Do the same from D (7 · 7 · 5) and A (2 · 2 · 0). <strong>Say “major” or “minor” before you strum.</strong></p>
+    </div>
+    <div class="check" id="ck3"><span class="tag">checkpoint 03</span>
+      <div class="ck-h">Before you scroll on</div>
+      <div class="ck-s">Triads · plus a callback to intervals</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ chunk 4 ============================ -->
+<section id="c4">
+  <div class="sec-head"><span class="idx">04</span><h2>Hearing 2 and 4, and hearing the 3rd</h2><span class="count">chunk 4 of 4</span></div>
+  <p class="sec-intro">This week’s ear work adds the first two tense degrees and the one note that makes a chord major or minor.</p>
+  <div class="sec-body">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Degree</th><th>Feels</th><th>Sing it home</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>home</td><td>—</td></tr>
+        <tr><td>2</td><td>tense, leans down</td><td>2 – 1</td></tr>
+        <tr><td>3</td><td>stable</td><td>3 – 2 – 1</td></tr>
+        <tr><td>4</td><td>tense, leans down to 3</td><td>4 – 3 – 2 – 1</td></tr>
+        <tr><td>5</td><td>stable</td><td>5 – 4 – 3 – 2 – 1</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card accent">
+      <div class="label">Major or minor: listen for the 3rd</div>
+      <p>
+        Sing the three notes of the chord from the bottom. If the middle note feels bright and settled, it is major; if
+        it feels darker, one semitone lower, it is minor. Major and minor are <em>not</em> happy and sad — a fast minor
+        song can sound fierce, a slow major one wistful — so listen to the 3rd itself, not the mood.
+      </p>
+    </div>
+    <div class="card">
+      <div class="label">On the guitar · 2 minutes, before the checkpoint</div>
+      <p style="margin-bottom:0">Strum G major at <strong>12 · 12 · 10</strong> on strings 3-2-1 and sing its three notes from the bottom. Then G minor at <strong>12 · 11 · 10</strong> and sing again — only the middle note moved. Then let ChordCraft’s Chords mode play five chords and say “major” or “minor” aloud before tapping.</p>
+    </div>
+    <div class="card">
+      <div class="label">What the Week 2 benchmark asks</div>
+      <p>Twenty notes after a cadence using degrees 1–5, and ten chords, major or minor. Log both on Sunday, plus fretboard naming on strings 6–3.</p>
+    </div>
+    <div class="check" id="ck4"><span class="tag">checkpoint 04</span>
+      <div class="ck-h">Last checkpoint</div>
+      <div class="ck-s">Degrees 1–5 and chord quality · plus callbacks</div>
+      <div class="ck-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ quiz ============================ -->
+<section id="quiz">
+  <div class="sec-head"><span class="idx">▸</span><h2>Chapter quiz</h2><span class="count">10 questions</span></div>
+  <p class="sec-intro">Shuffled across the week. Take it on Day 5, cold.</p>
+  <div class="sec-body">
+    <div class="check" id="bigquiz" style="border-color:var(--slate)">
+      <span class="tag" style="border-color:var(--slate);color:var(--slate)">graded</span>
+      <div class="ck-h">All of Week 2, shuffled</div>
+      <div class="ck-s">no feedback until you submit</div>
+      <div class="ck-body"></div>
+    </div>
+    <div class="result" id="qresult" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ ledger ============================ -->
+<section id="ledger">
+  <div class="sec-head"><span class="idx">✱</span><h2>What’s computed, and what isn’t</h2></div>
+  <p class="sec-intro">Every note, fret and spelling here is calculated from the tuning and the interval sizes.</p>
+  <div class="sec-body ledger">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Model</th><th>Genuinely computed</th><th>Assumed / simplified</th></tr></thead>
+      <tbody>
+        <tr><td>Interval shapes</td><td>The upper note’s fret from the tuning; its spelling by letter count; whether the shape crosses the G–B pair.</td><td>Five intervals only; standard tuning. The lower note is named from the sharps list.</td></tr>
+        <tr><td>Triad builder</td><td>The three notes spelled in thirds; the sizes of both thirds; the root-position shape on strings 3-2-1.</td><td>Major and minor only (diminished arrives in Week 3); one voicing per chord.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ck-foot" style="border:0;padding:0;margin-top:22px">
+      <div>
+        <button class="btn ghost" id="btn-export">Copy missed items as a prompt</button>
+        <button class="btn ghost" id="btn-reset">Reset chapter progress</button>
+      </div>
+      <span class="ck-score" id="export-note"></span>
+    </div>
+  </div>
+</section>

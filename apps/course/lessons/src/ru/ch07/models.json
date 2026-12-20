@@ -1,0 +1,78 @@
+[
+ [
+  "'ii7 – V7 – Imaj7 IN ' + m.key + ' · GUIDE TONES'",
+  "'ii7 – V7 – Imaj7 В ' + m.key + ' · НАПРАВЛЯЮЩИЕ ТОНЫ'"
+ ],
+ [
+  "[m.lineA, ['7th', '3rd', '7th'], '#B07A1E', 92], [m.lineB, ['3rd', '7th', '3rd'], '#3D6FA5', 146]",
+  "[m.lineA, ['септима', 'терция', 'септима'], '#B07A1E', 92], [m.lineB, ['терция', 'септима', 'терция'], '#3D6FA5', 146]"
+ ],
+ [
+  "same ? 'stays' : 'half step'",
+  "same ? 'держится' : 'полутон'"
+ ],
+ [
+  "el('gt-k-v').textContent = m.key + ' major';",
+  "el('gt-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "el('gt-ro-total').textContent = m.total + ' semitones';",
+  "el('gt-ro-total').textContent = m.total + ' ' + ruN(m.total, 'полутон', 'полутона', 'полутонов');"
+ ],
+ [
+  "'Across the whole ii – V – I the two guide-tone lines move only <strong>' + m.total + ' semitones in total</strong>: each step is a half step down or no move at all. ' +\n      'The 3rds and 7ths are what make each chord’s quality, so playing just these two notes per chord already outlines the progression — that is what “voice leading” means.'",
+  "'За всю ii – V – I две линии направляющих тонов сдвигаются всего на <strong>' + m.total + ' ' + ruN(m.total, 'полутон', 'полутона', 'полутонов') + ' в сумме</strong>: каждый шаг — полутон вниз или вообще без движения. ' +\n      'Терции и септимы задают тип каждого аккорда, поэтому уже две эти ноты на аккорд обрисовывают гармонию — это и называется голосоведением.'"
+ ],
+ [
+  "'Spell ii7, V7 and Imaj7 from the key.'",
+  "'Пропишите ii7, V7 и Imaj7 тональности.'"
+ ],
+ [
+  "'Follow the 7th of ii: it becomes the 3rd of V a half step lower, then holds as the 7th of I.'",
+  "'Следите за септимой ii: она становится терцией V на полутон ниже, потом держится как септима I.'"
+ ],
+ [
+  "'Follow the 3rd of ii: it holds as the 7th of V, then falls a half step to the 3rd of I.'",
+  "'Следите за терцией ii: она держится как септима V, потом опускается на полутон к терции I.'"
+ ],
+ [
+  "'Add up every move.'",
+  "'Сложите все ходы.'"
+ ],
+ [
+  "return m.total + ' semitones';",
+  "return m.total + ' ' + ruN(m.total, 'полутон', 'полутона', 'полутонов');"
+ ],
+ [
+  "m.key + ' MAJOR PENTATONIC OVER ' + m.c.name",
+  "'МАЖОРНАЯ ПЕНТАТОНИКА ' + m.key + ' НАД ' + m.c.name"
+ ],
+ [
+  "'chord tone — a safe place to land'",
+  "'звук аккорда — надёжное место для приземления'"
+ ],
+ [
+  "el('pt-k-v').textContent = m.key + ' major';",
+  "el('pt-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "m.targets.length + ' of 5';",
+  "m.targets.length + ' из 5';"
+ ],
+ [
+  "'Over <strong>' + m.c.name + '</strong>, ' + m.targets.length + ' of the five pentatonic notes are chord tones: ' + m.targets.join(', ') + '. ' +\n      'The pentatonic has no 4th or 7th degree, so it never clashes badly — but it only <em>follows</em> the changes if you aim phrases at these notes as each chord arrives.'",
+  "'Над <strong>' + m.c.name + '</strong> звуками аккорда оказываются ' + m.targets.length + ' из пяти нот пентатоники: ' + m.targets.join(', ') + '. ' +\n      'В пентатонике нет 4-й и 7-й ступеней, поэтому она никогда сильно не конфликтует, — но <em>следует</em> за гармонией, только если вы направляете фразы на эти ноты, когда приходит каждый аккорд.'"
+ ],
+ [
+  "'The major pentatonic is degrees 1, 2, 3, 5 and 6 of the key.'",
+  "'Мажорная пентатоника — это ступени 1, 2, 3, 5 и 6 тональности.'"
+ ],
+ [
+  "'Spell the chord you are over.'",
+  "'Пропишите аккорд, над которым играете.'"
+ ],
+ [
+  "'The notes in both are your targets for that chord.'",
+  "'Ноты, которые есть и там и там, — ваши цели для этого аккорда.'"
+ ]
+]

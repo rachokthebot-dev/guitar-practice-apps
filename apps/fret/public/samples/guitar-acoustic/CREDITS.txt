@@ -1,0 +1,5 @@
+Acoustic guitar samples (D2–D5, every semitone) from tonejs-instruments by
+Nicholas Brosowsky — https://github.com/nbrosowsky/tonejs-instruments
+Licensed under Creative Commons Attribution 3.0:
+https://creativecommons.org/licenses/by/3.0/
+Unmodified. Each file was checked to be the pitch its name says (within 15 cents).

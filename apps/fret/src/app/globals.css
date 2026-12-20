@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../../../../packages/ui/src/theme.css";
+
+@source "../../../../packages/ui/src";
+@source "../../../../packages/shared/src";
+
+/* a phone on its side: wide and short */
+@custom-variant land (@media (orientation: landscape) and (max-height: 500px));
+
+/*
+ * The music-apps house style (elayadesign/ai-design-skills, as in Shreddy):
+ * the shared theme's colours, Geist, nothing under 12px, pressed states,
+ * and controls in a floating bar at the bottom.
+ */
+:root {
+  --ok: #157f45;
+  --miss: #c8371d;
+  --line-2: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* heatmap: one hue, stronger as the typical answer gets slower (dataviz: sequential = one hue) */
+  --heat-1: #fbe3d3; --heat-1-ink: #5a2a14;
+  --heat-2: #f3ad86; --heat-2-ink: #4a200d;
+  --heat-3: #de6c3c; --heat-3-ink: #ffffff;
+  --heat-4: #a63c16; --heat-4-ink: #ffffff;
+}
+.dark {
+  --ok: #2f9e5f;
+  --miss: #e0533a;
+  /* on a dark page stronger means brighter, so the ramp runs the other way: slow positions catch the eye, not fast ones */
+  --heat-1: #4a2b1c; --heat-1-ink: #f6d3bf;
+  --heat-2: #8c4322; --heat-2-ink: #ffffff;
+  --heat-3: #d9652f; --heat-3-ink: #2a1005;
+  --heat-4: #ffb089; --heat-4-ink: #3a1505;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+/* a card surface: dark mode reads by tone, light mode by a hairline */
+.sheet {
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+/* pill chip: hairline ring off, solid ink on */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  font-weight: 600;
+  font-size: 14.5px;
+  transition: box-shadow 0.2s, background 0.2s, transform 0.15s var(--ease-out);
+  user-select: none;
+}
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.press { transition: transform 0.16s var(--ease-out); }
+.press:active:not(:disabled) { transform: scale(0.965); }
+
+/* Chart roles (dataviz reference palette, slot 1), light and dark. */
+.viz {
+  --viz-surface: var(--card);
+  --viz-series-1: #2a78d6;
+  --viz-grid: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --viz-text-1: var(--foreground);
+  --viz-text-2: var(--muted-foreground);
+  --viz-tip: var(--foreground);
+  --viz-tip-text: var(--background);
+}
+.dark .viz {
+  --viz-series-1: #3987e5;
+}
+
+/* a wrong answer nudges the neck sideways */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0s !important; }
+}

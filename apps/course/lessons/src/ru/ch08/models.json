@@ -1,0 +1,62 @@
+[
+ [
+  "name: 'Ode to Joy (Beethoven)'",
+  "name: '«Ода к радости» (Бетховен)'"
+ ],
+ [
+  "name: 'Twinkle, Twinkle'",
+  "name: '«Маленькая звёздочка»'"
+ ],
+ [
+  "name: 'Mary Had a Little Lamb'",
+  "name: '«У Мэри был барашек»'"
+ ],
+ [
+  "name: 'Frère Jacques'",
+  "name: '«Братец Якоб»'"
+ ],
+ [
+  "m.t.name.toUpperCase() + ' IN ' + m.key",
+  "m.t.name.toUpperCase() + ' В ' + m.key"
+ ],
+ [
+  "'clay line = a skip'",
+  "'терракотовая линия = скачок'"
+ ],
+ [
+  "el('ml-k-v').textContent = m.key + ' major';",
+  "el('ml-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "m.steps + ' steps · ' + m.skips + ' skips · ' + m.repeats + ' repeats'",
+  "m.steps + ' ' + ruN(m.steps, 'шаг', 'шага', 'шагов') + ' · ' + m.skips + ' ' + ruN(m.skips, 'скачок', 'скачка', 'скачков') + ' · ' + m.repeats + ' ' + ruN(m.repeats, 'повтор', 'повтора', 'повторов')"
+ ],
+ [
+  "'<strong>' + m.t.name + '</strong> starts on degree ' + m.t.deg[0] + ' and moves by step ' + m.steps + ' times out of ' + moves +\n      ', skips ' + m.skips + ' time' + (m.skips === 1 ? '' : 's') + ', and repeats ' + m.repeats + '. Melodies are mostly steps and repeats: once you know the first degree, following the contour gets you most of the way.'",
+  "'<strong>' + m.t.name + '</strong> начинается с ' + m.t.deg[0] + '-й ступени; из ' + moves + ' ходов шагов — ' + m.steps +\n      ', скачков — ' + m.skips + ', повторов — ' + m.repeats + '. Мелодии — это в основном шаги и повторы: зная первую ступень, большую часть пути проходите, просто следуя контуру.'"
+ ],
+ [
+  "'Find the first note’s degree against the cadence.'",
+  "'Найдите ступень первой ноты относительно каденции.'"
+ ],
+ [
+  "return 'degree ' + m.t.deg[0];",
+  "return m.t.deg[0] + '-я ступень';"
+ ],
+ [
+  "'Follow the contour: up, down or repeat, step or skip.'",
+  "'Следуйте контуру: вверх, вниз или повтор, шаг или скачок.'"
+ ],
+ [
+  "return m.steps + ' steps, ' + m.skips + ' skips';",
+  "return 'шагов: ' + m.steps + ', скачков: ' + m.skips;"
+ ],
+ [
+  "'Write the degrees.'",
+  "'Запишите ступени.'"
+ ],
+ [
+  "'Turn them into note names in the key — and play them to check.'",
+  "'Превратите их в названия нот тональности — и сыграйте для проверки.'"
+ ]
+]

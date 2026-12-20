@@ -1,0 +1,82 @@
+[
+ [
+  "'V7/' + m.tg.label + ' IN ' + m.key + ' MAJOR'",
+  "'V7/' + m.tg.label + ' В ' + m.key + ' МАЖОРЕ'"
+ ],
+ [
+  "m.lead + ' (3rd of ' + m.sd.name + ') → ' + m.target.root + ' (root of ' + m.target.name + '): ' + (m.leadStep === 1 ? 'a half step up' : m.leadStep + ' semitones')",
+  "m.lead + ' (терция ' + m.sd.name + ') → ' + m.target.root + ' (осн. тон ' + m.target.name + '): ' + (m.leadStep === 1 ? 'полутон вверх' : m.leadStep + ' ' + ruN(m.leadStep, 'полутон', 'полутона', 'полутонов'))"
+ ],
+ [
+  "'Clay = outside ' + m.key + ' major.'",
+  "'Терракота = вне ' + m.key + ' мажора.'"
+ ],
+ [
+  "el('sd-k-v').textContent = m.key + ' major';",
+  "el('sd-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "el('sd-ro-out').textContent = m.outside.join(' ') || 'none';",
+  "el('sd-ro-out').textContent = m.outside.join(' ') || 'нет';"
+ ],
+ [
+  "'<strong>' + m.sd.name + '</strong> is the V7 of ' + m.target.name + ': it treats ' + m.target.name + ' as a temporary home. Its 3rd, ' + m.lead + ', is a half step under ' + m.target.root +\n      ' — a borrowed leading tone — which is why it pulls so hard. ' + (m.outside.length ? 'The outside note' + (m.outside.length > 1 ? 's ' : ' ') + m.outside.join(' and ') + (m.outside.length > 1 ? ' are' : ' is') + ' the giveaway by ear.' : '')",
+  "'<strong>' + m.sd.name + '</strong> — это V7 к ' + m.target.name + ': он делает ' + m.target.name + ' временным домом. Его терция, ' + m.lead + ', на полутон ниже ' + m.target.root +\n      ' — заимствованный вводный тон, — поэтому он так сильно тянет. ' + (m.outside.length ? (m.outside.length > 1 ? 'Внетональные ноты ' : 'Внетональная нота ') + m.outside.join(' и ') + ' выдаёт его на слух.' : '')"
+ ],
+ [
+  "'Pick a chord of the key to aim at.'",
+  "'Выберите аккорд тональности, к которому вести.'"
+ ],
+ [
+  "'Build a dominant 7th a perfect 5th above its root — the V7 of that chord.'",
+  "'Постройте доминантсептаккорд на чистую квинту выше его основного тона — V7 к этому аккорду.'"
+ ],
+ [
+  "'Spell it.'",
+  "'Пропишите его.'"
+ ],
+ [
+  "'The note(s) not in the key are what you hear as the surprise.'",
+  "'Ноты вне тональности и звучат как неожиданность.'"
+ ],
+ [
+  "return m.outside.join(' ') || 'none';",
+  "return m.outside.join(' ') || 'нет';"
+ ],
+ [
+  "name: 'Pentatonic climb'",
+  "name: 'Подъём по пентатонике'"
+ ],
+ [
+  "name: 'Land on the 3rd'",
+  "name: 'Приземление на терцию'"
+ ],
+ [
+  "name: 'Blue-note slide'",
+  "name: 'Блюзовое скольжение'"
+ ],
+ [
+  "m.lick.name.toUpperCase() + ' IN ' + m.key + ' · FRETS ' + m.lo + '–' + m.hi",
+  "m.lick.name.toUpperCase() + ' В ' + m.key + ' · ЛАДЫ ' + m.lo + '–' + m.hi"
+ ],
+ [
+  "el('lk-k-v').textContent = m.key + ' major';",
+  "el('lk-k-v').textContent = m.key + ' мажор';"
+ ],
+ [
+  "'Learned as degrees (' + m.lick.deg + '), the lick moves to any key: in ' + m.key + ' it is ' + m.notes.join(' ') + ', inside frets ' + m.lo + '–' + m.hi + '. Same shape, new root on string 6 — that is what “learn it in three keys” trains.'",
+  "'Выученный ступенями (' + m.lick.deg + '), лик переносится в любую тональность: в ' + m.key + ' это ' + m.notes.join(' ') + ' на ладах ' + m.lo + '–' + m.hi + '. Та же фигура, новый основной тон на 6-й струне — именно это и тренирует «выучить в трёх тональностях».'"
+ ],
+ [
+  "'Store the lick as degrees, not frets.'",
+  "'Храните лик как ступени, а не лады.'"
+ ],
+ [
+  "'Spell it in the new key.'",
+  "'Пропишите его в новой тональности.'"
+ ],
+ [
+  "'Find each note inside one position around the key’s root on string 6 (string:fret).'",
+  "'Найдите каждую ноту в одной позиции вокруг основного тона тональности на 6-й струне (струна:лад).'"
+ ]
+]

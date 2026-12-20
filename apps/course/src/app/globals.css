@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../../../../packages/ui/src/theme.css";
+
+@source "../../../../packages/ui/src";
+@source "../../../../packages/shared/src";
+
+/* Chart roles (dataviz reference palette, slot 1), light and dark. */
+.viz {
+  --viz-surface: var(--card);
+  --viz-series-1: #2a78d6;
+  --viz-grid: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --viz-text-1: var(--foreground);
+  --viz-text-2: var(--muted-foreground);
+  --viz-tip: var(--foreground);
+  --viz-tip-text: var(--background);
+}
+.dark .viz {
+  --viz-series-1: #3987e5;
+}

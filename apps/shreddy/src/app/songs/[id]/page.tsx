@@ -38,6 +38,8 @@ import { WaveformBar } from "@/components/WaveformBar";
 import { SectionStrip } from "@/components/SectionStrip";
 import { MetronomePanel } from "@/components/MetronomePanel";
 import { NotesPanel } from "@/components/NotesPanel";
+import { ChordsPanel } from "@/components/ChordsPanel";
+import { buildChordChart, type ChordSegment } from "@/lib/chord-chart";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SilentToggle } from "@/components/SilentToggle";
 import { CueOverlay } from "@/components/CueOverlay";
@@ -77,6 +79,9 @@ interface Song {
   genre: string;
   year: string;
   timeSignature: number;
+  downbeats: string | null;
+  chords: string | null;
+  chordsState: string;
   sections: Section[];
 }
 
@@ -658,6 +663,18 @@ export default function PracticePage({
     }, 10000);
     return () => clearInterval(interval);
   }, [playing, id]);
+
+  // Chord chart, rebuilt from the current sections so it follows section edits.
+  const chordChart = useMemo(() => {
+    if (!song?.downbeats || !song.chords) return null;
+    try {
+      const downbeats: number[] = JSON.parse(song.downbeats);
+      const chords: ChordSegment[] = JSON.parse(song.chords);
+      return buildChordChart(downbeats, chords, song.sections, song.timeSignature || 4);
+    } catch {
+      return null;
+    }
+  }, [song?.downbeats, song?.chords, song?.sections, song?.timeSignature]);
 
   const loopRange = useMemo(() => {
     if (selectedSectionIds.length === 0 || !song) return null;
@@ -1301,7 +1318,7 @@ export default function PracticePage({
             Floats at the bottom of the screen, where thumbs are when the
             iPad sits on a stand. Wraps to two rows on a phone. */}
         <div className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 w-max max-w-[calc(100%-1.5rem)]">
-          <div className="flex flex-wrap items-center justify-center gap-1 p-2 rounded-[2rem] bg-card/80 backdrop-blur-2xl backdrop-saturate-150 border border-foreground/10 shadow-2xl shadow-black/30">
+          <div className="relative flex flex-wrap items-center justify-center gap-1 p-2 rounded-[2rem] glass">
             <TempoSelect
               value={tempo}
               values={TEMPO_VALUES}
@@ -1478,6 +1495,18 @@ export default function PracticePage({
         onDeleteSection={deleteSection}
         onAddSection={openNewSection}
       />
+      </ErrorBoundary>
+
+      {/* === CHORD CHART === */}
+      <ErrorBoundary>
+        <ChordsPanel
+          chart={chordChart}
+          state={song.chordsState}
+          semitones={pitch}
+          currentTime={currentTime}
+          onSeek={seek}
+          onLoopBar={setLoop}
+        />
       </ErrorBoundary>
 
       {/* === COMPACT BOTTOM: Metronome + Notes === */}

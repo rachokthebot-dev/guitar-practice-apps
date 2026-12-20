@@ -1,0 +1,53 @@
+{
+ "id": "ch10",
+ "file": "ch10-lydian-phrygian-borrowed.html",
+ "title": "Week 10 — Lydian, Phrygian and borrowed chords",
+ "desc": "Lydian's raised 4, Phrygian's lowered 2, chords borrowed from the parallel minor (♭III, iv, ♭VI, ♭VII), and hearing them.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Week 10",
+ "h1": "A raised 4, a lowered 2, a <em>borrowed</em> shadow",
+ "intro": "Two more mode colours — the floating Lydian 4 and the dark Phrygian 2 — and the chords a major song borrows from its minor twin, which account for a lot of what makes pop and rock harmony interesting.",
+ "stats": "4 chunks · 2 live models · 4 checkpoints · 10-question quiz",
+ "herotag": "borrowed chords",
+ "herosub": "a minor shadow over a major key",
+ "next": "Next: <strong>Week 11 — Secondary dominants and lick vocabulary</strong>",
+ "toc": [
+  [
+   "c1",
+   "Lydian",
+   "01"
+  ],
+  [
+   "c2",
+   "Phrygian",
+   "02"
+  ],
+  [
+   "c3",
+   "Borrowed chords",
+   "03"
+  ],
+  [
+   "c4",
+   "Hearing them",
+   "04"
+  ],
+  [
+   "quiz",
+   "Chapter quiz",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 160\" role=\"img\" aria-label=\"Borrowed chords in C major: E flat, F minor, A flat and B flat, with the notes not in C major marked\"><text x=\"8\" y=\"16\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">C MAJOR BORROWS FROM C MINOR</text><text x=\"8\" y=\"43\" font-family=\"ui-serif,Georgia,serif\" font-size=\"12\" fill=\"#3D3D3A\">♭III</text><rect x=\"52\" y=\"28\" width=\"50\" height=\"22\" rx=\"5\" fill=\"#D97757\"/><text x=\"77\" y=\"43\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">E♭</text><rect x=\"116\" y=\"28\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"133\" y=\"43\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">E♭</text><rect x=\"156\" y=\"28\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#F0EEE6\"/><text x=\"173\" y=\"43\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#3D3D3A\">G</text><rect x=\"196\" y=\"28\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"213\" y=\"43\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">B♭</text><text x=\"8\" y=\"73\" font-family=\"ui-serif,Georgia,serif\" font-size=\"12\" fill=\"#3D3D3A\">iv</text><rect x=\"52\" y=\"58\" width=\"50\" height=\"22\" rx=\"5\" fill=\"#D97757\"/><text x=\"77\" y=\"73\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">Fm</text><rect x=\"116\" y=\"58\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#F0EEE6\"/><text x=\"133\" y=\"73\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#3D3D3A\">F</text><rect x=\"156\" y=\"58\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"173\" y=\"73\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">A♭</text><rect x=\"196\" y=\"58\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#F0EEE6\"/><text x=\"213\" y=\"73\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#3D3D3A\">C</text><text x=\"8\" y=\"103\" font-family=\"ui-serif,Georgia,serif\" font-size=\"12\" fill=\"#3D3D3A\">♭VI</text><rect x=\"52\" y=\"88\" width=\"50\" height=\"22\" rx=\"5\" fill=\"#D97757\"/><text x=\"77\" y=\"103\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">A♭</text><rect x=\"116\" y=\"88\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"133\" y=\"103\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">A♭</text><rect x=\"156\" y=\"88\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#F0EEE6\"/><text x=\"173\" y=\"103\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#3D3D3A\">C</text><rect x=\"196\" y=\"88\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"213\" y=\"103\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">E♭</text><text x=\"8\" y=\"133\" font-family=\"ui-serif,Georgia,serif\" font-size=\"12\" fill=\"#3D3D3A\">♭VII</text><rect x=\"52\" y=\"118\" width=\"50\" height=\"22\" rx=\"5\" fill=\"#D97757\"/><text x=\"77\" y=\"133\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"10\" fill=\"#fff\">B♭</text><rect x=\"116\" y=\"118\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#B85C3E\"/><text x=\"133\" y=\"133\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#fff\">B♭</text><rect x=\"156\" y=\"118\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#F0EEE6\"/><text x=\"173\" y=\"133\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#3D3D3A\">D</text><rect x=\"196\" y=\"118\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#F0EEE6\"/><text x=\"213\" y=\"133\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"9.5\" fill=\"#3D3D3A\">F</text><text x=\"8\" y=\"152\" font-family=\"ui-monospace,monospace\" font-size=\"8\" fill=\"#87867F\">dark notes: not in C major</text></svg>"
+}

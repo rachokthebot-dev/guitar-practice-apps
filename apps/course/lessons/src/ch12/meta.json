@@ -1,0 +1,53 @@
+{
+ "id": "ch12",
+ "file": "ch12-improvising-final.html",
+ "title": "Week 12 — Improvising on the changes, and the final exam",
+ "desc": "Target lines of 3rds and 7ths, approach notes and enclosures, phrasing with rhythm and space, the final exam, and how to keep going after the course.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Week 12",
+ "h1": "Land on the <em>changes</em>",
+ "intro": "Everything comes together: a target line that follows the chords, approach notes that make arrivals sing, phrasing that turns notes into ideas — then the final exam, and a plan to keep growing.",
+ "stats": "4 chunks · 2 live models · 4 checkpoints · 10-question final quiz",
+ "herotag": "the course",
+ "herosub": "three phases, three exams",
+ "next": "Course complete. <strong>Keep the reviews going.</strong>",
+ "toc": [
+  [
+   "c1",
+   "Target lines",
+   "01"
+  ],
+  [
+   "c2",
+   "Approach notes",
+   "02"
+  ],
+  [
+   "c3",
+   "Phrasing",
+   "03"
+  ],
+  [
+   "c4",
+   "Final exam",
+   "04"
+  ],
+  [
+   "quiz",
+   "Final quiz",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 162\" role=\"img\" aria-label=\"The twelve weeks of the course in three phases: foundations, harmony and function, colour and vocabulary\"><text x=\"8\" y=\"16\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">TWELVE WEEKS</text><rect x=\"10.0\" y=\"112\" width=\"18\" height=\"20\" rx=\"3\" fill=\"#E3DACC\"/><text x=\"19.0\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">1</text><rect x=\"32.5\" y=\"105\" width=\"18\" height=\"27\" rx=\"3\" fill=\"#E3DACC\"/><text x=\"41.5\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">2</text><rect x=\"55.0\" y=\"98\" width=\"18\" height=\"34\" rx=\"3\" fill=\"#E3DACC\"/><text x=\"64.0\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">3</text><rect x=\"77.5\" y=\"91\" width=\"18\" height=\"41\" rx=\"3\" fill=\"#E3DACC\"/><text x=\"86.5\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">4</text><rect x=\"100.0\" y=\"84\" width=\"18\" height=\"48\" rx=\"3\" fill=\"#D97757\"/><text x=\"109.0\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">5</text><rect x=\"122.5\" y=\"77\" width=\"18\" height=\"55\" rx=\"3\" fill=\"#D97757\"/><text x=\"131.5\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">6</text><rect x=\"145.0\" y=\"70\" width=\"18\" height=\"62\" rx=\"3\" fill=\"#D97757\"/><text x=\"154.0\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">7</text><rect x=\"167.5\" y=\"63\" width=\"18\" height=\"69\" rx=\"3\" fill=\"#D97757\"/><text x=\"176.5\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">8</text><rect x=\"190.0\" y=\"56\" width=\"18\" height=\"76\" rx=\"3\" fill=\"#B85C3E\"/><text x=\"199.0\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">9</text><rect x=\"212.5\" y=\"49\" width=\"18\" height=\"83\" rx=\"3\" fill=\"#B85C3E\"/><text x=\"221.5\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">10</text><rect x=\"235.0\" y=\"42\" width=\"18\" height=\"90\" rx=\"3\" fill=\"#B85C3E\"/><text x=\"244.0\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">11</text><rect x=\"257.5\" y=\"35\" width=\"18\" height=\"97\" rx=\"3\" fill=\"#B85C3E\"/><text x=\"266.5\" y=\"146\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">12</text><rect x=\"10\" y=\"24\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#E3DACC\"/><text x=\"22\" y=\"32\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">Foundations</text><rect x=\"102\" y=\"24\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#D97757\"/><text x=\"114\" y=\"32\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">Harmony & function</text><rect x=\"194\" y=\"24\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#B85C3E\"/><text x=\"206\" y=\"32\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#3D3D3A\">Colour & vocabulary</text><text x=\"280\" y=\"158\" text-anchor=\"end\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#87867F\">exams after weeks 4, 8, 12</text></svg>"
+}

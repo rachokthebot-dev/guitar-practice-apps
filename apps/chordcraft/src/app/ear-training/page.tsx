@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { PlayIcon, SkipForwardIcon, MusicNotesIcon, CaretUpIcon, CaretDownIcon, SpeakerHighIcon } from "@phosphor-icons/react";
+import { PlayIcon, SkipForwardIcon, MusicNotesIcon, CaretUpIcon, CaretDownIcon, SpeakerHighIcon, NumberCircleOneIcon, PianoKeysIcon, WaveSineIcon, CircleHalfIcon, GuitarIcon } from "@phosphor-icons/react";
 import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/shell";
 import { progressions, type Progression } from "@/lib/progressions";
 import { getProgressionInKey, ALL_KEYS, type Chord } from "@/lib/music-theory";
+import { BandMode } from "@/components/band-mode";
 import { playProgressionOnce, playChord, ensureAudioContext, stopPlayback } from "@/lib/audio-engine";
 import { getProgressionInKey as getRootChord } from "@/lib/music-theory";
 import {
@@ -18,10 +19,14 @@ import {
   playInterval,
   generateIntervalOptions,
 } from "@/lib/intervals";
+import { DegreeMode, parseDegreeParams, type DegreeSettings } from "@/components/degree-mode";
+import { QualityMode, parseQualityParams, type QualitySettings } from "@/components/quality-mode";
+import { MelodyMode, parseMelodyParams, type MelodySettings } from "@/components/melody-mode";
+import { ModeMode, parseModeParams, type ModeSettings } from "@/components/mode-mode";
 
 // ---------- Types ----------
 
-type Mode = "progression" | "interval";
+type Mode = "progression" | "interval" | "degrees" | "quality" | "melody" | "modes" | "band";
 type ProgressionDifficulty = "easy" | "medium" | "hard";
 
 interface ProgressionQuestion {
@@ -114,6 +119,29 @@ export default function EarTrainingPage() {
   const [intAnswer, setIntAnswer] = useState<number | null>(null); // semitones of chosen answer
   const [intScore, setIntScore] = useState({ correct: 0, total: 0 });
   const [intStreak, setIntStreak] = useState(0);
+
+  // Degree mode settings (seeded from the URL, e.g. ?mode=degrees&set=1,3,5&keys=C,G&timbre=vary)
+  const [degreeSettings, setDegreeSettings] = useState<DegreeSettings | null>(null);
+  const [qualitySettings, setQualitySettings] = useState<QualitySettings | null>(null);
+  const [melodySettings, setMelodySettings] = useState<MelodySettings | null>(null);
+  const [modeSettings, setModeSettings] = useState<ModeSettings | null>(null);
+
+  // Deep links from the Course app: ?mode=progression|interval|degrees&level=easy|medium|hard
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get("mode");
+    const level = q.get("level");
+    const isLevel = (l: string | null): l is "easy" | "medium" | "hard" => l === "easy" || l === "medium" || l === "hard";
+    if (m === "progression" || m === "interval" || m === "degrees" || m === "quality" || m === "melody" || m === "modes" || m === "band") setMode(m);
+    if (isLevel(level)) {
+      if (m === "interval") setIntDifficulty(level);
+      else setProgDifficulty(level);
+    }
+    setDegreeSettings(parseDegreeParams(q));
+    setQualitySettings(parseQualityParams(q));
+    setMelodySettings(parseMelodyParams(q));
+    setModeSettings(parseModeParams(q));
+  }, []);
 
   // Difficulty suggestion
   const [suggestion, setSuggestion] = useState<string | null>(null);
@@ -291,11 +319,16 @@ export default function EarTrainingPage() {
           </div>
 
           {/* Mode tabs */}
-          <div className="grid grid-cols-2 p-1 mb-6 rounded-2xl bg-muted">
+          <div className="grid grid-cols-4 xl:grid-cols-7 p-1 mb-6 rounded-2xl bg-muted">
             {(
               [
+                ["degrees", "Degrees", NumberCircleOneIcon],
+                ["quality", "Chords", PianoKeysIcon],
+                ["melody", "Melody", WaveSineIcon],
+                ["modes", "Modes", CircleHalfIcon],
                 ["progression", "Progressions", MusicNotesIcon],
                 ["interval", "Intervals", SpeakerHighIcon],
+                ["band", "Band", GuitarIcon],
               ] as const
             ).map(([m, label, Icon]) => (
               <button
@@ -318,7 +351,17 @@ export default function EarTrainingPage() {
             </div>
           )}
 
-          {mode === "progression" ? (
+          {mode === "degrees" ? (
+            degreeSettings && <DegreeMode initial={degreeSettings} />
+          ) : mode === "quality" ? (
+            qualitySettings && <QualityMode initial={qualitySettings} />
+          ) : mode === "melody" ? (
+            melodySettings && <MelodyMode initial={melodySettings} />
+          ) : mode === "modes" ? (
+            modeSettings && <ModeMode initial={modeSettings} />
+          ) : mode === "band" ? (
+            <BandMode />
+          ) : mode === "progression" ? (
             <ProgressionMode
               question={progQuestion}
               answer={progAnswer}

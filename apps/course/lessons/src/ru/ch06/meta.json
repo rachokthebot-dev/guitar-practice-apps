@@ -1,0 +1,53 @@
+{
+ "id": "ch06",
+ "file": "ch06-seventh-chords.html",
+ "title": "Неделя 06 — Септаккорды",
+ "desc": "maj7, 7, m7 и m7♭5: как они строятся, две переносимые аппликатуры, септаккорды тональности и как различать их на слух.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Неделя 06",
+ "h1": "Ещё одна терция — <em>новая</em> краска",
+ "intro": "Септаккорд — это трезвучие с ещё одной терцией сверху. Четыре типа, две аппликатуры, которые играют их все в любой тональности, семь септаккордов тональности и как услышать, какой из них звучит.",
+ "stats": "4 части · 3 живые модели · 4 блока контрольных вопросов · тест из 10 вопросов",
+ "herotag": "септаккорды",
+ "herosub": "трезвучие плюс терция",
+ "next": "Дальше: <strong>Неделя 07 — ii–V–I и звуки аккорда</strong>",
+ "toc": [
+  [
+   "c1",
+   "Четыре септаккорда",
+   "01"
+  ],
+  [
+   "c2",
+   "Две аппликатуры",
+   "02"
+  ],
+  [
+   "c3",
+   "Септаккорды тональности",
+   "03"
+  ],
+  [
+   "c4",
+   "Слышим их",
+   "04"
+  ],
+  [
+   "quiz",
+   "Тест главы",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 162\" role=\"img\" aria-label=\"Cmaj7, C7, Cm7 и Cm7♭5 в виде столбиков нот; высота — полутоны над C\"><text x=\"10\" y=\"16\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">ЧЕТЫРЕ СЕПТАККОРДА ОТ C · ВЫСОТА = ПОЛУТОНЫ</text><line x1=\"10\" y1=\"38.0\" x2=\"282\" y2=\"38.0\" stroke=\"#D1CFC5\" stroke-dasharray=\"3 3\"/><text x=\"282\" y=\"35.0\" text-anchor=\"end\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#87867F\">октава</text><rect x=\"16\" y=\"133.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B85C3E\"/><text x=\"42\" y=\"143.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">C</text><rect x=\"16\" y=\"99.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#3D6FA5\"/><text x=\"42\" y=\"109.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">E</text><rect x=\"16\" y=\"73.5\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#788C5D\"/><text x=\"42\" y=\"84.0\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">G</text><rect x=\"16\" y=\"39.5\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B07A1E\"/><text x=\"42\" y=\"50.0\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">B</text><text x=\"42\" y=\"156\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"11\" fill=\"#3D3D3A\">Cmaj7</text><rect x=\"84\" y=\"133.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B85C3E\"/><text x=\"110\" y=\"143.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">C</text><rect x=\"84\" y=\"99.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#3D6FA5\"/><text x=\"110\" y=\"109.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">E</text><rect x=\"84\" y=\"73.5\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#788C5D\"/><text x=\"110\" y=\"84.0\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">G</text><rect x=\"84\" y=\"48.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B07A1E\"/><text x=\"110\" y=\"58.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">B♭</text><text x=\"110\" y=\"156\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"11\" fill=\"#3D3D3A\">C7</text><rect x=\"152\" y=\"133.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B85C3E\"/><text x=\"178\" y=\"143.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">C</text><rect x=\"152\" y=\"107.5\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#3D6FA5\"/><text x=\"178\" y=\"118.0\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">E♭</text><rect x=\"152\" y=\"73.5\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#788C5D\"/><text x=\"178\" y=\"84.0\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">G</text><rect x=\"152\" y=\"48.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B07A1E\"/><text x=\"178\" y=\"58.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">B♭</text><text x=\"178\" y=\"156\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"11\" fill=\"#3D3D3A\">Cm7</text><rect x=\"220\" y=\"133.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B85C3E\"/><text x=\"246\" y=\"143.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">C</text><rect x=\"220\" y=\"107.5\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#3D6FA5\"/><text x=\"246\" y=\"118.0\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">E♭</text><rect x=\"220\" y=\"82.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#788C5D\"/><text x=\"246\" y=\"92.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">G♭</text><rect x=\"220\" y=\"48.0\" width=\"52\" height=\"14\" rx=\"4\" fill=\"#B07A1E\"/><text x=\"246\" y=\"58.5\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"8.5\" fill=\"#fff\">B♭</text><text x=\"246\" y=\"156\" text-anchor=\"middle\" font-family=\"ui-serif,Georgia,serif\" font-size=\"11\" fill=\"#3D3D3A\">Cm7♭5</text></svg>"
+}

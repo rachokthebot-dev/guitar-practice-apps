@@ -1,0 +1,53 @@
+{
+ "id": "ch05",
+ "file": "ch05-caged-neck-map.html",
+ "title": "Неделя 05 — Гриф как карта: CAGED",
+ "desc": "Пять фигур CAGED как переносимые аккорды, мажорная гамма вокруг каждой фигуры, «Детектив гармонии» и первые снятия на слух, четырёхаккордовые последовательности на слух.",
+ "anchors": [
+  "c2",
+  "c3",
+  "c4",
+  "quiz"
+ ],
+ "navTicks": {
+  "#c1": 1,
+  "#c2": 2,
+  "#c3": 3,
+  "#c4": 4
+ },
+ "num": "Неделя 05",
+ "h1": "Пять фигур, <em>один</em> гриф",
+ "intro": "Пять открытых аккордов, которые вы уже знаете, — это карта всего грифа. На этой неделе вы их сдвигаете, навешиваете на них мажорную гамму и начинаете снимать на слух по песне в неделю с «Детективом гармонии».",
+ "stats": "4 части · 2 живые модели · 4 блока контрольных вопросов · тест из 10 вопросов",
+ "herotag": "CAGED",
+ "herosub": "открытые фигуры C, сдвинутые вверх по грифу",
+ "next": "Дальше: <strong>Неделя 06 — Септаккорды</strong>",
+ "toc": [
+  [
+   "c1",
+   "Фигуры CAGED",
+   "01"
+  ],
+  [
+   "c2",
+   "Позиции гаммы",
+   "02"
+  ],
+  [
+   "c3",
+   "Детектив",
+   "03"
+  ],
+  [
+   "c4",
+   "Гармония на слух",
+   "04"
+  ],
+  [
+   "quiz",
+   "Тест главы",
+   "▸"
+  ]
+ ],
+ "hero": "<svg viewBox=\"0 0 290 160\" role=\"img\" aria-label=\"Пять фигур CAGED для C мажора вдоль грифа: C открытая, A на 3-м ладу, G на 5-м, E на 8-м, D на 10-м\"><text x=\"8\" y=\"16\" font-family=\"ui-monospace,monospace\" font-size=\"9\" fill=\"#87867F\" letter-spacing=\"1\">ПЯТЬ ФИГУР C ВВЕРХ ПО ГРИФУ</text><line x1=\"20.0\" y1=\"34\" x2=\"20.0\" y2=\"124\" stroke=\"#3D3D3A\" stroke-width=\"3\"/><line x1=\"36.5\" y1=\"34\" x2=\"36.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"53.0\" y1=\"34\" x2=\"53.0\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"69.5\" y1=\"34\" x2=\"69.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"86.0\" y1=\"34\" x2=\"86.0\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"102.5\" y1=\"34\" x2=\"102.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"119.0\" y1=\"34\" x2=\"119.0\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"135.5\" y1=\"34\" x2=\"135.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"152.0\" y1=\"34\" x2=\"152.0\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"168.5\" y1=\"34\" x2=\"168.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"185.0\" y1=\"34\" x2=\"185.0\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"201.5\" y1=\"34\" x2=\"201.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"218.0\" y1=\"34\" x2=\"218.0\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"234.5\" y1=\"34\" x2=\"234.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"251.0\" y1=\"34\" x2=\"251.0\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"267.5\" y1=\"34\" x2=\"267.5\" y2=\"124\" stroke=\"#D1CFC5\" stroke-width=\"1\"/><line x1=\"20\" y1=\"34\" x2=\"267.5\" y2=\"34\" stroke=\"#D1CFC5\"/><line x1=\"20\" y1=\"52\" x2=\"267.5\" y2=\"52\" stroke=\"#D1CFC5\"/><line x1=\"20\" y1=\"70\" x2=\"267.5\" y2=\"70\" stroke=\"#D1CFC5\"/><line x1=\"20\" y1=\"88\" x2=\"267.5\" y2=\"88\" stroke=\"#D1CFC5\"/><line x1=\"20\" y1=\"106\" x2=\"267.5\" y2=\"106\" stroke=\"#D1CFC5\"/><line x1=\"20\" y1=\"124\" x2=\"267.5\" y2=\"124\" stroke=\"#D1CFC5\"/><rect x=\"20.0\" y=\"130\" width=\"49.5\" height=\"8\" rx=\"3\" fill=\"#D97757\" opacity=\"0.85\"/><text x=\"44.8\" y=\"137\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7\" fill=\"#fff\">C</text><circle cx=\"61.2\" cy=\"106\" r=\"4.6\" fill=\"#D97757\"/><circle cx=\"44.8\" cy=\"88\" r=\"4.6\" fill=\"#D97757\"/><circle cx=\"12.0\" cy=\"70\" r=\"4.6\" fill=\"#D97757\"/><circle cx=\"28.2\" cy=\"52\" r=\"4.6\" fill=\"#D97757\"/><circle cx=\"12.0\" cy=\"34\" r=\"4.6\" fill=\"#D97757\"/><rect x=\"53.0\" y=\"142\" width=\"49.5\" height=\"8\" rx=\"3\" fill=\"#788C5D\" opacity=\"0.85\"/><text x=\"77.8\" y=\"149\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7\" fill=\"#fff\">A</text><circle cx=\"61.2\" cy=\"106\" r=\"4.6\" fill=\"#788C5D\"/><circle cx=\"94.2\" cy=\"88\" r=\"4.6\" fill=\"#788C5D\"/><circle cx=\"94.2\" cy=\"70\" r=\"4.6\" fill=\"#788C5D\"/><circle cx=\"94.2\" cy=\"52\" r=\"4.6\" fill=\"#788C5D\"/><circle cx=\"61.2\" cy=\"34\" r=\"4.6\" fill=\"#788C5D\"/><rect x=\"86.0\" y=\"130\" width=\"66.0\" height=\"8\" rx=\"3\" fill=\"#3D6FA5\" opacity=\"0.85\"/><text x=\"119.0\" y=\"137\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7\" fill=\"#fff\">G</text><circle cx=\"143.8\" cy=\"124\" r=\"4.6\" fill=\"#3D6FA5\"/><circle cx=\"127.2\" cy=\"106\" r=\"4.6\" fill=\"#3D6FA5\"/><circle cx=\"94.2\" cy=\"88\" r=\"4.6\" fill=\"#3D6FA5\"/><circle cx=\"94.2\" cy=\"70\" r=\"4.6\" fill=\"#3D6FA5\"/><circle cx=\"94.2\" cy=\"52\" r=\"4.6\" fill=\"#3D6FA5\"/><circle cx=\"143.8\" cy=\"34\" r=\"4.6\" fill=\"#3D6FA5\"/><rect x=\"135.5\" y=\"142\" width=\"49.5\" height=\"8\" rx=\"3\" fill=\"#B85C3E\" opacity=\"0.85\"/><text x=\"160.2\" y=\"149\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7\" fill=\"#fff\">E</text><circle cx=\"143.8\" cy=\"124\" r=\"4.6\" fill=\"#B85C3E\"/><circle cx=\"176.8\" cy=\"106\" r=\"4.6\" fill=\"#B85C3E\"/><circle cx=\"176.8\" cy=\"88\" r=\"4.6\" fill=\"#B85C3E\"/><circle cx=\"160.2\" cy=\"70\" r=\"4.6\" fill=\"#B85C3E\"/><circle cx=\"143.8\" cy=\"52\" r=\"4.6\" fill=\"#B85C3E\"/><circle cx=\"143.8\" cy=\"34\" r=\"4.6\" fill=\"#B85C3E\"/><rect x=\"168.5\" y=\"130\" width=\"66.0\" height=\"8\" rx=\"3\" fill=\"#8C7B5D\" opacity=\"0.85\"/><text x=\"201.5\" y=\"137\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"7\" fill=\"#fff\">D</text><circle cx=\"176.8\" cy=\"88\" r=\"4.6\" fill=\"#8C7B5D\"/><circle cx=\"209.8\" cy=\"70\" r=\"4.6\" fill=\"#8C7B5D\"/><circle cx=\"226.2\" cy=\"52\" r=\"4.6\" fill=\"#8C7B5D\"/><circle cx=\"209.8\" cy=\"34\" r=\"4.6\" fill=\"#8C7B5D\"/><text x=\"270\" y=\"150\" font-family=\"ui-monospace,monospace\" font-size=\"7.5\" fill=\"#87867F\">15-й лад</text></svg>"
+}

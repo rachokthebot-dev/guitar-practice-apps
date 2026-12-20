@@ -25,6 +25,8 @@ export const APP_REGISTRY: AppEntry[] = [
   { id: "setlists",   name: "Setlists",   description: "Gig prep & patches",   basePath: "/setlists" },
   { id: "songtheory", name: "Song Theory", description: "Parts, explained",     basePath: "/songtheory" },
   { id: "tones",      name: "Tone Search", description: "Find a Helix preset", basePath: "/tones" },
+  { id: "course",     name: "Course",     description: "12-week theory & ear",  basePath: "/course" },
+  { id: "fret",       name: "Fret Sprint", description: "Fretboard note speed", basePath: "/fret" },
 ];
 
 /** Build the URL for an app. Proxy-relative, so it works on localhost, the
