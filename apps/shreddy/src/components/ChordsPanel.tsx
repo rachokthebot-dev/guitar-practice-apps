@@ -26,7 +26,8 @@ function useStoredFlag(key: string, on: string): [boolean, (v: boolean) => void]
 
 /** Bar chart per section: tap a bar to jump there, press and hold to loop it. Follows pitch shift. */
 export function ChordsPanel({ chart, state, semitones, currentTime, onSeek, onLoopBar }: ChordsPanelProps) {
-  const [open, setOpen] = useState(true);
+  // collapsed by default; opening it is remembered across songs
+  const [open, setOpen] = useStoredFlag("shreddy.chordsOpen", "open");
   // chord names or their roles in the key (I–V); remembered across songs
   const [roman, setLabels] = useStoredFlag("shreddy.chordLabels", "roman");
   const [pressTimer, setPressTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
@@ -45,7 +46,7 @@ export function ChordsPanel({ chart, state, semitones, currentTime, onSeek, onLo
   }
 
   return (
-    <div className="bg-card border border-border rounded-xl p-3">
+    <div className="bg-card border border-border rounded-xl p-3 mb-3">
       <button onClick={() => setOpen(!open)} className="flex items-center gap-2 text-sm font-semibold text-foreground w-full">
         <MusicNotesIcon className="size-4 text-muted-foreground" />
         Chords
