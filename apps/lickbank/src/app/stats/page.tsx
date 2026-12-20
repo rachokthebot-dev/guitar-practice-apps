@@ -32,7 +32,30 @@ interface Stats {
   topLicks: TopLick[];
 }
 
-const fetcher = (url: string) => fetch(url).then(res => res.json());
+interface StatsResponse {
+  today: { durationSec: number };
+  week: { durationSec: number };
+  allTime: { durationSec: number };
+  streak: number;
+  dailyBreakdown: { date: string; totalSec: number }[];
+  topLicks: { lickId: string; name: string; totalTimeSec: number; sessionCount: number }[];
+}
+
+// Map the API's shape (shared with ChordCraft's dashboard) onto what this page renders.
+const fetcher = async (url: string): Promise<Stats> => {
+  const res = await fetch(url);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error ?? "Failed to load stats");
+  const r = body as StatsResponse;
+  return {
+    todaySec: r.today.durationSec,
+    weekSec: r.week.durationSec,
+    streakDays: r.streak,
+    allTimeSec: r.allTime.durationSec,
+    last7Days: r.dailyBreakdown.map((d) => ({ date: d.date, durationSec: d.totalSec })),
+    topLicks: r.topLicks.map((l) => ({ id: l.lickId, name: l.name, totalDurationSec: l.totalTimeSec, sessionCount: l.sessionCount })),
+  };
+};
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -51,7 +74,7 @@ export default function StatsPage() {
   if (error || !stats) {
     return (
       <div className="flex flex-col items-center justify-center h-screen gap-3">
-        <p className="text-destructive">{error || "No stats available"}</p>
+        <p className="text-destructive">{error?.message ?? "No stats available"}</p>
         <BackToHome label="Back to Library" />
       </div>
     );

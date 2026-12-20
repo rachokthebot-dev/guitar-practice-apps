@@ -427,7 +427,7 @@ function Setup({ s, save, poolSize, weakCount, onStart }: { s: Settings; save: (
       <div className="px-4 pt-2 lg:pt-8 pb-4 flex flex-col gap-4 land:contents">
         <header className="flex items-center gap-1 -ml-1 land:col-start-1">
           <span className="lg:hidden"><SidebarMenuButton /></span>
-          <h1 className="text-[28px] sm:text-[40px] leading-none font-bold tracking-tight">Fret Sprint</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Fret Sprint</h1>
         </header>
 
         <section className="land:col-start-1">
@@ -552,7 +552,7 @@ function Summary({ mode, results, before, onAgain, onSetup, onReview }: { mode: 
     // a phone on its side: the result and the buttons on the left, what to work on on the right, nothing covered
     <div className="flex-1 w-full max-w-xl mx-auto flex flex-col land:max-w-4xl land:grid land:grid-cols-2 land:grid-rows-[auto_auto_auto_auto_1fr] land:gap-x-4 land:gap-y-2 land:py-2 land:pl-[max(1rem,env(safe-area-inset-left))] land:pr-[max(1rem,env(safe-area-inset-right))]">
       <div className="px-4 pt-6 pb-6 flex flex-col gap-4 land:contents">
-        <h1 className="text-[40px] land:text-[28px] leading-none font-bold tracking-tight land:col-start-1 land:row-start-1">Session done</h1>
+        <h1 className="text-xl font-semibold tracking-tight land:col-start-1 land:row-start-1">Session done</h1>
         <div className="grid grid-cols-3 gap-2 land:col-start-1 land:row-start-2">
           <Stat label="Right" value={`${right.length}/${results.length}`} />
           <Stat label="Typical time" value={med === null ? "—" : fmt(med)} good={med !== null && med <= TARGET_MS} />

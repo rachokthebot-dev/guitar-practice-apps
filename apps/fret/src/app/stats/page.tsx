@@ -66,9 +66,11 @@ export default async function StatsPage() {
   return (
     <Shell>
       <div className="flex-1 w-full max-w-3xl mx-auto px-4 lg:px-8 py-4 lg:py-6 space-y-6">
-        <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
-          <h1 className="text-[40px] leading-none font-bold tracking-tight">Heatmap</h1>
+          <header className="flex items-center gap-1 -ml-1">
+            <span className="lg:hidden"><SidebarMenuButton /></span>
+            <h1 className="text-xl font-semibold tracking-tight">Heatmap</h1>
+          </header>
           <p className="text-muted-foreground mt-1">Your typical time on each position, from your last 8 answers there across all sessions and modes. The stronger the colour, the more practice it needs.</p>
         </section>
 
