@@ -464,7 +464,7 @@ export default function MeasureBench() {
       <header className="mb-4">
         <div className="flex items-center gap-1">
           <SidebarMenuButton />
-          <h1 className="text-2xl font-semibold tracking-tight">Quick level</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Quick level</h1>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
           Play whatever is on the Helix and see how far to move its Output block to land on

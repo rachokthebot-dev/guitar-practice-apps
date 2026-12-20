@@ -32,7 +32,7 @@ export default function StatsPage() {
       <div className="flex-1 flex flex-col px-4 lg:px-8 py-4 lg:py-6 max-w-2xl mx-auto w-full">
         <div className="flex items-center gap-1 mb-5">
           <SidebarMenuButton />
-          <h1 className="text-2xl font-semibold tracking-tight">Practice Stats</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Practice Stats</h1>
         </div>
 
         {/* Stat cards */}

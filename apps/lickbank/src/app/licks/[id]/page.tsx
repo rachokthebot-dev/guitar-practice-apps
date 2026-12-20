@@ -914,7 +914,7 @@ export default function PracticePage({
       <header className="flex items-center gap-3 px-4 lg:px-6 py-3">
         <BackToHome label="Library" />
         <div className="flex-1 min-w-0">
-          <h1 className="text-xl md:text-2xl font-semibold tracking-tight truncate">{lick.name}</h1>
+          <h1 className="text-xl font-semibold tracking-tight truncate">{lick.name}</h1>
           <p className="text-sm text-muted-foreground truncate">
             <a
               href={`/sources/${lick.sourceId}`}

@@ -14,7 +14,7 @@ export default function Library() {
     <LibraryShell songs={songs}>
       <header className="flex items-center gap-3 px-4 sm:px-8 pt-6 pb-2">
         <SidebarMenuButton />
-        <h1 className="text-3xl font-bold tracking-tight flex-1">Songs</h1>
+        <h1 className="text-xl font-semibold tracking-tight flex-1">Songs</h1>
         <Link href="/new" className="h-11 px-4 rounded-2xl bg-foreground text-background font-semibold flex items-center gap-2 active:scale-95">
           <PlusIcon className="size-5" /> New
         </Link>

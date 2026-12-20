@@ -27,7 +27,7 @@ export default async function BenchmarksPage() {
       <div className="flex-1 max-w-5xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-6 space-y-6">
         <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">{t.bench.title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t.bench.title}</h1>
           <p className="text-muted-foreground mt-1 max-w-2xl">{t.bench.intro}</p>
         </section>
 

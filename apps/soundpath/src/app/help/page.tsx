@@ -20,7 +20,7 @@ export default function Help() {
       <header className="mb-8">
         <div className="flex items-center gap-1">
           <SidebarMenuButton />
-          <h1 className="text-2xl font-semibold tracking-tight">Recording guide</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Recording guide</h1>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
           SoundPath makes your Helix sounds sit at the right volume next to each other. You play,

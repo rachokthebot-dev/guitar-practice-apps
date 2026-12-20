@@ -150,7 +150,7 @@ export default function Library() {
     <main className="w-full px-4 lg:px-8 py-4 lg:py-6 max-w-4xl mx-auto">
       <header className="mb-6 flex items-center gap-1">
         <SidebarMenuButton />
-        <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Library</h1>
       </header>
 
       {error && (

@@ -21,7 +21,7 @@ export default function SongPage({ params }: { params: Promise<{ key: string }> 
         <SidebarMenuButton />
         <div className="flex-1 min-w-0">
           {song && <p className="text-sm font-semibold text-muted-foreground">{song.artist}</p>}
-          <h1 className="text-3xl font-bold tracking-tight truncate">{song?.title ?? (songs ? "Song not found" : " ")}</h1>
+          <h1 className="text-xl font-semibold tracking-tight truncate">{song?.title ?? (songs ? "Song not found" : " ")}</h1>
         </div>
         {song?.shreddySongId && (
           <a href={`/shreddy/songs/${song.shreddySongId}`} className="h-11 px-3 rounded-2xl border border-border font-semibold hidden sm:flex items-center gap-2 active:scale-95">

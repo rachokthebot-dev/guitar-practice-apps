@@ -106,7 +106,7 @@ function NewLesson() {
         </Link>
       </header>
       <main className="mx-auto max-w-3xl px-4 sm:px-6 py-8 pb-32 space-y-10">
-        <h1 className="text-3xl font-bold tracking-tight">Explain a part</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Explain a part</h1>
 
         {/* 1. Song */}
         <section>

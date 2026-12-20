@@ -84,7 +84,7 @@ export default function NewSetlistPage() {
     <div className="flex-1 max-w-3xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-6">
       <header className="flex items-center gap-1 mb-5">
         <SidebarMenuButton />
-        <h1 className="text-2xl font-semibold tracking-tight">New setlist</h1>
+        <h1 className="text-xl font-semibold tracking-tight">New setlist</h1>
       </header>
 
       <div className="bg-card border border-border rounded-xl p-5">

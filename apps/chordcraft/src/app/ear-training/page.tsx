@@ -315,7 +315,7 @@ export default function EarTrainingPage() {
         <div className="flex-1 px-4 lg:px-8 py-4 lg:py-6 max-w-2xl mx-auto w-full">
           <div className="flex items-center gap-1 mb-5">
             <SidebarMenuButton />
-            <h1 className="text-2xl font-semibold tracking-tight">Ear Training</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Ear Training</h1>
           </div>
 
           {/* Mode tabs */}

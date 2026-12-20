@@ -59,7 +59,7 @@ export default function LessonPage({ params }: { params: Promise<{ slug: string 
       <p className="text-sm font-semibold text-muted-foreground">
         {m.artist} · {m.shreddy.sectionName}
       </p>
-      <h1 className="text-4xl font-bold tracking-tight mt-1">{m.songTitle}</h1>
+      <h1 className="text-xl font-semibold tracking-tight mt-1">{m.songTitle}</h1>
       {failed ? (
         <div className="mt-8 rounded-2xl border border-destructive/40 bg-destructive/10 p-5">
           <p className="font-semibold">{m.stalled ? "The job stopped (the app restarted while it ran)." : "Decoding failed."}</p>

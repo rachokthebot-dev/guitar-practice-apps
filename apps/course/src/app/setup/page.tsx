@@ -22,7 +22,7 @@ export default async function SetupPage() {
         </header>
         <section>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.setup.eyebrow}</p>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mt-1">{t.setup.title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight mt-1">{t.setup.title}</h1>
           <p className="text-muted-foreground mt-1">{t.setup.sub}</p>
           <div className="mt-4 flex items-center gap-3">
             <Bar value={p.setup.done / p.setup.total} />

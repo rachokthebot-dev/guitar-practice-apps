@@ -67,7 +67,7 @@ export default async function DayPage({ params }: { params: Promise<{ week: stri
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t.day.header(week.week, day.day, t.days[day.day - 1], t.kindLong[day.kind], minutes, anytime)}
           </p>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mt-1">{day.title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight mt-1">{day.title}</h1>
           <p className="text-muted-foreground mt-1">{t.day.goal} {day.goal}</p>
           <div className="mt-4 flex items-center gap-3">
             <Bar value={dp.done / dp.total} />

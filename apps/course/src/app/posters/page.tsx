@@ -13,7 +13,7 @@ export default async function PostersPage() {
       <div className="flex-1 max-w-5xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-6 space-y-6">
         <header className="flex items-center gap-1 lg:hidden"><SidebarMenuButton /></header>
         <section>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight">{t.title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t.title}</h1>
           <p className="text-muted-foreground mt-1 max-w-2xl">{t.intro}</p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             <span className="text-muted-foreground">{t.colour}</span>

@@ -35,7 +35,7 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
           <Ring value={wp.daysComplete / 7} size={72} stroke={7} label={t.pctComplete(Math.round((wp.daysComplete / 7) * 100))} />
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.week.eyebrow(week.week, week.phase)}</p>
-            <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mt-1">{week.title}</h1>
+            <h1 className="text-xl font-semibold tracking-tight mt-1">{week.title}</h1>
             <p className="text-muted-foreground mt-2 max-w-2xl">{week.summary}</p>
           </div>
         </section>

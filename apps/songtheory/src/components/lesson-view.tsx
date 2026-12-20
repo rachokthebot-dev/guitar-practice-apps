@@ -218,7 +218,7 @@ function Overview({ lesson, shreddyHref, meta, parts }: { lesson: Lesson; shredd
         {lesson.artist}
         {lesson.shreddy ? ` · ${lesson.shreddy.sectionName} in Shreddy` : ""}
       </p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mt-1">{lesson.song}</h1>
+      <h1 className="text-xl font-semibold tracking-tight mt-1">{lesson.song}</h1>
       {lesson.part && <p className="text-base text-muted-foreground mt-1">{lesson.part}</p>}
       {parts.length > 1 && (
         <nav className="flex flex-wrap items-center gap-1.5 mt-4" aria-label="Parts of this song">
