@@ -39,6 +39,7 @@ import { SectionStrip } from "@/components/SectionStrip";
 import { MetronomePanel } from "@/components/MetronomePanel";
 import { NotesPanel } from "@/components/NotesPanel";
 import { ChordsPanel } from "@/components/ChordsPanel";
+import { TonePanel } from "@/components/TonePanel";
 import { buildChordChart, type ChordSegment } from "@/lib/chord-chart";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SilentToggle } from "@/components/SilentToggle";
@@ -81,6 +82,7 @@ interface Song {
   timeSignature: number;
   downbeats: string | null;
   chords: string | null;
+  stemsState: string;
   chordsState: string;
   sections: Section[];
 }
@@ -1506,6 +1508,18 @@ export default function PracticePage({
           currentTime={currentTime}
           onSeek={seek}
           onLoopBar={setLoop}
+        />
+      </ErrorBoundary>
+
+      {/* === TONE MATCH === */}
+      <ErrorBoundary>
+        <TonePanel
+          songId={song.id}
+          section={selectedSectionIds.length === 1 ? song.sections.find((x) => x.id === selectedSectionIds[0]) ?? null : null}
+          pitch={pitch}
+          slowed={tempo !== 1}
+          stemsReady={song.stemsState === "ready"}
+          onBeforeAudio={pausePlayback}
         />
       </ErrorBoundary>
 

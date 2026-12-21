@@ -5,6 +5,7 @@ const DATA_ROOT = path.resolve(process.cwd(), "..", "data");
 export const UPLOADS_DIR = path.join(DATA_ROOT, "uploads");
 export const AUDIO_DIR = path.join(DATA_ROOT, "audio");
 export const TMP_DIR = path.join(DATA_ROOT, "tmp");
+export const TAKES_DIR = path.join(DATA_ROOT, "takes");
 export const SETTINGS_FILE = path.join(DATA_ROOT, "settings.json");
 
 // Sandbox-only — generated tempo/tone/stem variants. Gitignored.

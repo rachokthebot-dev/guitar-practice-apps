@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { deleteTake, listTakes } from "@/lib/tone-takes";
 import { prisma } from "@/lib/prisma";
 import { unlink } from "fs/promises";
 import path from "path";
@@ -116,6 +117,8 @@ export async function DELETE(
       await unlink(path.join(AUDIO_DIR, song.normalizedAudioPath));
     } catch { /* ignore */ }
   }
+
+  for (const t of await listTakes(id)) await deleteTake(t.id);
 
   await prisma.song.delete({ where: { id } });
   return NextResponse.json({ ok: true });
