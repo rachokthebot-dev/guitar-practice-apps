@@ -1340,7 +1340,7 @@ export default function PracticePage({
             slowed={tempo !== 1}
             onTime={setCurrentTime}
             onClose={() => { seek(toneSection.startSec); setToneSection(null); }}
-            onCompare={(takeId) => {
+            onMatch={(takeId) => {
               seek(toneSection.startSec); setToneSection(null); showTakes(takeId);
             }}
           />

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { CaretDownIcon, CaretUpIcon, CircleNotchIcon, GuitarIcon, PlayIcon, StopIcon, TrashIcon } from "@phosphor-icons/react";
 import { getAudioContext } from "@/lib/audio-context";
+import { MatchResults } from "@/components/MatchResults";
 import type { HelixTarget, Take, ToneResult } from "@/lib/tone-takes";
 import { API, PILL, call, post, usePoll } from "@/lib/tone-client";
 
@@ -112,7 +113,7 @@ interface TonePanelProps {
   songId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  picking: string | null; // the take whose preset picker is open
+  picking: string | null; // the take about to be matched
   onPickingChange: (takeId: string | null) => void;
   onBeforeAudio: () => void; // pauses the song
 }
@@ -120,6 +121,7 @@ interface TonePanelProps {
 /** Tone match takes: listen back, and compare Helix presets with the record. Recording starts from a section card. */
 export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange, onBeforeAudio }: TonePanelProps) {
   const [error, setError] = useState("");
+  const [presets, setPresets] = useState(false); // comparing the user's own presets instead
   const { data: takes = [], mutate } = useSWR<Take[]>(open ? `/songs/${songId}/takes` : null, call);
   const ab = useABPlayer();
   const active = takes.find((t) => ["preparing", "playing", "comparing"].includes(t.state));
@@ -164,7 +166,7 @@ export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange
       <button onClick={() => { if (open) ab.stop(); onOpenChange(!open); }} aria-expanded={open} className="flex items-center gap-2 text-sm font-semibold text-foreground w-full">
         <GuitarIcon className="size-4 text-muted-foreground" />
         Tone match
-        {!open && <span className="text-xs text-muted-foreground font-normal truncate">Your takes, compared with the record</span>}
+        {!open && <span className="text-xs text-muted-foreground font-normal truncate">Your takes, matched to the record</span>}
         {open ? <CaretUpIcon className="size-4 text-muted-foreground ml-auto" /> : <CaretDownIcon className="size-4 text-muted-foreground ml-auto" />}
       </button>
 
@@ -187,7 +189,7 @@ export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange
                     <button onClick={() => listen(t.id, [file(t, "di.wav")])} disabled={!!active} className={`${PILL} border border-border`}>
                       {ab.playing === t.id ? <StopIcon className="size-4" weight="fill" /> : <PlayIcon className="size-4" weight="fill" />} {ab.playing === t.id ? "Stop" : "Dry take"}
                     </button>
-                    <button onClick={() => onPickingChange(picking === t.id ? null : t.id)} disabled={!!active} className={`${PILL} border border-border`}>Compare presets</button>
+                    <button onClick={() => { setPresets(false); onPickingChange(picking === t.id ? null : t.id); }} disabled={!!active} className={`${PILL} ${t.match ? "border border-border" : "bg-primary text-primary-foreground"}`}>{t.match ? "Match again" : "Match tone"}</button>
                   </>
                 )}
                 <button
@@ -198,12 +200,25 @@ export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange
                 </button>
               </div>
               {t.message && <p className={`mt-1 text-sm ${t.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{t.message}</p>}
-              {picking === t.id && !active && (
+              {picking === t.id && !active && !presets && (
+                <div className="mt-3 space-y-3 text-sm">
+                  <p>Shreddy plays your take silently through 10 amps on the Helix, keeps the three closest to the record, and puts the best one in this song&apos;s preset. It takes about 7 minutes, plus a few more the first time for a song. Don&apos;t play until it&apos;s done.</p>
+                  <p className="text-xs text-muted-foreground">Six seconds of your take and of the record&apos;s guitar are sent to TONE3000 for the comparison.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => { onPickingChange(null); void act(() => post(`/takes/${t.id}/match`, { action: "match" })); }} className={`${PILL} bg-primary text-primary-foreground`}>Start</button>
+                    <button onClick={() => onPickingChange(null)} className={`${PILL} text-muted-foreground`}>Cancel</button>
+                    <button onClick={() => setPresets(true)} className={`${PILL} text-muted-foreground ml-auto`}>Compare my presets instead</button>
+                  </div>
+                </div>
+              )}
+              {t.match && <MatchResults take={t} ab={ab} disabled={!!active} act={act} onListen={(key, urls) => listen(key, urls, 1)} />}
+              {picking === t.id && !active && presets && (
                 <div className="mt-3"><PresetPicker onCancel={() => onPickingChange(null)} onStart={(targets) => { onPickingChange(null); void act(() => post(`/takes/${t.id}`, { targets })); }} /></div>
               )}
               {t.results.length > 0 && (
                 <>
-                  <p className="mt-3 text-xs text-muted-foreground">Closest bass-to-treble balance first. It doesn&apos;t judge gain, so trust your ears.</p>
+                  <p className="mt-4 text-sm font-semibold">Your presets</p>
+                  <p className="text-xs text-muted-foreground">Closest bass-to-treble balance first. It doesn&apos;t judge gain, so trust your ears.</p>
                   <ol className="divide-y divide-border">{t.results.map((r, i) => resultRow(t, r, i))}</ol>
                 </>
               )}

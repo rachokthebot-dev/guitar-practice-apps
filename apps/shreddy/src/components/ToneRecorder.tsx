@@ -9,7 +9,6 @@ import type { Take } from "@/lib/tone-takes";
 import { PILL, call, post, usePoll } from "@/lib/tone-client";
 
 const LEVEL_KEY = "shreddy.toneLevel";
-const PLAY_ALONG = "Play along"; // the clean preset scripts/helix_tone.mjs keeps on the Helix
 
 // The bridge's Wi-Fi moves audio slower than you'd think: seconds of transfer per second of recording, measured.
 const UPLOAD = 0.58, DOWNLOAD = 0.65;
@@ -37,12 +36,12 @@ interface ToneRecorderProps {
   pitch: number;
   slowed: boolean;
   onTime: (songSec: number) => void; // moves the player's playhead while the Helix plays
-  onCompare: (takeId: string) => void;
+  onMatch: (takeId: string) => void;
   onClose: () => void;
 }
 
 /** Takes the place of the transport while recording a part: get ready, countdown, record, what next. */
-export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare, onClose }: ToneRecorderProps) {
+export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, onClose }: ToneRecorderProps) {
   const { mutate: cache } = useSWRConfig();
   const guitar = useGuitar();
   const [takeId, setTakeId] = useState<string | null>(null);
@@ -52,9 +51,9 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
   const [leaveAnyway, setLeaveAnyway] = useState(false);
   const [level, setLevel] = useState(() => Number(localStorage.getItem(LEVEL_KEY) ?? -9));
   const [clock, setClock] = useState<number | null>(null); // seconds since the Helix began the count-in
-  const { data: hx, error: hxError, isValidating, mutate: recheck } = useSWR<{ name: string }>(takeId || starting ? null : "/helix", call, { shouldRetryOnError: false, dedupingInterval: 0 });
-  const [preset, setPreset] = useState(""); // last known, because the Helix isn't asked while recording
-  if (hx && hx.name !== preset) setPreset(hx.name);
+  const { data: hx, error: hxError, isValidating, mutate: recheck } = useSWR<{ name: string; setlist: number; slot: number; edited: boolean }>(takeId || starting ? null : "/helix", call, { shouldRetryOnError: false, dedupingInterval: 0 });
+  const [preset, setPreset] = useState<{ setlist: number; slot: number; name: string } | null>(null); // this song's preset, once loaded here
+  const loaded = !!preset && (!hx || (hx.setlist === preset.setlist && hx.slot === preset.slot));
   const { data: takes, mutate } = useSWR<Take[]>(`/songs/${songId}/takes`, call);
   const take = takes?.find((t) => t.id === takeId);
   const running = !!takeId && (!take || take.state === "preparing" || take.state === "playing");
@@ -86,17 +85,17 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
     } catch (e) { setError((e as Error).message); setTakeId(null); } finally { setStarting(false); }
   }
 
-  async function loadPlayAlong() {
+  async function loadPreset() {
     setError(""); setSwitching("load");
-    try { await post("/helix", { action: "play-along" }); await recheck(); } catch (e) { setError((e as Error).message); } finally { setSwitching(""); }
+    try { setPreset(await post("/helix", { action: "song-preset", songId })); await recheck(); } catch (e) { setError((e as Error).message); } finally { setSwitching(""); }
   }
-  // Leaving: the preset that was loaded before Play along comes back first. If that fails, say so; the next tap closes.
+  // Leaving: the preset that was loaded before the song's preset comes back first. If that fails, say so; the next tap closes.
   async function leave(then: () => void) {
-    if (preset === PLAY_ALONG && !leaveAnyway) {
+    if (loaded && !leaveAnyway) {
       setError(""); setSwitching("back");
       try {
         await post("/helix", { action: "put-back" });
-        await cache("/helix", undefined, { revalidate: false }); // or the preset picker shows Play along
+        await cache("/helix", undefined, { revalidate: false }); // or the preset picker shows the old name
       } catch (e) {
         setSwitching(""); setLeaveAnyway(true); setError(`${(e as Error).message} Your own preset isn't back yet, so load it on the Helix.`);
         return;
@@ -121,7 +120,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
       )}
       <div role="region" aria-label={`Record ${section.name}`} className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 w-[calc(100%-1.5rem)] max-w-xl rounded-[2rem] glass p-4 sm:p-5 max-h-[calc(100dvh-2rem)] overflow-y-auto">
         {switching ? (
-          <p role="status" className="h-14 flex items-center justify-center gap-3 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin" /> {switching === "load" ? "Loading Play along…" : "Putting your preset back…"}</p>
+          <p role="status" className="h-14 flex items-center justify-center gap-3 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin" /> {switching === "load" ? "Getting this song's preset ready…" : "Putting your preset back…"}</p>
         ) : waiting ? (
           <Sending seconds={take ? take.lead + take.seconds : Math.min(60, section.endSec - section.startSec + 4)} />
         ) : isPlaying ? (
@@ -137,7 +136,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
           <div className="space-y-3">
             <p role="status" className="flex items-center gap-2 text-base font-semibold"><CheckCircleIcon className="size-5 text-emerald-500" weight="fill" /> {section.name} recorded</p>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => leave(() => onCompare(take.id))} className={`${PILL} bg-primary text-primary-foreground`}>Compare presets</button>
+              <button onClick={() => onMatch(take.id)} className={`${PILL} bg-primary text-primary-foreground`}>Match tone</button>
               <button onClick={() => { setTakeId(null); setClock(null); }} className={`${PILL} border border-border`}>Record again</button>
               <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Done</button>
             </div>
@@ -150,21 +149,21 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
             <ol className="space-y-1.5 text-sm list-decimal pl-5">
               <li>Turn your guitar&apos;s volume and tone all the way up, and turn off any pedals before the Helix.</li>
               <li>
-                Use a clean Helix preset with no effects.
+                Use this song&apos;s preset on its clean Record snapshot.
                 <span className="block text-muted-foreground">
-                  {hxError ? hxError.message : !hx ? "Reading your Helix…" : hx.name === PLAY_ALONG
-                    ? <><strong className="font-semibold text-foreground">Play along</strong> is loaded. Your own preset comes back when you finish.</>
+                  {hxError ? hxError.message : !hx ? "Reading your Helix…" : loaded
+                    ? <><strong className="font-semibold text-foreground">{preset!.name}</strong> is loaded on Record.</>
                     : <>Loaded now: <strong className="font-semibold text-foreground">{hx.name}</strong></>}
                 </span>
               </li>
             </ol>
-            {(hx || hxError) && hx?.name !== PLAY_ALONG && (
+            {(hx || hxError) && !loaded && (
               <div>
                 <div className="flex flex-wrap gap-2">
-                  {hx && !hxError && <button onClick={loadPlayAlong} className={`${PILL} border border-border`}>Load Play along preset</button>}
+                  {hx && !hxError && <button onClick={loadPreset} className={`${PILL} border border-border`}>Load song preset</button>}
                   <button onClick={() => recheck()} disabled={isValidating} className={`${PILL} text-muted-foreground`}>{isValidating ? "Checking…" : "Check again"}</button>
                 </div>
-                {hx && !hxError && <p className="mt-1 text-xs text-muted-foreground">A clean amp and nothing else. The first time, it&apos;s saved to an unused slot on your Helix.</p>}
+                {hx && !hxError && <p className="mt-1 text-xs text-muted-foreground">The first time, Shreddy makes it in an unused slot: Record, Clean, Rhythm and Solo.{hx.edited && ` "${hx.name}" has unsaved edits. They come back if you tap Cancel or Done, but not after Match tone.`}</p>}
               </div>
             )}
             <div className="flex items-center gap-4 text-sm">

@@ -10,17 +10,18 @@ import { mkdir, readFile, rm, writeFile } from "fs/promises";
 import http from "http";
 import path from "path";
 import readline from "readline";
-import type { ToneTake } from "@/generated/prisma/client";
+import type { Role, Version } from "./tone-path";
+import type { Song, ToneTake } from "@/generated/prisma/client";
 import { prisma } from "./prisma";
 import { AUDIO_DIR, TAKES_DIR } from "./paths";
 import { ensureGuitarStem, stemFilename } from "./process-stems";
 import { COMPARE_SEC, MAX_TAKE_SEC, RATE, bandProfile, buildBacking, busiestWindow, compareTone, countIn, db, decodeWav, encodeWav, peak } from "./tone-analysis";
 
-const HOST = process.env.HELIX_BRIDGE_HOST || "helixbridge.local";
-const HELIX_SCRIPT = process.env.HELIX_TONE_SCRIPT || path.resolve(process.cwd(), "..", "scripts", "helix_tone.mjs");
+export const HOST = process.env.HELIX_BRIDGE_HOST || "helixbridge.local";
+export const HELIX_SCRIPT = process.env.HELIX_TONE_SCRIPT || path.resolve(process.cwd(), "..", "scripts", "helix_tone.mjs");
 const PLAY_DELAY_MS = 420; // from the end of the upload to the first sound; measured 0.32-0.54 s on the Helix LT over Wi-Fi
 export const ID = /^[0-9a-f-]{36}$/;
-export const TAKE_FILE = /^(di|ref|cmp-\d+-\d+-\d+)\.wav$/;
+export const TAKE_FILE = /^(di|ref|cmp-\d+-\d+-\d+|match-ref|match-\d-\d+)\.wav$/;
 
 export interface HelixTarget { setlist: number; slot: number }
 export interface ToneResult extends HelixTarget {
@@ -36,13 +37,15 @@ export interface Take {
   elapsedMs?: number; // playing: time since the count-in began
   windowStart?: number; refBands?: number[];
   results: ToneResult[];
+  /** Match tone: the closest settings of the standard sound path, the one chosen, and the snapshot it becomes. */
+  match?: { versions: Version[]; chosen: number; role: Role; onHelix?: boolean };
 }
 
 // One job at a time: there is one Helix. On globalThis so a dev reload doesn't forget a running job.
 const g = globalThis as unknown as { toneJob?: { id: string; playingSince?: number } | null };
 export const busy = () => g.toneJob?.id ?? null;
 
-const dir = (id: string) => path.join(TAKES_DIR, id);
+export const dir = (id: string) => path.join(TAKES_DIR, id);
 
 function toTake(r: ToneTake): Take {
   const t = { ...r, ...JSON.parse(r.details), results: JSON.parse(r.results), createdAt: r.createdAt.toISOString() } as Take;
@@ -55,12 +58,12 @@ function toTake(r: ToneTake): Take {
   if (t.state === "playing" && g.toneJob?.playingSince) t.elapsedMs = Date.now() - g.toneJob.playingSince;
   return t;
 }
-async function save(t: Take) {
+export async function save(t: Take) {
   await prisma.toneTake.update({
     where: { id: t.id },
     data: {
       state: t.state, message: t.message, results: JSON.stringify(t.results),
-      details: JSON.stringify({ lead: t.lead, clicks: t.clicks, windowStart: t.windowStart, refBands: t.refBands }),
+      details: JSON.stringify({ lead: t.lead, clicks: t.clicks, windowStart: t.windowStart, refBands: t.refBands, match: t.match }),
     },
   });
 }
@@ -101,20 +104,22 @@ function helix(args: string[], onLine: (o: Record<string, unknown>) => void): Pr
 }
 // The bridge takes one session at a time, so requests from the app wait their turn.
 let queue: Promise<unknown> = Promise.resolve();
-export function helixQuery(args: string[]): Promise<Record<string, unknown>> {
+export function helixTurn<T>(job: () => Promise<T>): Promise<T> {
   const p = queue.then(async () => {
     const problem = busy() ? "The Helix is busy with a take." : await bridgeProblem();
     if (problem) throw new Error(problem);
-    let out: Record<string, unknown> = {};
     await mkdir(TAKES_DIR, { recursive: true });
-    await helix(args, (o) => { out = o; });
-    return out;
+    return job();
   });
   queue = p.catch(() => {});
   return p;
 }
-const BEFORE = path.join(TAKES_DIR, "helix-before-play-along.json");
-export const loadPlayAlong = () => helixQuery(["play-along", BEFORE]);
+export const helixQuery = (args: string[]) => helixTurn(async () => {
+  let out: Record<string, unknown> = {};
+  await helix(args, (o) => { out = o; });
+  return out;
+});
+export const BEFORE = path.join(TAKES_DIR, "helix-before.json"); // what was loaded before a song's preset
 export const putPresetBack = () => helixQuery(["put-back", BEFORE]);
 
 const pitchFilter = (n: number) => { const f = 2 ** (n / 12); return `asetrate=44100*${f},aresample=44100,atempo=${1 / f}`; };
@@ -194,26 +199,37 @@ export async function startTake(songId: string, sectionId: string, { pitch, leve
   } catch (e) { g.toneJob = null; await rm(dir(id), { recursive: true, force: true }); throw e; }
 }
 
-export async function startCompare(id: string, targets: HelixTarget[] | null): Promise<Take> {
-  if (busy()) throw new Error("Another take or comparison is still running.");
+/** The busiest part of a take and the same moment of the record's guitar. */
+export async function referenceClip(t: Take, song: Song, seconds: number) {
+  const di = decodeWav(await readFile(path.join(dir(t.id), "di.wav")));
+  const at = busiestWindow(di, seconds), clip = di.slice(Math.round(at * RATE), Math.round((at + seconds) * RATE));
+  const stem = await ensureGuitarStem(t.songId, path.join(AUDIO_DIR, path.basename(song.normalizedAudioPath!)));
+  const ref = await readAudio([stem], t.startSec + at, clip.length / RATE, t.pitch);
+  if (db(peak(ref)) < -50) throw new Error("The record has almost no guitar in this section, so there's nothing to match.");
+  return { at, clip, ref };
+}
+
+/** Claims the Helix for a job on a finished take and runs it in the background. A failure leaves the take usable. */
+export async function beginJob(id: string, message: string, job: (t: Take, song: Song) => Promise<void>): Promise<Take> {
+  if (busy()) throw new Error("The Helix is busy with another take. Wait for it to finish.");
   g.toneJob = { id };
   try {
     const t = await getTake(id);
-    if (!t || (t.state !== "ready")) throw new Error("Take not found");
+    if (!t || t.state !== "ready") throw new Error("Take not found");
     const song = await prisma.song.findUnique({ where: { id: t.songId } });
     if (!song?.normalizedAudioPath) throw new Error("Song audio not found");
-    const audioPath = path.join(AUDIO_DIR, path.basename(song.normalizedAudioPath));
     const problem = await bridgeProblem();
     if (problem) throw new Error(problem);
-    t.state = "comparing"; t.message = "Separating the record's guitar (a few minutes the first time)…";
+    t.state = "comparing"; t.message = message;
     await save(t);
-    void run(t, async () => {
-      const di = decodeWav(await readFile(path.join(dir(id), "di.wav")));
-      const at = busiestWindow(di), n = COMPARE_SEC * RATE;
-      const clip = di.slice(Math.round(at * RATE), Math.round(at * RATE) + n);
-      const stem = await ensureGuitarStem(t.songId, audioPath);
-      const ref = await readAudio([stem], t.startSec + at, clip.length / RATE, t.pitch);
-      if (db(peak(ref)) < -50) throw new Error("The record has almost no guitar in this section, so there's nothing to compare with.");
+    void run(t, () => job(t, song), (m) => { t.state = "ready"; t.message = m; });
+    return t;
+  } catch (e) { g.toneJob = null; throw e; }
+}
+
+export async function startCompare(id: string, targets: HelixTarget[] | null): Promise<Take> {
+  return beginJob(id, "Separating the record's guitar (a few minutes the first time)…", async (t, song) => {
+      const { at, clip, ref } = await referenceClip(t, song, COMPARE_SEC);
       await writeFile(path.join(dir(id), "ref.wav"), encodeWav(ref));
       await writeFile(path.join(dir(id), "clip.f32"), Buffer.from(clip.buffer, clip.byteOffset, clip.byteLength));
       await writeFile(path.join(dir(id), "job.json"), JSON.stringify({ clip: path.join(dir(id), "clip.f32"), outDir: dir(id), targets, restore: path.join(TAKES_DIR, "helix-restore.json") }));
@@ -242,7 +258,5 @@ export async function startCompare(id: string, targets: HelixTarget[] | null): P
       t.results = results.sort((a, b) => a.distance - b.distance);
       t.windowStart = at; t.refBands = bandProfile(ref); t.state = "ready";
       t.message = [skipped.length ? `Skipped: ${skipped.join("; ")}.` : "", restored ? "" : "Your Helix didn't read back exactly as before. Reload the preset if it sounds off."].filter(Boolean).join(" ");
-    }, (m) => { t.state = "ready"; t.message = m; });
-    return t;
-  } catch (e) { g.toneJob = null; throw e; }
+  });
 }

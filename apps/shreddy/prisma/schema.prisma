@@ -31,6 +31,7 @@ model Song {
   genre              String    @default("")
   year               String    @default("")
   timeSignature      Int       @default(4)  // beats per bar: 3, 4, or 6
+  tonePreset         String?   // Tone match: JSON {setlist, slot, name} of this song's preset on the Helix
   // R5 stems pipeline (Demucs htdemucs). Stems are stored as
   // <id>_stem_{vocals,drums,bass,other}.mp3 next to the normalized audio.
   // State: pending, processing, ready, error.

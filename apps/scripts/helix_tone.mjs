@@ -1,13 +1,14 @@
-// Talks to the Helix through the HelixBridge for Shreddy's Tone match. Only play-along ever saves to the Helix, once.
+// Talks to the Helix through the HelixBridge for Shreddy's Tone match. Only align's preset
+// command saves anything to the Helix.
 //   node helix_tone.mjs state                 loaded preset, its snapshots, setlist names
 //   node helix_tone.mjs presets <setlist>     preset names in a setlist
 //   node helix_tone.mjs compare <job.json>    {clip, outDir, targets: [{setlist, slot}] | null, restore}
-//   node helix_tone.mjs play-along <before>   loads the clean "Play along" preset, first saving it to an unused slot if the
-//                                             Helix has none; keeps the current preset, unsaved edits included, in <before>
-//   node helix_tone.mjs put-back <before>     back to that preset, if Play along is still loaded
+//   node helix_tone.mjs put-back <before>     back to the preset that was loaded before a song's preset, if that is still loaded
+//   node helix_tone.mjs align <restore>       the standard sound path, driven by JSON commands on stdin (see align below)
 // Prints one JSON object per line. Env: HELIX_BRIDGE_HOST, HELIX_WEB_DIR (the editor's web/ folder, for its protocol code).
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HOST = process.env.HELIX_BRIDGE_HOST || "helixbridge.local";
@@ -21,7 +22,6 @@ const { TCPPipe } = await load("test/tcppipe.mjs");
 const { parsePreset, setIoBlob, KIND } = await load("src/preset.js");
 const { decodeAll } = await load("src/mp.js");
 
-const PLAY_ALONG = "Play along";
 // Same preset? The Helix lists a preset's controllers in a different order after each write, so order is ignored there.
 const meaning = (bytes) => {
   const tone = decodeAll(bytes)[2], get = (m, k) => (Array.isArray(m) ? m[k] : m?.pairs?.find(([x]) => x === k)?.[1]);
@@ -104,30 +104,121 @@ async function unusedSlot(s, lists) {
   throw new Error("There's no unused preset slot in your user setlists. Empty one, then try again.");
 }
 
-async function playAlong(s, before) {
+// The standard sound path: [block position, model]. DSP 1 holds the first five, DSP 2 the rest. Amp models change per song.
+const PATH = {
+  wah: [1, "HD2_WahFasselMono"], comp: [2, "HD2_CompressorLAStudioCompMono"], boost: [3, "HD2_DistScream808Mono"], drive: [4, "HD2_DistMinotaurMono"],
+  clean: [5, "HD2_AmpUSDoubleNrm", "HD2_Cab2x12DoubleC12N"], dirty: [21, "HD2_AmpBrit2204", "HD2_Cab4x121960T75"],
+  eq: [22, "HD2_EQParametricStereo"], mod: [23, "HD2_ChorusStereo"], delay: [24, "HD2_DelaySimpleDelayStereo"], reverb: [25, "HD2_ReverbPlateStereo"],
+};
+const SNAPSHOTS = 19; // controller source: a value per snapshot
+
+/**
+ * Builds the path in the edit buffer of an unused slot, silently, and tries settings on it. One JSON command per line:
+ *   {model: {block, amp, cab}}  {set: {block: {on, Param: value}}}  {reamp: {clip, out}}
+ *   {preset: {name, own, amps: {clean, dirty}, snapshots: [{name, set}], apply: [index], show, before}}
+ * The first two work on a scratch copy. preset writes the song's own preset: a new one in an unused slot, or, when `own` still
+ * holds a preset with this name, only the snapshots in `apply`. It stays loaded on snapshot `show`; what was loaded goes to `before`.
+ * Each is answered with {ok}. When stdin ends the Helix goes back to where it was, unless the song's preset was loaded.
+ */
+async function align(s, restore) {
+  const { useCatalog } = await load("src/catalog.js"), { renameSnapshotBlob } = await load("src/preset.js");
+  const catalog = JSON.parse(readFileSync(path.join(WEB, "src/catalog.json"), "utf8")); useCatalog(catalog);
+  const id = (sym) => { const i = catalog.syms.indexOf(sym); if (i < 0 || !catalog.models[i]) throw new Error(`The Helix editor doesn't know ${sym}`); return i; };
+  const models = {};
   const info = await s.presetInfo();
-  if (info.name === PLAY_ALONG) return say({ loaded: info.name });
-  keep(before, { setlist: info.setlist, slot: info.slot, doc: Buffer.from(await s.readCurrent()).toString("base64") });
+  if (existsSync(restore)) {
+    const old = JSON.parse(readFileSync(restore, "utf8"));
+    if (/^new preset$/i.test(info.name)) await putBack(s, old); // a run was cut off with the scratch slot loaded
+    rmSync(restore);
+  }
+  const at = await s.presetInfo(), saved = { setlist: at.setlist, slot: at.slot, doc: Buffer.from(await s.readCurrent()).toString("base64") };
+  keep(restore, saved);
   const lists = [];
   for (const l of await s.setlists()) if (!/factory|template/i.test(l.name)) lists.push([l.index, await s.presets(l.index)]);
-  const home = lists.find(([, names]) => names.includes(PLAY_ALONG));
-  if (home) await s.selectPreset(home[0], home[1].indexOf(PLAY_ALONG));
-  else {
-    const { planHlx, applyHlx } = await load("src/hlx.js"), { useCatalog } = await load("src/catalog.js");
-    useCatalog(JSON.parse(readFileSync(path.join(WEB, "src/catalog.json"), "utf8")));
-    const plan = planHlx({ meta: { name: PLAY_ALONG }, tone: { dsp0: {
-      block0: { "@model": "HD2_AmpUSDeluxeNrm", "@position": 3, "@path": 0, "@enabled": true, "@cab": "cab0", Drive: 0.3 },
-      cab0: { "@model": "HD2_Cab1x12USDeluxe" },
-    } } });
-    if (plan.skipped.length || plan.blocks.length !== 1) throw new Error("Couldn't build the Play along preset");
-    try {
-      const slot = await unusedSlot(s, lists);
-      await applyHlx(s, slot.setlist, slot.slot, plan);
-      const doc = parsePreset(await s.readCurrent()), now = await s.presetInfo();
-      if (now.name !== PLAY_ALONG || !doc.slots.some((x) => x.kind === KIND.block)) throw new Error("The Play along preset didn't save properly");
-    } catch (e) { await putBack(s, JSON.parse(readFileSync(before, "utf8"))); rmSync(before); throw e; }
+  let done = false, built = false;
+
+  const index = (block, key) => {
+    const p = catalog.models[id(models[block])][2], i = p.findIndex((x) => x[0] === key);
+    if (i < 0) throw new Error(`${models[block]} has no ${key}`);
+    return [i, p[i][2] === 1];
+  };
+  const model = async (block, amp, cab) => { if (models[block] === amp) return; await s.setModel(PATH[block][0], id(amp), cab ? id(cab) : null); models[block] = amp; };
+  const set = async (all) => {
+    for (const [block, vals] of Object.entries(all)) for (const [k, v] of Object.entries(vals)) {
+      if (k === "on") await s.setEnabled(PATH[block][0], v);
+      else { const [i, isFloat] = index(block, k); await s.setParam(PATH[block][0], i, v, isFloat); }
+    }
+  };
+  const build = async (slot, silent) => {
+    await s.selectPreset(slot.setlist, slot.slot);
+    for (const k of Object.keys(models)) delete models[k];
+    for (const [block, [n, sym, cab]] of Object.entries(PATH)) { await model(block, sym, cab); await s.setEnabled(n, false); }
+    await s.setRouting(0, silent ? USB78_IN : 1, false); await s.setRouting(9, 2, true); await s.setRouting(29, silent ? USB12_OUT : MULTI_OUT, true);
+  };
+  const preset = async ({ name, own, amps, snapshots, apply, show, before }) => {
+    const names = own && (await s.presets(own.setlist)), exists = names?.[own.slot] === name;
+    const slot = exists ? { setlist: own.setlist, slot: own.slot } : await unusedSlot(s, lists);
+    let todo = apply;
+    if (exists) {
+      await s.selectPreset(slot.setlist, slot.slot);
+      const now = parsePreset(await s.readCurrent()).slots;
+      for (const [block, [n, sym]] of Object.entries(PATH)) {
+        const m = now.find((x) => x.number === n)?.model;
+        if (m === undefined || (!amps[block] && m !== id(sym) && block !== "clean" && block !== "dirty")) throw new Error(`"${name}" no longer has the standard sound path. Rename it on the Helix to keep it, and Shreddy will make a new one.`);
+        models[block] = catalog.syms[m];
+      }
+    } else await build(slot, false);
+    for (const [block, a] of Object.entries(amps)) if (models[block] !== a.amp) {
+      await model(block, a.amp, a.cab);
+      todo = snapshots.map((_, i) => i).filter((i) => todo.includes(i) || snapshots[i].set[block].on); // a new amp resets its own knobs
+    }
+    if (!exists) todo = snapshots.map((_, i) => i);
+    if (todo.length) {
+      const { assigned } = parsePreset(await s.readCurrent());
+      const knobs = new Set(snapshots.flatMap((x) => Object.entries(x.set).flatMap(([b, v]) => Object.keys(v).filter((k) => k !== "on").map((k) => `${b}:${k}`))));
+      for (const k of knobs) {
+        const [block, key] = k.split(":"), n = PATH[block][0], [i] = index(block, key);
+        if (assigned.get(`${n}:${i}`) !== SNAPSHOTS) await s.setSnapshotControlled(n, i, true);
+      }
+      for (const i of todo) {
+        await s.selectSnapshot(i);
+        // each snapshot has its own on/off per block, and a new preset starts with them on
+        if (!exists) for (const [n] of Object.values(PATH)) await s.setEnabled(n, false);
+        await set(snapshots[i].set);
+      }
+      if (!exists) {
+        let doc = await s.readCurrent();
+        snapshots.forEach((x, i) => { doc = renameSnapshotBlob(doc, i, x.name); });
+        await s.writeCurrent(doc, (b) => snapshots.every((x, i) => parsePreset(b).snapshots[i].name === x.name));
+      }
+      await s.selectSnapshot(0); // the preset always opens on Record
+      await s.save(slot.setlist, slot.slot, name);
+      const now = await s.presetInfo();
+      if (now.name !== name || now.slot !== slot.slot) throw new Error("The preset didn't save properly");
+    }
+    await s.selectSnapshot(show);
+    if (before && !(saved.setlist === slot.setlist && saved.slot === slot.slot)) keep(before, { ...saved, loaded: slot });
+    done = true; rmSync(restore);
+    return { ...slot, name };
+  };
+
+  try {
+    say({ ready: true });
+    for await (const line of createInterface({ input: process.stdin })) {
+      const c = JSON.parse(line);
+      try {
+        let ok = true;
+        if (!built && !c.preset) { await build(await unusedSlot(s, lists), true); built = true; }
+        if (c.model) await model(c.model.block, c.model.amp, c.model.cab);
+        if (c.set) await set(c.set);
+        if (c.reamp) { await new Promise((r) => setTimeout(r, 250)); writeFileSync(c.reamp.out, await reamp(readFileSync(c.reamp.clip))); }
+        if (c.preset) ok = await preset(c.preset);
+        say({ ok });
+      } catch (e) { say({ failed: e.message }); }
+    }
+  } finally {
+    if (!done) { const exact = await putBack(s, saved); rmSync(restore); say({ restored: exact }); }
   }
-  say({ loaded: PLAY_ALONG, created: !home });
 }
 
 const [cmd, arg] = process.argv.slice(2);
@@ -144,14 +235,14 @@ try {
   }
   alive = setInterval(() => s.poll().catch(() => {}), 1000); // keeps the session open while audio plays
   if (cmd === "state") {
-    const info = await s.presetInfo(), doc = parsePreset(await s.readCurrent());
-    say({ setlist: info.setlist, slot: info.slot, name: info.name, snapshots: named(doc), setlists: await s.setlists() });
+    const info = await s.presetInfo(), bytes = await s.readCurrent(), stored = await s.readStored(info.setlist, info.slot);
+    say({ setlist: info.setlist, slot: info.slot, name: info.name, edited: !stored || !same(bytes, stored), snapshots: named(parsePreset(bytes)), setlists: await s.setlists() });
   } else if (cmd === "presets") say({ presets: await s.presets(Number(arg)) });
   else if (cmd === "compare") await compare(s, JSON.parse(readFileSync(arg, "utf8")));
-  else if (cmd === "play-along") await playAlong(s, arg);
+  else if (cmd === "align") await align(s, arg);
   else if (cmd === "put-back") {
-    const there = existsSync(arg) && (await s.presetInfo()).name === PLAY_ALONG;
-    const exact = !there || (await putBack(s, JSON.parse(readFileSync(arg, "utf8"))));
+    const before = existsSync(arg) ? JSON.parse(readFileSync(arg, "utf8")) : null, now = await s.presetInfo();
+    const exact = !before || now.setlist !== before.loaded.setlist || now.slot !== before.loaded.slot || (await putBack(s, before));
     if (existsSync(arg)) rmSync(arg);
     say({ name: (await s.presetInfo()).name, exact });
   } else throw new Error(`unknown command ${cmd}`);
