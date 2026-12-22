@@ -180,6 +180,7 @@ export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange
                 <div className="flex-1 min-w-36">
                   <p className="text-sm font-semibold">{t.sectionName}</p>
                   <p className="text-xs text-muted-foreground">{new Date(t.createdAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · {Math.round(t.seconds)} s</p>
+                  {t.guitar && <p className="text-xs text-muted-foreground">{t.guitar} · {t.pickup}</p>}
                 </div>
                 {t.state === "ready" && (
                   <>

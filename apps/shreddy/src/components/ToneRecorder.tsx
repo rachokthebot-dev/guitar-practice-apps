@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { CheckCircleIcon, CircleNotchIcon, RecordIcon } from "@phosphor-icons/react";
 import { Slider } from "@music-apps/ui";
+import { GuitarPicker, useGuitar } from "@/components/GuitarPicker";
 import type { Take } from "@/lib/tone-takes";
 import { PILL, call, post, usePoll } from "@/lib/tone-client";
 
@@ -43,6 +44,7 @@ interface ToneRecorderProps {
 /** Takes the place of the transport while recording a part: get ready, countdown, record, what next. */
 export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare, onClose }: ToneRecorderProps) {
   const { mutate: cache } = useSWRConfig();
+  const guitar = useGuitar();
   const [takeId, setTakeId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [switching, setSwitching] = useState<"" | "load" | "back">("");
@@ -78,7 +80,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
   async function record() {
     setError(""); setStarting(true); setClock(null); onTime(section.startSec);
     try {
-      const t = await post<Take>(`/songs/${songId}/takes`, { sectionId: section.id, pitch, levelDb: level });
+      const t = await post<Take>(`/songs/${songId}/takes`, { sectionId: section.id, pitch, levelDb: level, guitar: guitar.guitar?.name ?? "", pickup: guitar.guitar ? guitar.pickup : "" });
       setTakeId(t.id);
       await mutate();
     } catch (e) { setError((e as Error).message); setTakeId(null); } finally { setStarting(false); }
@@ -117,7 +119,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
           <span className="text-[min(48vh,60vw)] font-bold leading-none tabular-nums text-foreground">{beat ? clicks.length - beat + 1 : ""}</span>
         </div>
       )}
-      <div role="region" aria-label={`Record ${section.name}`} className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 w-[calc(100%-1.5rem)] max-w-xl rounded-[2rem] glass p-4 sm:p-5">
+      <div role="region" aria-label={`Record ${section.name}`} className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 w-[calc(100%-1.5rem)] max-w-xl rounded-[2rem] glass p-4 sm:p-5 max-h-[calc(100dvh-2rem)] overflow-y-auto">
         {switching ? (
           <p role="status" className="h-14 flex items-center justify-center gap-3 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin" /> {switching === "load" ? "Loading Play along…" : "Putting your preset back…"}</p>
         ) : waiting ? (
@@ -144,6 +146,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
         ) : (
           <div className="space-y-3">
             <h2 className="text-lg font-semibold tracking-tight">Record {section.name} for tone matching</h2>
+            <GuitarPicker g={guitar} />
             <ol className="space-y-1.5 text-sm list-decimal pl-5">
               <li>Turn your guitar&apos;s volume and tone all the way up, and turn off any pedals before the Helix.</li>
               <li>
@@ -176,7 +179,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
             </p>
             {(error || failed) && <p role="alert" className="text-sm text-destructive">{error || failed}</p>}
             <div className="flex gap-2">
-              <button onClick={record} disabled={!hx || !!hxError} className={`${PILL} bg-primary text-primary-foreground`}><RecordIcon className="size-5 text-red-500" weight="fill" /> Record</button>
+              <button onClick={record} disabled={!hx || !!hxError || !!guitar.form} className={`${PILL} bg-primary text-primary-foreground`}><RecordIcon className="size-5 text-red-500" weight="fill" /> Record</button>
               <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Cancel</button>
             </div>
           </div>

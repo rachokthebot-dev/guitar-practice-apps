@@ -29,7 +29,7 @@ export interface ToneResult extends HelixTarget {
 }
 export interface Take {
   id: string; songId: string; sectionId: string | null; sectionName: string;
-  startSec: number; seconds: number; pitch: number; createdAt: string;
+  startSec: number; seconds: number; pitch: number; guitar: string; pickup: string; createdAt: string;
   state: "preparing" | "playing" | "ready" | "comparing" | "error";
   message: string;
   lead: number; clicks: number[]; // count-in: how long it lasts and when it clicks (s)
@@ -157,7 +157,7 @@ async function run(t: Take, job: () => Promise<void>, onError: (m: string) => vo
   }
 }
 
-export async function startTake(songId: string, sectionId: string, pitch: number, levelDb: number): Promise<Take> {
+export async function startTake(songId: string, sectionId: string, { pitch, levelDb, guitar, pickup }: { pitch: number; levelDb: number; guitar: string; pickup: string }): Promise<Take> {
   if (busy()) throw new Error("Another take or comparison is still running.");
   const id = randomUUID();
   g.toneJob = { id }; // claimed before the first await, so two taps can't both start
@@ -174,7 +174,7 @@ export async function startTake(songId: string, sectionId: string, pitch: number
     await mkdir(dir(id), { recursive: true });
     const t = toTake(await prisma.toneTake.create({
       data: {
-        id, songId, sectionId, sectionName: section.name, startSec: section.startSec, seconds, pitch,
+        id, songId, sectionId, sectionName: section.name, startSec: section.startSec, seconds, pitch, guitar, pickup,
         message: "Sending the backing to the Helix…", details: JSON.stringify({ lead: count.lead, clicks: count.clicks }),
       },
     }));

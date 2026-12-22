@@ -1,0 +1,11 @@
+-- CreateTable
+CREATE TABLE "Guitar" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "layout" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- AlterTable
+ALTER TABLE "ToneTake" ADD COLUMN "guitar" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "ToneTake" ADD COLUMN "pickup" TEXT NOT NULL DEFAULT '';

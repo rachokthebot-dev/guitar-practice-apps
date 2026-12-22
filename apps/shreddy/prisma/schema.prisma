@@ -93,6 +93,14 @@ model Section {
   toneTakes    ToneTake[]
 }
 
+// A guitar the user records Tone match takes with. layout = a key of LAYOUTS in src/lib/guitars.ts.
+model Guitar {
+  id        String   @id @default(uuid())
+  name      String
+  layout    String
+  createdAt DateTime @default(now())
+}
+
 // Tone match: one recording of the dry guitar over a section. The audio is in data/takes/<id>/.
 model ToneTake {
   id          String   @id
@@ -102,6 +110,8 @@ model ToneTake {
   startSec    Float
   seconds     Float
   pitch       Int      @default(0)
+  guitar      String   @default("") // name and pickup as they were when recorded
+  pickup      String   @default("")
   state       String   @default("preparing") // preparing, playing, ready, comparing, error
   message     String   @default("")
   details     String   @default("{}") // JSON: count-in, compared window, reference bands
