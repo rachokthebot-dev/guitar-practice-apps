@@ -10,6 +10,26 @@ import { PILL, call, post, usePoll } from "@/lib/tone-client";
 const LEVEL_KEY = "shreddy.toneLevel";
 const PLAY_ALONG = "Play along"; // the clean preset scripts/helix_tone.mjs keeps on the Helix
 
+// The bridge's Wi-Fi moves audio slower than you'd think: seconds of transfer per second of recording, measured.
+const UPLOAD = 0.58, DOWNLOAD = 0.65;
+
+/** The song goes to the bridge before it can play. Shows how long that takes, so the countdown isn't a surprise. */
+function Sending({ seconds }: { seconds: number }) {
+  const [t, setT] = useState(0);
+  useEffect(() => { const t0 = performance.now(), i = setInterval(() => setT((performance.now() - t0) / 1000), 200); return () => clearInterval(i); }, []);
+  const total = seconds * UPLOAD + 1, left = Math.ceil(total - t);
+  return (
+    <div role="status">
+      <div className="flex items-center gap-2 text-base font-semibold">
+        <CircleNotchIcon className="size-5 animate-spin" /> Sending the song to the Helix
+        <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">{left > 0 ? `about ${left} s` : "any moment"}</span>
+      </div>
+      <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-foreground" style={{ width: `${Math.min(1, t / total) * 100}%` }} /></div>
+      <p className="mt-2 text-sm text-muted-foreground">Then comes the countdown. Get your hands on the guitar.</p>
+    </div>
+  );
+}
+
 interface ToneRecorderProps {
   songId: string;
   section: { id: string; name: string; startSec: number; endSec: number };
@@ -101,13 +121,13 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare
         {switching ? (
           <p role="status" className="h-14 flex items-center justify-center gap-3 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin" /> {switching === "load" ? "Loading Play along…" : "Putting your preset back…"}</p>
         ) : waiting ? (
-          <p role="status" className="h-14 flex items-center justify-center gap-3 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin" /> Hands on the guitar…</p>
+          <Sending seconds={take ? take.lead + take.seconds : Math.min(60, section.endSec - section.startSec + 4)} />
         ) : isPlaying ? (
           <div role="status">
             <div className="flex items-center gap-2 text-base font-semibold">
               <RecordIcon className="size-5 text-red-500" weight="fill" />
-              {counting ? "Get ready" : inSong < take.seconds ? `Recording ${section.name}` : "Saving…"}
-              <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">{counting ? "" : `${Math.max(0, Math.ceil(take.seconds - inSong))} s left`}</span>
+              {counting ? "Get ready" : inSong < take.seconds ? `Recording ${section.name}` : "Done. Saving your take…"}
+              <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">{counting ? "" : inSong < take.seconds ? `${Math.ceil(take.seconds - inSong)} s left` : `about ${Math.max(1, Math.ceil((take.lead + take.seconds) * DOWNLOAD - (inSong - take.seconds)))} s`}</span>
             </div>
             <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-red-500" style={{ width: `${Math.max(0, Math.min(1, inSong / take.seconds)) * 100}%` }} /></div>
           </div>

@@ -19,9 +19,17 @@ const USB78_IN = 16, USB12_OUT = 10, MULTI_OUT = 1; // Input From / Output To va
 const { HelixSession } = await load("src/proto.js");
 const { TCPPipe } = await load("test/tcppipe.mjs");
 const { parsePreset, setIoBlob, KIND } = await load("src/preset.js");
+const { decodeAll } = await load("src/mp.js");
 
 const PLAY_ALONG = "Play along";
-const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+// Same preset? The Helix lists a preset's controllers in a different order after each write, so order is ignored there.
+const meaning = (bytes) => {
+  const tone = decodeAll(bytes)[2], get = (m, k) => (Array.isArray(m) ? m[k] : m?.pairs?.find(([x]) => x === k)?.[1]);
+  const table = get(tone, 4);
+  for (const list of Array.isArray(table) ? table : (table?.pairs ?? []).map(([, l]) => l)) if (Array.isArray(list)) list.sort((x, y) => (get(x, 0) ?? 0) - (get(y, 0) ?? 0));
+  return JSON.stringify(tone, (_, v) => (v instanceof Uint8Array ? Buffer.from(v).toString("hex") : v));
+};
+const same = (a, b) => meaning(a) === meaning(b);
 const ioOf = (b) => JSON.stringify(parsePreset(b).slots.filter((x) => x.ioSelect !== undefined).map((x) => [x.number, x.ioSelect]));
 const named = (doc) => {
   const all = doc.snapshots.map((x, k) => ({ k, name: (x.name || "").trim() }));
@@ -123,9 +131,17 @@ async function playAlong(s, before) {
 }
 
 const [cmd, arg] = process.argv.slice(2);
-let s, alive;
+let pipe, s, alive;
 try {
-  s = await HelixSession.open(await TCPPipe.connect(HOST));
+  // Right after another client (the editor) lets go, the Helix can ignore the first session.
+  for (let tries = 1; !s; tries++) {
+    pipe = await TCPPipe.connect(HOST);
+    try { s = await HelixSession.open(pipe); } catch (e) {
+      pipe.close?.();
+      if (tries === 3) throw new Error(`The Helix didn't answer (${e.message}). Close the HelixBridge editor and try again.`);
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
   alive = setInterval(() => s.poll().catch(() => {}), 1000); // keeps the session open while audio plays
   if (cmd === "state") {
     const info = await s.presetInfo(), doc = parsePreset(await s.readCurrent());
@@ -135,10 +151,14 @@ try {
   else if (cmd === "play-along") await playAlong(s, arg);
   else if (cmd === "put-back") {
     const there = existsSync(arg) && (await s.presetInfo()).name === PLAY_ALONG;
-    if (there) await putBack(s, JSON.parse(readFileSync(arg, "utf8")));
+    const exact = !there || (await putBack(s, JSON.parse(readFileSync(arg, "utf8"))));
     if (existsSync(arg)) rmSync(arg);
-    say({ name: (await s.presetInfo()).name });
+    say({ name: (await s.presetInfo()).name, exact });
   } else throw new Error(`unknown command ${cmd}`);
 } catch (e) {
   say({ error: e.message }); process.exitCode = 1;
-} finally { clearInterval(alive); await s?.close().catch(() => {}); }
+} finally {
+  clearInterval(alive);
+  await s?.close().catch(() => {});
+  pipe?.close?.(); // also when opening the session failed, or this process would keep the bridge to itself
+}

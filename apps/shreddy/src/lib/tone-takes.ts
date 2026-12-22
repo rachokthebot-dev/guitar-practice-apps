@@ -18,6 +18,7 @@ import { COMPARE_SEC, MAX_TAKE_SEC, RATE, bandProfile, buildBacking, busiestWind
 
 const HOST = process.env.HELIX_BRIDGE_HOST || "helixbridge.local";
 const HELIX_SCRIPT = process.env.HELIX_TONE_SCRIPT || path.resolve(process.cwd(), "..", "scripts", "helix_tone.mjs");
+const PLAY_DELAY_MS = 420; // from the end of the upload to the first sound; measured 0.32-0.54 s on the Helix LT over Wi-Fi
 export const ID = /^[0-9a-f-]{36}$/;
 export const TAKE_FILE = /^(di|ref|cmp-\d+-\d+-\d+)\.wav$/;
 
@@ -182,7 +183,7 @@ export async function startTake(songId: string, sectionId: string, pitch: number
       const audio = await readAudio(files, t.startSec, seconds, pitch);
       let sent = Promise.resolve();
       const di = (await playAndRecord(buildBacking(audio, count, levelDb), () => {
-        t.state = "playing"; t.message = "Play along"; g.toneJob = { id, playingSince: Date.now() }; sent = save(t);
+        t.state = "playing"; t.message = "Play along"; g.toneJob = { id, playingSince: Date.now() + PLAY_DELAY_MS }; sent = save(t);
       })).slice(Math.round(count.lead * RATE));
       await sent;
       if (di.length < RATE || db(peak(di)) < -60) throw new Error("No guitar came in. Check that it's plugged into the Helix's Guitar input and its volume is up.");
