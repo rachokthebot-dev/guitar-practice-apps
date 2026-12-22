@@ -8,7 +8,6 @@ import {
   DownloadSimpleIcon,
   PencilSimpleIcon,
   PlusIcon,
-  RecordIcon,
   WaveformIcon,
   BookOpenTextIcon,
   ShareNetworkIcon,
@@ -228,14 +227,18 @@ export function SectionStrip({
           <p className="text-sm text-muted-foreground">No sections yet. Add one to start looping.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {sections.map((section, idx) => {
             const isSelected = selectedSectionIds.includes(section.id);
             const isPlaying = currentTime >= section.startSec && currentTime < section.endSec;
+            const bars = getBarCount(section, beatTimestamps, timeSignature);
+            const takes = takeCount(section), loops = loopCounts[section.id] ?? 0;
+            const lesson = lessons[section.id]?.status === "error" ? undefined : lessons[section.id];
+            const stop = (e: React.MouseEvent) => e.stopPropagation();
             return (
               <div
                 key={section.id}
-                className={`min-w-0 px-4 py-3 rounded-2xl border transition-all duration-200 ease-spring cursor-pointer active:scale-[0.97] relative ${
+                className={`min-w-0 px-3 py-2 rounded-xl border transition-all duration-200 ease-spring cursor-pointer active:scale-[0.97] relative ${
                   isSelected
                     ? "bg-loop/10 border-loop ring-1 ring-inset ring-loop"
                     : isPlaying
@@ -244,19 +247,28 @@ export function SectionStrip({
                 }`}
                 onClick={() => onSelectSection(section)}
               >
-                <div className="flex items-center gap-2 mb-0.5">
-                  <div className={`size-2.5 shrink-0 rounded-full ${SECTION_DOT_COLORS[idx % SECTION_DOT_COLORS.length]} ${isPlaying ? "animate-pulse" : ""}`} />
-                  <span className="text-base font-semibold text-foreground truncate">{section.name}</span>
+                <div className="flex items-center gap-1.5">
+                  <div className={`size-2 shrink-0 rounded-full ${SECTION_DOT_COLORS[idx % SECTION_DOT_COLORS.length]} ${isPlaying ? "animate-pulse" : ""}`} />
+                  <span className="text-[15px] leading-5 font-semibold text-foreground truncate">{section.name}</span>
+                  {!editMode && (
+                    <span className="ml-auto shrink-0 flex items-center gap-1.5 text-xs font-medium tabular-nums">
+                      {loops > 0 && <span className="flex items-center gap-0.5 text-loop" title={`Looped ${loops} times`}><ArrowClockwiseIcon className="size-3" />{loops}</span>}
+                      {lesson && !isSelected && <BookOpenTextIcon className={`size-3.5 text-orange-400 ${lesson.status === "ready" ? "" : "animate-pulse"}`} aria-label={lesson.status === "ready" ? "Has a lesson" : "Lesson is being made"} />}
+                      {takes > 0 && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); onShowTakes(); }}
+                          aria-label={`${takes} ${takes === 1 ? "take" : "takes"} of ${section.name}`}
+                          className="relative flex items-center gap-0.5 text-foreground after:absolute after:-inset-3"
+                        >
+                          <WaveformIcon className="size-3.5 text-red-500" />{takes}
+                        </button>
+                      )}
+                    </span>
+                  )}
                 </div>
-                <span className={`text-sm tabular-nums block ${isSelected ? "text-loop" : "text-muted-foreground"}`}>
-                  {formatTime(section.startSec)} – {formatTime(section.endSec)}
-                </span>
-                {(() => {
-                  const bars = getBarCount(section, beatTimestamps, timeSignature);
-                  return bars !== null ? (
-                    <span className="text-xs text-muted-foreground block">~{bars} {bars === 1 ? "bar" : "bars"}</span>
-                  ) : null;
-                })()}
+                <div className={`text-xs leading-4 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis ${isSelected ? "text-loop" : "text-muted-foreground"}`}>
+                  {formatTime(section.startSec)} – {formatTime(section.endSec)}{bars !== null && ` · ${bars} ${bars === 1 ? "bar" : "bars"}`}
+                </div>
                 {editMode && (
                   <div className="flex items-center justify-end -mr-2 -mb-1">
                     <div className="flex items-center gap-0">
@@ -275,56 +287,25 @@ export function SectionStrip({
                     </div>
                   </div>
                 )}
-                {!editMode && (() => {
-                  const lesson = lessons[section.id];
-                  const stop = (e: React.MouseEvent) => e.stopPropagation();
-                  if (lesson?.status === "ready") {
-                    return (
-                      <a href={`/songtheory/l/${lesson.slug}`} onClick={stop} className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold bg-orange-500/15 text-orange-400 active:scale-95">
-                        <BookOpenTextIcon className="size-4" /> Lesson
-                      </a>
-                    );
-                  }
-                  if (lesson && lesson.status !== "error") {
-                    return (
-                      <a href={`/songtheory/l/${lesson.slug}`} onClick={stop} className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                        <span className="size-2 rounded-full bg-loop animate-pulse" /> Decoding…
-                      </a>
-                    );
-                  }
-                  if (!isSelected) return null;
-                  return (
+                {!editMode && isSelected && (
+                  <div className="mt-1.5 flex gap-1.5 text-[13px] font-semibold">
                     <a
-                      href={`/songtheory/new?song=${encodeURIComponent(songId)}&section=${encodeURIComponent(section.id)}`}
+                      href={lesson ? `/songtheory/l/${lesson.slug}` : `/songtheory/new?song=${encodeURIComponent(songId)}&section=${encodeURIComponent(section.id)}`}
                       onClick={stop}
-                      className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold border border-border text-foreground active:scale-95"
+                      className={`flex-1 h-10 rounded-lg grid place-items-center active:scale-95 ${lesson?.status === "ready" ? "bg-orange-500/15 text-orange-600 dark:text-orange-400" : "bg-background/70 border border-border text-foreground"}`}
                     >
-                      <BookOpenTextIcon className="size-4" /> Explain
+                      {!lesson ? "Explain" : lesson.status === "ready" ? "Lesson" : "Decoding…"}
                     </a>
-                  );
-                })()}
-                {!editMode && takeCount(section) > 0 && (
-                  <button
-                    onClick={(e) => { e.stopPropagation(); onShowTakes(); }}
-                    className="mt-1 -mb-1 -ml-1 px-1 min-h-11 inline-flex items-center gap-1.5 text-sm font-medium text-foreground active:scale-95"
-                  >
-                    <WaveformIcon className="size-4 text-red-500" /> {takeCount(section)} {takeCount(section) === 1 ? "take" : "takes"}
-                  </button>
-                )}
-                {!editMode && isSelected && onRecordTone && (
-                  <button
-                    onClick={(e) => { e.stopPropagation(); onRecordTone(section); }}
-                    aria-label={`Record ${section.name} for tone matching`}
-                    className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold border border-border text-foreground whitespace-nowrap active:scale-95"
-                  >
-                    <RecordIcon className="size-4 text-red-500" weight="fill" /> Record
-                  </button>
-                )}
-                {(loopCounts[section.id] ?? 0) > 0 && (
-                  <span className="text-xs text-loop font-medium flex items-center gap-1 mt-1">
-                    <ArrowClockwiseIcon className="size-3" />
-                    {loopCounts[section.id]} loops
-                  </span>
+                    {onRecordTone && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onRecordTone(section); }}
+                        aria-label={`Record ${section.name} for tone matching`}
+                        className="flex-1 h-10 rounded-lg bg-background/70 border border-border text-red-600 dark:text-red-400 active:scale-95"
+                      >
+                        Record
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             );
