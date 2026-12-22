@@ -6,6 +6,7 @@ import { SidebarMenuButton } from "@music-apps/shared/app-shell";
 import { Shell } from "@/components/shell";
 import { progressions, type Progression } from "@/lib/progressions";
 import { getProgressionInKey, ALL_KEYS, type Chord } from "@/lib/music-theory";
+import { SoundSwitch } from "@/components/sound-switch";
 import { BandMode } from "@/components/band-mode";
 import { playProgressionOnce, playChord, ensureAudioContext, stopPlayback } from "@/lib/audio-engine";
 import { getProgressionInKey as getRootChord } from "@/lib/music-theory";
@@ -316,6 +317,7 @@ export default function EarTrainingPage() {
           <div className="flex items-center gap-1 mb-5">
             <SidebarMenuButton />
             <h1 className="text-xl font-semibold tracking-tight">Ear Training</h1>
+            {mode !== "band" && <SoundSwitch className="ml-auto" />}
           </div>
 
           {/* Mode tabs */}

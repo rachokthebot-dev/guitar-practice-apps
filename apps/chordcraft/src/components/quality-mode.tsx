@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSound } from "@/lib/piano";
 import { PlayIcon, SkipForwardIcon } from "@phosphor-icons/react";
 import { QUALITIES, QUALITY_LABEL, SEVENTHS, TRIADS, chordName, makeQualityQuestion, playQuality, spellTriad, type Quality, type QualityQuestion } from "@/lib/qualities";
 import { TIMBRES, type Timbre } from "@/lib/degrees";
@@ -34,6 +35,7 @@ const THIRDS: Record<Quality, string> = {
 
 export function QualityMode({ initial }: { initial: QualitySettings }) {
   const [s, setS] = useState<QualitySettings>(initial);
+  const sound = useSound();
   const [q, setQ] = useState<QualityQuestion | null>(null);
   const [answer, setAnswer] = useState<Quality | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
@@ -75,7 +77,7 @@ export function QualityMode({ initial }: { initial: QualitySettings }) {
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground w-14">Sound</span>
           <div className="flex bg-muted rounded-2xl p-1">
-            <button onClick={() => setS({ ...s, timbre: "triangle" })} className={chip(s.timbre === "triangle")}>Soft</button>
+            <button onClick={() => setS({ ...s, timbre: "triangle" })} className={chip(s.timbre === "triangle")}>{sound === "piano" ? "Piano" : "Soft"}</button>
             <button onClick={() => setS({ ...s, timbre: "vary" })} className={chip(s.timbre === "vary")}>Mixed</button>
           </div>
         </div>

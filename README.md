@@ -313,6 +313,8 @@ If you want them reachable off your LAN — e.g. an iPad over cellular — point
 
 [MIT](LICENSE). Take what you want.
 
+ChordCraft's piano is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (15 notes, MP3 conversion by the Tone.js project).
+
 ## Why this repo exists
 
 I'm a guitar player who builds web apps. I started writing one for my own practice (Shreddy), then needed a place to clip licks (LickBank), then ear training (ChordCraft), then a metronome that didn't drift on iPad, then a way to wrangle my Helix LT presets (SoundPath), then somewhere to assemble a gig out of all of it (Setlists). Now they share enough scaffolding that they belong in one repo.

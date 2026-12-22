@@ -1,5 +1,6 @@
 import * as Tone from "tone";
 import { ensureAudioContext } from "./audio-engine";
+import { earPiano } from "./piano";
 import { TIMBRES, type Timbre } from "./degrees";
 
 // Chord-quality ear training: hear a triad, name its quality. Each quality
@@ -73,7 +74,9 @@ let synth: Tone.PolySynth | null = null;
 let current: Timbre | null = null;
 const DB: Record<Timbre, number> = { triangle: -8, sine: -6, square: -18, sawtooth: -18 };
 
-function getSynth(t: Timbre) {
+function getSynth(t: Timbre): Tone.PolySynth | Tone.Sampler {
+  const piano = t === "triangle" ? earPiano.get() : null; // the plain sound; the others are for variety
+  if (piano) return piano;
   if (!synth) {
     synth = new Tone.PolySynth(Tone.Synth, { envelope: { attack: 0.02, decay: 0.3, sustain: 0.45, release: 0.9 } }).toDestination();
     synth.maxPolyphony = 8;

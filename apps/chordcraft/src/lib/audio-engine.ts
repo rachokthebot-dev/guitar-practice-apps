@@ -1,5 +1,6 @@
 import * as Tone from "tone";
 import { type Chord, chordToNotes } from "./music-theory";
+import { pianoFor } from "./piano";
 
 let synth: Tone.PolySynth | null = null;
 let bassSynth: Tone.MonoSynth | null = null;
@@ -58,6 +59,10 @@ function getSynth(): Tone.PolySynth {
   }
   return synth;
 }
+
+const piano = pianoFor((s) => { s.volume.value = 12; s.connect(getChordVolume()); });
+/** What plays the chords right now. Asked per chord, so the piano can take over once it has loaded. */
+const chordVoice = () => piano.get() ?? getSynth();
 
 function getBassSynth(): Tone.MonoSynth {
   if (!bassSynth) {
@@ -171,9 +176,8 @@ export async function ensureAudioContext(): Promise<void> {
 
 export async function playChord(chord: Chord, duration: string = "2n"): Promise<void> {
   await ensureAudioContext();
-  const s = getSynth();
   const notes = chordToNotes(chord.root, chord.quality, 3);
-  s.triggerAttackRelease(notes, duration);
+  chordVoice().triggerAttackRelease(notes, duration);
 }
 
 export interface PlaybackCallbacks {
@@ -190,7 +194,6 @@ export async function playProgression(
   await ensureAudioContext();
   stopPlayback();
 
-  const s = getSynth();
   const bass = getBassSynth();
   const kickDrum = getKick();
   const snareDrum = getSnare();
@@ -206,7 +209,7 @@ export async function playProgression(
 
     // Chord synth — plays on beat 1 of each bar
     const chordEventId = Tone.getTransport().schedule((time) => {
-      s.triggerAttackRelease(notes, "1n", time);
+      chordVoice().triggerAttackRelease(notes, "1n", time);
       Tone.getDraw().schedule(() => {
         callbacks?.onChordChange?.(i);
       }, time);
@@ -283,6 +286,7 @@ export function stopPlayback(): void {
   scheduledEvents = [];
   isPlaying = false;
   synth?.releaseAll();
+  piano.stop();
 }
 
 export function getIsPlaying(): boolean {
@@ -332,7 +336,6 @@ export async function playProgressionOnce(
   await ensureAudioContext();
   stopPlayback();
 
-  const s = getSynth();
   Tone.getTransport().bpm.value = bpm;
   Tone.getTransport().loop = false;
   isPlaying = true;
@@ -344,7 +347,7 @@ export async function playProgressionOnce(
       const notes = chordToNotes(chord.root, chord.quality, 3);
 
       const chordEventId = Tone.getTransport().schedule((time) => {
-        s.triggerAttackRelease(notes, "1n", time);
+        chordVoice().triggerAttackRelease(notes, "1n", time);
         Tone.getDraw().schedule(() => {
           callbacks?.onChordChange?.(i);
         }, time);

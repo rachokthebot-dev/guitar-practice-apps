@@ -18,6 +18,7 @@ import {
   setBassVolume,
   setDrumVolume,
 } from "@/lib/audio-engine";
+import { SoundSwitch } from "@/components/sound-switch";
 import { ChordDiagram } from "@/components/chord-diagram";
 import { getVoicings } from "@/lib/chord-voicings";
 import { usePracticeStats } from "@/hooks/usePracticeStats";
@@ -409,6 +410,8 @@ export default function Home() {
 
           {/* Backing track controls */}
           <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
+            <SoundSwitch />
+
             {/* Bass toggle */}
             <button
               onClick={handleBassToggle}

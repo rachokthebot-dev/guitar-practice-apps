@@ -1,5 +1,6 @@
 import * as Tone from "tone";
 import { ensureAudioContext } from "./audio-engine";
+import { earPiano } from "./piano";
 import { DEGREE_KEYS, TIMBRES, spellMajor, type Timbre } from "./degrees";
 
 // Modes heard as colours: a drone on the tonic, the scale over it, and a
@@ -67,7 +68,7 @@ function voices(t: Timbre) {
   synth.volume.value = DB[t];
   // polyphonic, so a second press can start a new drone while the last one rings out
   if (!drone) { drone = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "sine" }, envelope: { attack: 0.2, decay: 0, sustain: 1, release: 0.8 } }).toDestination(); drone.volume.value = -14; }
-  return { synth, drone };
+  return { synth: (t === "triangle" && earPiano.get()) || synth, drone };
 }
 const f = (m: number) => Tone.Frequency(m, "midi").toFrequency();
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSound } from "@/lib/piano";
 import { PlayIcon, SkipForwardIcon, MusicNotesIcon, SpeakerHighIcon } from "@phosphor-icons/react";
 import {
   DEGREE_KEYS, TIMBRES, displayKey, makeDegreeQuestion, pathHome, playCadence, playQuestion, playTestNote, spellMajor,
@@ -26,6 +27,7 @@ const TIMBRE_LABEL: Record<Timbre | "vary", string> = { triangle: "Soft", sine: 
 
 export function DegreeMode({ initial }: { initial: DegreeSettings }) {
   const [s, setS] = useState<DegreeSettings>(initial);
+  const sound = useSound();
   const [q, setQ] = useState<DegreeQuestion | null>(null);
   const [answer, setAnswer] = useState<number | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
@@ -84,7 +86,7 @@ export function DegreeMode({ initial }: { initial: DegreeSettings }) {
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-2">Sound</span>
           <div className="flex bg-muted rounded-2xl p-1">
             {(["triangle", "vary"] as const).map((t) => (
-              <button key={t} onClick={() => setS({ ...s, timbre: t })} className={chip(s.timbre === t)}>{TIMBRE_LABEL[t]}</button>
+              <button key={t} onClick={() => setS({ ...s, timbre: t })} className={chip(s.timbre === t)}>{t === "triangle" && sound === "piano" ? "Piano" : TIMBRE_LABEL[t]}</button>
             ))}
           </div>
         </div>

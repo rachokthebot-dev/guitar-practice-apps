@@ -1,5 +1,6 @@
 import * as Tone from "tone";
 import { ensureAudioContext } from "./audio-engine";
+import { earPiano } from "./piano";
 
 // Functional ear training: a cadence sets the key, then one note is played
 // and you name its scale degree. The note's role in the key is the skill,
@@ -65,7 +66,9 @@ export function makeDegreeQuestion(set: number[], keys: string[], timbre: Timbre
 let synth: Tone.PolySynth | null = null;
 let current: Timbre | null = null;
 
-function getSynth(t: Timbre): Tone.PolySynth {
+function getSynth(t: Timbre): Tone.PolySynth | Tone.Sampler {
+  const piano = t === "triangle" ? earPiano.get() : null; // the plain sound; the others are for variety
+  if (piano) return piano;
   if (!synth) {
     synth = new Tone.PolySynth(Tone.Synth, {
       envelope: { attack: 0.02, decay: 0.3, sustain: 0.45, release: 0.8 },

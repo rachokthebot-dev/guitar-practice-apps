@@ -1,5 +1,6 @@
 import * as Tone from "tone";
 import { ensureAudioContext } from "./audio-engine";
+import { earPiano } from "./piano";
 
 export interface Interval {
   name: string;
@@ -82,7 +83,7 @@ function getIntervalSynth(): Tone.Synth {
 
 export async function playInterval(rootNote: string, semitones: number): Promise<void> {
   await ensureAudioContext();
-  const synth = getIntervalSynth();
+  const synth = earPiano.get() ?? getIntervalSynth();
   const secondNote = semitonesToNote(rootNote, semitones);
 
   const now = Tone.now();
