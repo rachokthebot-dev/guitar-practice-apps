@@ -1,23 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { CaretDownIcon, CaretUpIcon, CircleNotchIcon, GuitarIcon, PlayIcon, RecordIcon, StopIcon, TrashIcon } from "@phosphor-icons/react";
-import { Slider } from "@music-apps/ui";
+import { CaretDownIcon, CaretUpIcon, CircleNotchIcon, GuitarIcon, PlayIcon, StopIcon, TrashIcon } from "@phosphor-icons/react";
 import { getAudioContext } from "@/lib/audio-context";
 import type { HelixTarget, Take, ToneResult } from "@/lib/tone-takes";
-
-const API = "/shreddy/api";
-const LEVEL_KEY = "shreddy.toneLevel";
-const PILL = "h-11 px-4 rounded-full inline-flex items-center justify-center gap-2 text-sm font-semibold active:scale-95 transition-transform disabled:opacity-40";
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(`${API}${url}`, init);
-  const b = await r.json().catch(() => ({ error: `Error ${r.status}` }));
-  if (!r.ok) throw new Error(b.error ?? `Error ${r.status}`);
-  return b as T;
-}
-const post = <T,>(url: string, body: unknown) => call<T>(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+import { API, PILL, call, post, usePoll } from "@/lib/tone-client";
 
 /** Loops one or two clips in sync at matched volume; `side` picks which one is heard. */
 function useABPlayer() {
@@ -120,50 +108,27 @@ function PresetPicker({ onStart, onCancel }: { onStart: (t: HelixTarget[] | null
   );
 }
 
-function PlayingBar({ take }: { take: Take }) {
-  // the server's clock and this device's may differ, so count from when we first saw the take playing
-  const [since] = useState(() => Date.now());
-  const [now, setNow] = useState(since);
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 100); return () => clearInterval(t); }, []);
-  const lead = take.lead ?? 0, t = (now - since) / 1000 - lead;
-  return (
-    <div role="status">
-      <p className="text-base font-semibold">{t < 0 ? "Count-in…" : t < take.seconds ? "Play along" : "Saving…"}</p>
-      <div className="mt-2 h-2 rounded-full bg-muted overflow-hidden"><div className="h-full bg-red-500" style={{ width: `${Math.max(0, Math.min(1, t / take.seconds)) * 100}%` }} /></div>
-    </div>
-  );
-}
-
 interface TonePanelProps {
   songId: string;
-  section: { id: string; name: string; startSec: number; endSec: number } | null;
-  pitch: number;
-  slowed: boolean;
-  stemsReady: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  picking: string | null; // the take whose preset picker is open
+  onPickingChange: (takeId: string | null) => void;
   onBeforeAudio: () => void; // pauses the song
 }
 
-const subscribeLevel = (cb: () => void) => { window.addEventListener("storage", cb); return () => window.removeEventListener("storage", cb); };
-
-/** Tone match: play along with a section, record the dry guitar, compare Helix presets with the record. */
-export function TonePanel({ songId, section, pitch, slowed, stemsReady, onBeforeAudio }: TonePanelProps) {
-  const [open, setOpen] = useState(false);
-  const [picking, setPicking] = useState<string | null>(null);
+/** Tone match takes: listen back, and compare Helix presets with the record. Recording starts from a section card. */
+export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange, onBeforeAudio }: TonePanelProps) {
   const [error, setError] = useState("");
-  const [starting, setStarting] = useState(false);
-  const storedLevel = useSyncExternalStore(subscribeLevel, () => Number(localStorage.getItem(LEVEL_KEY) ?? -9), () => -9);
-  const [draftLevel, setLevel] = useState<number | null>(null);
-  const level = draftLevel ?? storedLevel;
-  const { data: takes = [], mutate } = useSWR<Take[]>(open ? `/songs/${songId}/takes` : null, call, {
-    refreshInterval: (d) => (d?.some((t) => ["preparing", "playing", "comparing"].includes(t.state)) ? 500 : 0),
-  });
+  const { data: takes = [], mutate } = useSWR<Take[]>(open ? `/songs/${songId}/takes` : null, call);
   const ab = useABPlayer();
   const active = takes.find((t) => ["preparing", "playing", "comparing"].includes(t.state));
+  usePoll(open && !!active, 500, mutate);
   const file = (t: Take, f: string) => `${API}/takes/${t.id}/audio?file=${f}`;
 
   async function act(fn: () => Promise<unknown>) {
-    setError(""); ab.stop(); onBeforeAudio(); setStarting(true);
-    try { await fn(); await mutate(); } catch (e) { setError((e as Error).message); } finally { setStarting(false); }
+    setError(""); ab.stop(); onBeforeAudio();
+    try { await fn(); await mutate(); } catch (e) { setError((e as Error).message); }
   }
   function listen(key: string, urls: string[], first = 0) {
     if (ab.playing === key) { ab.stop(); return; }
@@ -195,44 +160,18 @@ export function TonePanel({ songId, section, pitch, slowed, stemsReady, onBefore
   };
 
   return (
-    <div className="bg-card border border-border rounded-xl p-3 mb-3">
-      <button onClick={() => { if (open) ab.stop(); setOpen(!open); }} aria-expanded={open} className="flex items-center gap-2 text-sm font-semibold text-foreground w-full">
+    <div id="tone-match" className="bg-card border border-border rounded-xl p-3 mb-3 scroll-mt-4">
+      <button onClick={() => { if (open) ab.stop(); onOpenChange(!open); }} aria-expanded={open} className="flex items-center gap-2 text-sm font-semibold text-foreground w-full">
         <GuitarIcon className="size-4 text-muted-foreground" />
         Tone match
-        {!open && <span className="text-xs text-muted-foreground font-normal truncate">Play along and compare your presets</span>}
+        {!open && <span className="text-xs text-muted-foreground font-normal truncate">Your takes, compared with the record</span>}
         {open ? <CaretUpIcon className="size-4 text-muted-foreground ml-auto" /> : <CaretDownIcon className="size-4 text-muted-foreground ml-auto" />}
       </button>
 
       {open && (
         <div className="mt-3 space-y-4">
-          {active?.state === "playing" ? <PlayingBar key={active.id} take={active} /> : active ? (
-            <p role="status" className="text-sm flex items-center gap-2"><CircleNotchIcon className="size-4 animate-spin shrink-0" /> {active.message}</p>
-          ) : !stemsReady ? (
-            <p className="text-sm text-muted-foreground">The song&apos;s stems are needed to take the guitar out of the backing. They aren&apos;t ready yet.</p>
-          ) : !section ? (
-            <p className="text-sm text-muted-foreground">Select one section above to record it.</p>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <button
-                  onClick={() => act(() => post(`/songs/${songId}/takes`, { sectionId: section.id, pitch, levelDb: level }))}
-                  disabled={starting} className={`${PILL} bg-primary text-primary-foreground`}
-                >
-                  <RecordIcon className="size-5 text-red-500" weight="fill" /> Record {section.name}
-                </button>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground w-full sm:w-64">
-                  <span className="shrink-0">Backing volume</span>
-                  <Slider aria-label="Backing volume" min={-24} max={0} step={1} value={[level]}
-                    onValueChange={(v: number | readonly number[]) => { const n = typeof v === "number" ? v : v[0]; setLevel(n); localStorage.setItem(LEVEL_KEY, String(n)); }} />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                The backing plays through the Helix, without guitar, after a count-in.
-                {slowed && " It plays at full speed."}
-                {section.endSec - section.startSec > 55 && " Long sections stop at about 55 seconds."}
-              </p>
-            </div>
-          )}
+          {active && <p role="status" className="text-sm flex items-center gap-2"><CircleNotchIcon className="size-4 animate-spin shrink-0" /> {active.message}</p>}
+          {!takes.length && <p className="text-sm text-muted-foreground">No takes yet. Select a section and tap Record on its card.</p>}
           {(error || ab.error) && <p role="alert" className="text-sm text-destructive">{error || ab.error}</p>}
 
           {takes.filter((t) => t !== active).map((t) => (
@@ -247,7 +186,7 @@ export function TonePanel({ songId, section, pitch, slowed, stemsReady, onBefore
                     <button onClick={() => listen(t.id, [file(t, "di.wav")])} disabled={!!active} className={`${PILL} border border-border`}>
                       {ab.playing === t.id ? <StopIcon className="size-4" weight="fill" /> : <PlayIcon className="size-4" weight="fill" />} {ab.playing === t.id ? "Stop" : "Dry take"}
                     </button>
-                    <button onClick={() => setPicking(picking === t.id ? null : t.id)} disabled={!!active} className={`${PILL} border border-border`}>Compare presets</button>
+                    <button onClick={() => onPickingChange(picking === t.id ? null : t.id)} disabled={!!active} className={`${PILL} border border-border`}>Compare presets</button>
                   </>
                 )}
                 <button
@@ -259,7 +198,7 @@ export function TonePanel({ songId, section, pitch, slowed, stemsReady, onBefore
               </div>
               {t.message && <p className={`mt-1 text-sm ${t.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{t.message}</p>}
               {picking === t.id && !active && (
-                <div className="mt-3"><PresetPicker onCancel={() => setPicking(null)} onStart={(targets) => { setPicking(null); void act(() => post(`/takes/${t.id}`, { targets })); }} /></div>
+                <div className="mt-3"><PresetPicker onCancel={() => onPickingChange(null)} onStart={(targets) => { onPickingChange(null); void act(() => post(`/takes/${t.id}`, { targets })); }} /></div>
               )}
               {t.results.length > 0 && (
                 <>

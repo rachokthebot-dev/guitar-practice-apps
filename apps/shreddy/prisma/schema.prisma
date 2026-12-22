@@ -50,6 +50,7 @@ model Song {
   importJob        ImportJob?
   folders          SongFolder[]
   practiceSessions PracticeSession[]
+  toneTakes        ToneTake[]
 }
 
 model Folder {
@@ -89,6 +90,29 @@ model Section {
 
   song         Song                @relation(fields: [songId], references: [id], onDelete: Cascade)
   practiceLogs SectionPracticeLog[]
+  toneTakes    ToneTake[]
+}
+
+// Tone match: one recording of the dry guitar over a section. The audio is in data/takes/<id>/.
+model ToneTake {
+  id          String   @id
+  songId      String
+  sectionId   String?  // null once the section is deleted or re-analyzed away; the take stays
+  sectionName String
+  startSec    Float
+  seconds     Float
+  pitch       Int      @default(0)
+  state       String   @default("preparing") // preparing, playing, ready, comparing, error
+  message     String   @default("")
+  details     String   @default("{}") // JSON: count-in, compared window, reference bands
+  results     String   @default("[]") // JSON: presets compared, closest first
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  song    Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  section Section? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+
+  @@index([songId, createdAt])
 }
 
 model ImportJob {

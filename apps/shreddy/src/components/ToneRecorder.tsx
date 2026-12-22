@@ -1,0 +1,167 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import useSWR, { useSWRConfig } from "swr";
+import { CheckCircleIcon, CircleNotchIcon, RecordIcon } from "@phosphor-icons/react";
+import { Slider } from "@music-apps/ui";
+import type { Take } from "@/lib/tone-takes";
+import { PILL, call, post, usePoll } from "@/lib/tone-client";
+
+const LEVEL_KEY = "shreddy.toneLevel";
+const PLAY_ALONG = "Play along"; // the clean preset scripts/helix_tone.mjs keeps on the Helix
+
+interface ToneRecorderProps {
+  songId: string;
+  section: { id: string; name: string; startSec: number; endSec: number };
+  pitch: number;
+  slowed: boolean;
+  onTime: (songSec: number) => void; // moves the player's playhead while the Helix plays
+  onCompare: (takeId: string) => void;
+  onClose: () => void;
+}
+
+/** Takes the place of the transport while recording a part: get ready, countdown, record, what next. */
+export function ToneRecorder({ songId, section, pitch, slowed, onTime, onCompare, onClose }: ToneRecorderProps) {
+  const { mutate: cache } = useSWRConfig();
+  const [takeId, setTakeId] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [switching, setSwitching] = useState<"" | "load" | "back">("");
+  const [error, setError] = useState("");
+  const [leaveAnyway, setLeaveAnyway] = useState(false);
+  const [level, setLevel] = useState(() => Number(localStorage.getItem(LEVEL_KEY) ?? -9));
+  const [clock, setClock] = useState<number | null>(null); // seconds since the Helix began the count-in
+  const { data: hx, error: hxError, isValidating, mutate: recheck } = useSWR<{ name: string }>(takeId || starting ? null : "/helix", call, { shouldRetryOnError: false, dedupingInterval: 0 });
+  const [preset, setPreset] = useState(""); // last known, because the Helix isn't asked while recording
+  if (hx && hx.name !== preset) setPreset(hx.name);
+  const { data: takes, mutate } = useSWR<Take[]>(`/songs/${songId}/takes`, call);
+  const take = takes?.find((t) => t.id === takeId);
+  const running = !!takeId && (!take || take.state === "preparing" || take.state === "playing");
+  usePoll(running, 250, mutate);
+  const onTimeRef = useRef(onTime);
+  useEffect(() => { onTimeRef.current = onTime; });
+
+  // The server says how long ago the count-in began; run on from there with this device's own clock.
+  const began = useRef<number | null>(null);
+  const isPlaying = take?.state === "playing";
+  useEffect(() => {
+    if (!take || !isPlaying) { began.current = null; return; }
+    began.current ??= performance.now() - (take.elapsedMs ?? 0);
+    const tick = () => {
+      const t = (performance.now() - began.current!) / 1000, inSong = t - (take.lead ?? 0);
+      setClock(t);
+      if (inSong >= 0 && inSong <= take.seconds) onTimeRef.current(take.startSec + inSong);
+    };
+    const timer = setInterval(tick, 80);
+    return () => clearInterval(timer);
+  }, [take, isPlaying]);
+
+  async function record() {
+    setError(""); setStarting(true); setClock(null); onTime(section.startSec);
+    try {
+      const t = await post<Take>(`/songs/${songId}/takes`, { sectionId: section.id, pitch, levelDb: level });
+      setTakeId(t.id);
+      await mutate();
+    } catch (e) { setError((e as Error).message); setTakeId(null); } finally { setStarting(false); }
+  }
+
+  async function loadPlayAlong() {
+    setError(""); setSwitching("load");
+    try { await post("/helix", { action: "play-along" }); await recheck(); } catch (e) { setError((e as Error).message); } finally { setSwitching(""); }
+  }
+  // Leaving: the preset that was loaded before Play along comes back first. If that fails, say so; the next tap closes.
+  async function leave(then: () => void) {
+    if (preset === PLAY_ALONG && !leaveAnyway) {
+      setError(""); setSwitching("back");
+      try {
+        await post("/helix", { action: "put-back" });
+        await cache("/helix", undefined, { revalidate: false }); // or the preset picker shows Play along
+      } catch (e) {
+        setSwitching(""); setLeaveAnyway(true); setError(`${(e as Error).message} Your own preset isn't back yet, so load it on the Helix.`);
+        return;
+      }
+    }
+    then();
+  }
+
+  const clicks = take?.clicks ?? [], inSong = (clock ?? 0) - (take?.lead ?? 0);
+  const beat = clicks.filter((c) => c <= (clock ?? 0)).length;
+  const counting = isPlaying && inSong < 0;
+  const failed = take?.state === "error" ? take.message : "";
+  const done = take?.state === "ready";
+  const waiting = starting || take?.state === "preparing";
+
+  return (
+    <>
+      {counting && (
+        <div aria-hidden="true" className="fixed inset-0 z-40 grid place-items-center bg-background/70 pointer-events-none">
+          <span className="text-[min(48vh,60vw)] font-bold leading-none tabular-nums text-foreground">{beat ? clicks.length - beat + 1 : ""}</span>
+        </div>
+      )}
+      <div role="region" aria-label={`Record ${section.name}`} className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 w-[calc(100%-1.5rem)] max-w-xl rounded-[2rem] glass p-4 sm:p-5">
+        {switching ? (
+          <p role="status" className="h-14 flex items-center justify-center gap-3 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin" /> {switching === "load" ? "Loading Play along…" : "Putting your preset back…"}</p>
+        ) : waiting ? (
+          <p role="status" className="h-14 flex items-center justify-center gap-3 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin" /> Hands on the guitar…</p>
+        ) : isPlaying ? (
+          <div role="status">
+            <div className="flex items-center gap-2 text-base font-semibold">
+              <RecordIcon className="size-5 text-red-500" weight="fill" />
+              {counting ? "Get ready" : inSong < take.seconds ? `Recording ${section.name}` : "Saving…"}
+              <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">{counting ? "" : `${Math.max(0, Math.ceil(take.seconds - inSong))} s left`}</span>
+            </div>
+            <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-red-500" style={{ width: `${Math.max(0, Math.min(1, inSong / take.seconds)) * 100}%` }} /></div>
+          </div>
+        ) : done ? (
+          <div className="space-y-3">
+            <p role="status" className="flex items-center gap-2 text-base font-semibold"><CheckCircleIcon className="size-5 text-emerald-500" weight="fill" /> {section.name} recorded</p>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => leave(() => onCompare(take.id))} className={`${PILL} bg-primary text-primary-foreground`}>Compare presets</button>
+              <button onClick={() => { setTakeId(null); setClock(null); }} className={`${PILL} border border-border`}>Record again</button>
+              <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Done</button>
+            </div>
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <h2 className="text-lg font-semibold tracking-tight">Record {section.name} for tone matching</h2>
+            <ol className="space-y-1.5 text-sm list-decimal pl-5">
+              <li>Turn your guitar&apos;s volume and tone all the way up, and turn off any pedals before the Helix.</li>
+              <li>
+                Use a clean Helix preset with no effects.
+                <span className="block text-muted-foreground">
+                  {hxError ? hxError.message : !hx ? "Reading your Helix…" : hx.name === PLAY_ALONG
+                    ? <><strong className="font-semibold text-foreground">Play along</strong> is loaded. Your own preset comes back when you finish.</>
+                    : <>Loaded now: <strong className="font-semibold text-foreground">{hx.name}</strong></>}
+                </span>
+              </li>
+            </ol>
+            {(hx || hxError) && hx?.name !== PLAY_ALONG && (
+              <div>
+                <div className="flex flex-wrap gap-2">
+                  {hx && !hxError && <button onClick={loadPlayAlong} className={`${PILL} border border-border`}>Load Play along preset</button>}
+                  <button onClick={() => recheck()} disabled={isValidating} className={`${PILL} text-muted-foreground`}>{isValidating ? "Checking…" : "Check again"}</button>
+                </div>
+                {hx && !hxError && <p className="mt-1 text-xs text-muted-foreground">A clean amp and nothing else. The first time, it&apos;s saved to an unused slot on your Helix.</p>}
+              </div>
+            )}
+            <div className="flex items-center gap-4 text-sm">
+              <span className="shrink-0">Backing volume</span>
+              <Slider aria-label="Backing volume" min={-24} max={0} step={1} value={[level]}
+                onValueChange={(v: number | readonly number[]) => { const n = typeof v === "number" ? v : v[0]; setLevel(n); localStorage.setItem(LEVEL_KEY, String(n)); }} />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              You&apos;ll hear the song through the Helix with the guitar taken out.
+              {slowed && " It plays at full speed."}
+              {section.endSec - section.startSec > 55 && " This part is long, so recording stops after about 55 seconds."}
+            </p>
+            {(error || failed) && <p role="alert" className="text-sm text-destructive">{error || failed}</p>}
+            <div className="flex gap-2">
+              <button onClick={record} disabled={!hx || !!hxError} className={`${PILL} bg-primary text-primary-foreground`}><RecordIcon className="size-5 text-red-500" weight="fill" /> Record</button>
+              <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Cancel</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

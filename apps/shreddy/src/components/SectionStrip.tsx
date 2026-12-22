@@ -8,6 +8,8 @@ import {
   DownloadSimpleIcon,
   PencilSimpleIcon,
   PlusIcon,
+  RecordIcon,
+  WaveformIcon,
   BookOpenTextIcon,
   ShareNetworkIcon,
   TrashIcon,
@@ -78,6 +80,9 @@ interface SectionStripProps {
   onEditSection: (section: Section) => void;
   onDeleteSection: (sectionId: string) => void;
   onAddSection: () => void;
+  onRecordTone?: (section: Section) => void; // absent until the stems are ready
+  takeCount: (section: Section) => number; // Tone match recordings of this section
+  onShowTakes: () => void;
 }
 
 export function SectionStrip({
@@ -95,6 +100,9 @@ export function SectionStrip({
   onEditSection,
   onDeleteSection,
   onAddSection,
+  onRecordTone,
+  takeCount,
+  onShowTakes,
 }: SectionStripProps) {
   const [exportOpen, setExportOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -295,6 +303,23 @@ export function SectionStrip({
                     </a>
                   );
                 })()}
+                {!editMode && takeCount(section) > 0 && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onShowTakes(); }}
+                    className="mt-1 -mb-1 -ml-1 px-1 min-h-11 inline-flex items-center gap-1.5 text-sm font-medium text-foreground active:scale-95"
+                  >
+                    <WaveformIcon className="size-4 text-red-500" /> {takeCount(section)} {takeCount(section) === 1 ? "take" : "takes"}
+                  </button>
+                )}
+                {!editMode && isSelected && onRecordTone && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onRecordTone(section); }}
+                    aria-label={`Record ${section.name} for tone matching`}
+                    className="mt-2 -mb-1 h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold border border-border text-foreground whitespace-nowrap active:scale-95"
+                  >
+                    <RecordIcon className="size-4 text-red-500" weight="fill" /> Record
+                  </button>
+                )}
                 {(loopCounts[section.id] ?? 0) > 0 && (
                   <span className="text-xs text-loop font-medium flex items-center gap-1 mt-1">
                     <ArrowClockwiseIcon className="size-3" />

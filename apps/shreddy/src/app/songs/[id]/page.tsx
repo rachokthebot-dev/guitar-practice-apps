@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { use } from "react";
 import Link from "next/link";
+import useSWR from "swr";
 import { BackToHome } from "@music-apps/shared/back-to-home";
 import {
   Button,
@@ -40,6 +41,9 @@ import { MetronomePanel } from "@/components/MetronomePanel";
 import { NotesPanel } from "@/components/NotesPanel";
 import { ChordsPanel } from "@/components/ChordsPanel";
 import { TonePanel } from "@/components/TonePanel";
+import { ToneRecorder } from "@/components/ToneRecorder";
+import { call } from "@/lib/tone-client";
+import type { Take } from "@/lib/tone-takes";
 import { buildChordChart, type ChordSegment } from "@/lib/chord-chart";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SilentToggle } from "@/components/SilentToggle";
@@ -154,6 +158,15 @@ export default function PracticePage({
   const [tempo, setTempo] = useState(1.0);
   const [pitch, setPitch] = useState(0);
   const [selectedSectionIds, setSelectedSectionIds] = useState<string[]>([]);
+  // Tone match: the section being recorded (its bar replaces the transport), and the takes panel below
+  const [toneSection, setToneSection] = useState<Section | null>(null);
+  const [toneOpen, setToneOpen] = useState(false);
+  const [tonePicking, setTonePicking] = useState<string | null>(null);
+  const { data: toneTakes = [] } = useSWR<Take[]>(`/songs/${id}/takes`, call);
+  function showTakes(pick: string | null) {
+    setToneOpen(true); setTonePicking(pick);
+    requestAnimationFrame(() => document.getElementById("tone-match")?.scrollIntoView({ behavior: "smooth" }));
+  }
   const [loopEnabled, setLoopEnabled] = useState(false);
   const [loopSong, setLoopSong] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -1319,6 +1332,19 @@ export default function PracticePage({
         {/* === TRANSPORT ISLAND ===
             Floats at the bottom of the screen, where thumbs are when the
             iPad sits on a stand. Wraps to two rows on a phone. */}
+        {toneSection ? (
+          <ToneRecorder
+            songId={song.id}
+            section={toneSection}
+            pitch={pitch}
+            slowed={tempo !== 1}
+            onTime={setCurrentTime}
+            onClose={() => { seek(toneSection.startSec); setToneSection(null); }}
+            onCompare={(takeId) => {
+              seek(toneSection.startSec); setToneSection(null); showTakes(takeId);
+            }}
+          />
+        ) : (
         <div className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 w-max max-w-[calc(100%-1.5rem)]">
           <div className="relative flex flex-wrap items-center justify-center gap-1 p-2 rounded-[2rem] glass">
             <TempoSelect
@@ -1413,6 +1439,7 @@ export default function PracticePage({
             </div>
           </div>
         </div>
+        )}
 
         {/* Loop / A-B indicators */}
         {transitionRange && transitionFrom && transitionTo && (
@@ -1496,6 +1523,9 @@ export default function PracticePage({
         onEditSection={openEditSection}
         onDeleteSection={deleteSection}
         onAddSection={openNewSection}
+        takeCount={(section) => toneTakes.filter((t) => (t.state === "ready" || t.state === "comparing") && (t.sectionId ? t.sectionId === section.id : Math.abs(t.startSec - section.startSec) < 1)).length}
+        onShowTakes={() => showTakes(null)}
+        onRecordTone={song.stemsState === "ready" && !toneSection ? (section) => { pausePlayback(); seek(section.startSec); setToneSection(section); } : undefined}
       />
       </ErrorBoundary>
 
@@ -1515,10 +1545,10 @@ export default function PracticePage({
       <ErrorBoundary>
         <TonePanel
           songId={song.id}
-          section={selectedSectionIds.length === 1 ? song.sections.find((x) => x.id === selectedSectionIds[0]) ?? null : null}
-          pitch={pitch}
-          slowed={tempo !== 1}
-          stemsReady={song.stemsState === "ready"}
+          open={toneOpen}
+          onOpenChange={setToneOpen}
+          picking={tonePicking}
+          onPickingChange={setTonePicking}
           onBeforeAudio={pausePlayback}
         />
       </ErrorBoundary>

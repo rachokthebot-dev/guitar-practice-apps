@@ -6,10 +6,11 @@
 
 import { execFile, spawn } from "child_process";
 import { randomUUID } from "crypto";
-import { mkdir, readdir, readFile, rename, rm, writeFile } from "fs/promises";
+import { mkdir, readFile, rm, writeFile } from "fs/promises";
 import http from "http";
 import path from "path";
 import readline from "readline";
+import type { ToneTake } from "@/generated/prisma/client";
 import { prisma } from "./prisma";
 import { AUDIO_DIR, TAKES_DIR } from "./paths";
 import { ensureGuitarStem, stemFilename } from "./process-stems";
@@ -26,44 +27,53 @@ export interface ToneResult extends HelixTarget {
   distance: number; diff: number[]; text: string;
 }
 export interface Take {
-  id: string; songId: string; sectionId: string; sectionName: string;
+  id: string; songId: string; sectionId: string | null; sectionName: string;
   startSec: number; seconds: number; pitch: number; createdAt: string;
   state: "preparing" | "playing" | "ready" | "comparing" | "error";
   message: string;
-  playingSince?: number; lead?: number; // playing: when the count-in began (server clock), and how long it lasts
+  lead: number; clicks: number[]; // count-in: how long it lasts and when it clicks (s)
+  elapsedMs?: number; // playing: time since the count-in began
   windowStart?: number; refBands?: number[];
   results: ToneResult[];
 }
 
 // One job at a time: there is one Helix. On globalThis so a dev reload doesn't forget a running job.
-const g = globalThis as unknown as { toneJob?: string | null };
-export const busy = () => g.toneJob ?? null;
+const g = globalThis as unknown as { toneJob?: { id: string; playingSince?: number } | null };
+export const busy = () => g.toneJob?.id ?? null;
 
 const dir = (id: string) => path.join(TAKES_DIR, id);
+
+function toTake(r: ToneTake): Take {
+  const t = { ...r, ...JSON.parse(r.details), results: JSON.parse(r.results), createdAt: r.createdAt.toISOString() } as Take;
+  // The app restarted mid-job: a recorded take is still good, an unfinished recording is not.
+  if (["preparing", "playing", "comparing"].includes(t.state) && busy() !== t.id) {
+    const recorded = t.state === "comparing";
+    t.state = recorded ? "ready" : "error";
+    t.message = recorded ? "The last comparison was interrupted. Run it again." : "Recording was interrupted.";
+  }
+  if (t.state === "playing" && g.toneJob?.playingSince) t.elapsedMs = Date.now() - g.toneJob.playingSince;
+  return t;
+}
 async function save(t: Take) {
-  const f = path.join(dir(t.id), "take.json");
-  await writeFile(`${f}.tmp`, JSON.stringify(t, null, 1));
-  await rename(`${f}.tmp`, f);
+  await prisma.toneTake.update({
+    where: { id: t.id },
+    data: {
+      state: t.state, message: t.message, results: JSON.stringify(t.results),
+      details: JSON.stringify({ lead: t.lead, clicks: t.clicks, windowStart: t.windowStart, refBands: t.refBands }),
+    },
+  });
 }
 export async function getTake(id: string): Promise<Take | null> {
-  if (!ID.test(id)) return null;
-  try {
-    const t = JSON.parse(await readFile(path.join(dir(id), "take.json"), "utf8")) as Take;
-    // The app restarted mid-job: a recorded take is still good, an unfinished recording is not.
-    if (["preparing", "playing", "comparing"].includes(t.state) && busy() !== id) {
-      const recorded = t.state === "comparing";
-      t.state = recorded ? "ready" : "error";
-      t.message = recorded ? "The last comparison was interrupted. Run it again." : "Recording was interrupted.";
-    }
-    return t;
-  } catch { return null; }
+  const r = await prisma.toneTake.findUnique({ where: { id } });
+  return r && toTake(r);
 }
 export async function listTakes(songId: string): Promise<Take[]> {
-  const ids = await readdir(TAKES_DIR).catch(() => [] as string[]);
-  const all = await Promise.all(ids.map(getTake));
-  return all.filter((t): t is Take => t?.songId === songId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return (await prisma.toneTake.findMany({ where: { songId }, orderBy: { createdAt: "desc" } })).map(toTake);
 }
-export async function deleteTake(id: string) { await rm(dir(id), { recursive: true, force: true }); }
+export async function deleteTake(id: string) {
+  await prisma.toneTake.delete({ where: { id } });
+  await rm(dir(id), { recursive: true, force: true });
+}
 
 export async function bridgeProblem(): Promise<string | null> {
   try {
@@ -88,11 +98,23 @@ function helix(args: string[], onLine: (o: Record<string, unknown>) => void): Pr
     p.on("close", (code) => (code === 0 ? resolve() : reject(new Error(error || stderr || "The Helix connection failed"))));
   });
 }
-export async function helixQuery(args: string[]) {
-  let out: Record<string, unknown> = {};
-  await helix(args, (o) => { out = o; });
-  return out;
+// The bridge takes one session at a time, so requests from the app wait their turn.
+let queue: Promise<unknown> = Promise.resolve();
+export function helixQuery(args: string[]): Promise<Record<string, unknown>> {
+  const p = queue.then(async () => {
+    const problem = busy() ? "The Helix is busy with a take." : await bridgeProblem();
+    if (problem) throw new Error(problem);
+    let out: Record<string, unknown> = {};
+    await mkdir(TAKES_DIR, { recursive: true });
+    await helix(args, (o) => { out = o; });
+    return out;
+  });
+  queue = p.catch(() => {});
+  return p;
 }
+const BEFORE = path.join(TAKES_DIR, "helix-before-play-along.json");
+export const loadPlayAlong = () => helixQuery(["play-along", BEFORE]);
+export const putPresetBack = () => helixQuery(["put-back", BEFORE]);
 
 const pitchFilter = (n: number) => { const f = 2 ** (n / 12); return `asetrate=44100*${f},aresample=44100,atempo=${1 / f}`; };
 /** Part of one or more audio files, mixed to mono 48 kHz samples. */
@@ -137,7 +159,7 @@ async function run(t: Take, job: () => Promise<void>, onError: (m: string) => vo
 export async function startTake(songId: string, sectionId: string, pitch: number, levelDb: number): Promise<Take> {
   if (busy()) throw new Error("Another take or comparison is still running.");
   const id = randomUUID();
-  g.toneJob = id; // claimed before the first await, so two taps can't both start
+  g.toneJob = { id }; // claimed before the first await, so two taps can't both start
   try {
     const section = await prisma.section.findUnique({ where: { id: sectionId }, include: { song: true } });
     if (!section || section.songId !== songId) throw new Error("Section not found");
@@ -148,18 +170,19 @@ export async function startTake(songId: string, sectionId: string, pitch: number
     const beats = song.beatTimestamps ? (JSON.parse(song.beatTimestamps) as number[]) : [];
     const count = countIn(beats, section.startSec, song.bpm, song.timeSignature);
     const seconds = Math.min(section.endSec - section.startSec, MAX_TAKE_SEC - count.lead - 0.1);
-    const t: Take = {
-      id, songId, sectionId, sectionName: section.name, startSec: section.startSec, seconds, pitch,
-      createdAt: new Date().toISOString(), state: "preparing", message: "Sending the backing to the Helix…", lead: count.lead, results: [],
-    };
     await mkdir(dir(id), { recursive: true });
-    await save(t);
+    const t = toTake(await prisma.toneTake.create({
+      data: {
+        id, songId, sectionId, sectionName: section.name, startSec: section.startSec, seconds, pitch,
+        message: "Sending the backing to the Helix…", details: JSON.stringify({ lead: count.lead, clicks: count.clicks }),
+      },
+    }));
     void run(t, async () => {
       const files = (["drums", "bass", "vocals"] as const).map((s) => path.join(AUDIO_DIR, stemFilename(songId, s)));
       const audio = await readAudio(files, t.startSec, seconds, pitch);
       let sent = Promise.resolve();
       const di = (await playAndRecord(buildBacking(audio, count, levelDb), () => {
-        t.state = "playing"; t.message = "Play along"; t.playingSince = Date.now(); sent = save(t);
+        t.state = "playing"; t.message = "Play along"; g.toneJob = { id, playingSince: Date.now() }; sent = save(t);
       })).slice(Math.round(count.lead * RATE));
       await sent;
       if (di.length < RATE || db(peak(di)) < -60) throw new Error("No guitar came in. Check that it's plugged into the Helix's Guitar input and its volume is up.");
@@ -167,12 +190,12 @@ export async function startTake(songId: string, sectionId: string, pitch: number
       t.state = "ready"; t.message = "";
     }, (m) => { t.state = "error"; t.message = m; });
     return t;
-  } catch (e) { g.toneJob = null; throw e; }
+  } catch (e) { g.toneJob = null; await rm(dir(id), { recursive: true, force: true }); throw e; }
 }
 
 export async function startCompare(id: string, targets: HelixTarget[] | null): Promise<Take> {
   if (busy()) throw new Error("Another take or comparison is still running.");
-  g.toneJob = id;
+  g.toneJob = { id };
   try {
     const t = await getTake(id);
     if (!t || (t.state !== "ready")) throw new Error("Take not found");

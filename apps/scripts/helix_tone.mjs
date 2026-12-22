@@ -1,7 +1,10 @@
-// Talks to the Helix through the HelixBridge for Shreddy's Tone match. Edit buffer only: nothing is ever saved.
+// Talks to the Helix through the HelixBridge for Shreddy's Tone match. Only play-along ever saves to the Helix, once.
 //   node helix_tone.mjs state                 loaded preset, its snapshots, setlist names
 //   node helix_tone.mjs presets <setlist>     preset names in a setlist
 //   node helix_tone.mjs compare <job.json>    {clip, outDir, targets: [{setlist, slot}] | null, restore}
+//   node helix_tone.mjs play-along <before>   loads the clean "Play along" preset, first saving it to an unused slot if the
+//                                             Helix has none; keeps the current preset, unsaved edits included, in <before>
+//   node helix_tone.mjs put-back <before>     back to that preset, if Play along is still loaded
 // Prints one JSON object per line. Env: HELIX_BRIDGE_HOST, HELIX_WEB_DIR (the editor's web/ folder, for its protocol code).
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -17,6 +20,7 @@ const { HelixSession } = await load("src/proto.js");
 const { TCPPipe } = await load("test/tcppipe.mjs");
 const { parsePreset, setIoBlob, KIND } = await load("src/preset.js");
 
+const PLAY_ALONG = "Play along";
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const ioOf = (b) => JSON.stringify(parsePreset(b).slots.filter((x) => x.ioSelect !== undefined).map((x) => [x.number, x.ioSelect]));
 const named = (doc) => {
@@ -49,7 +53,7 @@ async function compare(s, job) {
     rmSync(job.restore);
   }
   const saved = { setlist: info.setlist, slot: info.slot, doc: Buffer.from(await s.readCurrent()).toString("base64") };
-  writeFileSync(`${job.restore}.tmp`, JSON.stringify(saved)); renameSync(`${job.restore}.tmp`, job.restore);
+  keep(job.restore, saved);
   const clip = readFileSync(job.clip), targets = job.targets?.length ? job.targets : [{ setlist: info.setlist, slot: info.slot }];
   let failed = null;
   try {
@@ -80,6 +84,44 @@ async function compare(s, job) {
   if (failed) throw failed;
 }
 
+const keep = (file, o) => { writeFileSync(`${file}.tmp`, JSON.stringify(o)); renameSync(`${file}.tmp`, file); };
+
+/** An unused slot in the last user setlist that has one: named "New Preset" and with no blocks in it. */
+async function unusedSlot(s, lists) {
+  for (const [setlist, names] of [...lists].reverse()) for (const [slot, name] of names.entries()) {
+    if (name !== "New Preset") continue;
+    const doc = await s.readStored(setlist, slot);
+    if (!doc || !parsePreset(doc).slots.some((x) => x.kind === KIND.block)) return { setlist, slot };
+  }
+  throw new Error("There's no unused preset slot in your user setlists. Empty one, then try again.");
+}
+
+async function playAlong(s, before) {
+  const info = await s.presetInfo();
+  if (info.name === PLAY_ALONG) return say({ loaded: info.name });
+  keep(before, { setlist: info.setlist, slot: info.slot, doc: Buffer.from(await s.readCurrent()).toString("base64") });
+  const lists = [];
+  for (const l of await s.setlists()) if (!/factory|template/i.test(l.name)) lists.push([l.index, await s.presets(l.index)]);
+  const home = lists.find(([, names]) => names.includes(PLAY_ALONG));
+  if (home) await s.selectPreset(home[0], home[1].indexOf(PLAY_ALONG));
+  else {
+    const { planHlx, applyHlx } = await load("src/hlx.js"), { useCatalog } = await load("src/catalog.js");
+    useCatalog(JSON.parse(readFileSync(path.join(WEB, "src/catalog.json"), "utf8")));
+    const plan = planHlx({ meta: { name: PLAY_ALONG }, tone: { dsp0: {
+      block0: { "@model": "HD2_AmpUSDeluxeNrm", "@position": 3, "@path": 0, "@enabled": true, "@cab": "cab0", Drive: 0.3 },
+      cab0: { "@model": "HD2_Cab1x12USDeluxe" },
+    } } });
+    if (plan.skipped.length || plan.blocks.length !== 1) throw new Error("Couldn't build the Play along preset");
+    try {
+      const slot = await unusedSlot(s, lists);
+      await applyHlx(s, slot.setlist, slot.slot, plan);
+      const doc = parsePreset(await s.readCurrent()), now = await s.presetInfo();
+      if (now.name !== PLAY_ALONG || !doc.slots.some((x) => x.kind === KIND.block)) throw new Error("The Play along preset didn't save properly");
+    } catch (e) { await putBack(s, JSON.parse(readFileSync(before, "utf8"))); rmSync(before); throw e; }
+  }
+  say({ loaded: PLAY_ALONG, created: !home });
+}
+
 const [cmd, arg] = process.argv.slice(2);
 let s, alive;
 try {
@@ -90,7 +132,13 @@ try {
     say({ setlist: info.setlist, slot: info.slot, name: info.name, snapshots: named(doc), setlists: await s.setlists() });
   } else if (cmd === "presets") say({ presets: await s.presets(Number(arg)) });
   else if (cmd === "compare") await compare(s, JSON.parse(readFileSync(arg, "utf8")));
-  else throw new Error(`unknown command ${cmd}`);
+  else if (cmd === "play-along") await playAlong(s, arg);
+  else if (cmd === "put-back") {
+    const there = existsSync(arg) && (await s.presetInfo()).name === PLAY_ALONG;
+    if (there) await putBack(s, JSON.parse(readFileSync(arg, "utf8")));
+    if (existsSync(arg)) rmSync(arg);
+    say({ name: (await s.presetInfo()).name });
+  } else throw new Error(`unknown command ${cmd}`);
 } catch (e) {
   say({ error: e.message }); process.exitCode = 1;
 } finally { clearInterval(alive); await s?.close().catch(() => {}); }
