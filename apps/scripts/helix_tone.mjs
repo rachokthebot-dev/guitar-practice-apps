@@ -20,7 +20,8 @@ const USB78_IN = 16, USB12_OUT = 10, MULTI_OUT = 1; // Input From / Output To va
 const { HelixSession } = await load("src/proto.js");
 const { TCPPipe } = await load("test/tcppipe.mjs");
 const { parsePreset, setIoBlob, KIND } = await load("src/preset.js");
-const { decodeAll } = await load("src/mp.js");
+const { decodeAll, Reader } = await load("src/mp.js");
+const skip = (doc, pos) => { const r = new Reader(doc, pos); r.read(); return r.pos; }; // the end of the value at pos
 
 // Same preset? The Helix lists a preset's controllers in a different order after each write, so order is ignored there.
 const meaning = (bytes) => {
@@ -94,6 +95,43 @@ async function compare(s, job) {
 
 const keep = (file, o) => { writeFileSync(`${file}.tmp`, JSON.stringify(o)); renameSync(`${file}.tmp`, file); };
 
+/** Where a value sits in a preset document. path: map keys and array positions, from the third top-level item down. */
+function find(doc, path) {
+  let pos = skip(doc, skip(doc, 0));
+  for (const key of path) {
+    const t = doc[pos], map = (t & 0xf0) === 0x80 || t === 0xde, list = (t & 0xf0) === 0x90 || t === 0xdc;
+    if (!map && !list) return -1;
+    const long = t === 0xde || t === 0xdc, n = long ? (doc[pos + 1] << 8) | doc[pos + 2] : t & 0x0f;
+    let at = pos + (long ? 3 : 1), hit = -1;
+    for (let i = 0; i < n && hit < 0; i++) {
+      if (map) { const value = skip(doc, at); if ((doc[at] <= 0x7f ? doc[at] : doc[at] === 0xcc ? doc[at + 1] : -1) === key) hit = value; else at = skip(doc, value); }
+      else if (i === key) hit = at; else at = skip(doc, at);
+    }
+    if (hit < 0) return -1;
+    pos = hit;
+  }
+  return pos;
+}
+/**
+ * The document with one snapshot's knobs and on/off states filled in, or null if it can't be done in place. Not for the active
+ * snapshot, whose live state is kept elsewhere. Sending this once replaces hundreds of single-knob messages.
+ */
+function fillSnapshot(doc, k, set, index) {
+  const p = parsePreset(doc), out = doc.slice(), view = new DataView(out.buffer), snap = p.snapshots[k];
+  if (!snap || p.activeSnapshot === k) return null;
+  const places = [...snap.values.keys()];
+  for (const [block, vals] of Object.entries(set)) for (const [key, v] of Object.entries(vals)) {
+    const n = PATH[block][0], place = key === "on" ? null : p.controlled.get(`${n}:${index(block, key)[0]}`);
+    const at = key === "on" ? find(out, [10, 10, k, 3, n, 1]) : place === undefined ? -1 : find(out, [10, 10, k, 2, places.indexOf(place), 2]);
+    if (at < 0) return null;
+    if (typeof v === "boolean" && (out[at] === 0xc2 || out[at] === 0xc3)) out[at] = v ? 0xc3 : 0xc2;
+    else if (typeof v === "number" && out[at] === 0xca) view.setFloat32(at + 1, v);
+    else return null;
+  }
+  return out;
+}
+const snapshotState = (doc, k) => { const x = parsePreset(doc).snapshots[k]; return JSON.stringify([x.enabled, [...x.values]]); };
+
 /** An unused slot in the last user setlist that has one: named "New Preset" and with no blocks in it. */
 async function unusedSlot(s, lists) {
   for (const [setlist, names] of [...lists].reverse()) for (const [slot, name] of names.entries()) {
@@ -133,8 +171,11 @@ async function align(s, restore) {
   }
   const at = await s.presetInfo(), saved = { setlist: at.setlist, slot: at.slot, doc: Buffer.from(await s.readCurrent()).toString("base64") };
   keep(restore, saved);
-  const lists = [];
-  for (const l of await s.setlists()) if (!/factory|template/i.test(l.name)) lists.push([l.index, await s.presets(l.index)]);
+  const freeSlot = async () => {
+    const lists = [];
+    for (const l of await s.setlists()) if (!/factory|template/i.test(l.name)) lists.push([l.index, await s.presets(l.index)]);
+    return unusedSlot(s, lists);
+  };
   let done = false, built = false;
 
   const index = (block, key) => {
@@ -156,12 +197,13 @@ async function align(s, restore) {
     await s.setRouting(0, silent ? USB78_IN : 1, false); await s.setRouting(9, 2, true); await s.setRouting(29, silent ? USB12_OUT : MULTI_OUT, true);
   };
   const preset = async ({ name, own, amps, snapshots, apply, show, before }) => {
-    const names = own && (await s.presets(own.setlist)), exists = names?.[own.slot] === name;
-    const slot = exists ? { setlist: own.setlist, slot: own.slot } : await unusedSlot(s, lists);
+    // Loading a preset also undoes unsaved changes to it and leaves it on Record, its first snapshot.
+    const exists = !!own && (await s.selectPreset(own.setlist, own.slot)).name === name;
+    const slot = exists ? { setlist: own.setlist, slot: own.slot } : await freeSlot();
+    let doc = exists ? await s.readCurrent() : null;
     let todo = apply;
     if (exists) {
-      await s.selectPreset(slot.setlist, slot.slot);
-      const now = parsePreset(await s.readCurrent()).slots;
+      const now = parsePreset(doc).slots;
       for (const [block, [n, sym]] of Object.entries(PATH)) {
         const m = now.find((x) => x.number === n)?.model;
         if (m === undefined || (!amps[block] && m !== id(sym) && block !== "clean" && block !== "dirty")) throw new Error(`"${name}" no longer has the standard sound path. Rename it on the Helix to keep it, and Shreddy will make a new one.`);
@@ -170,33 +212,47 @@ async function align(s, restore) {
     } else await build(slot, false);
     for (const [block, a] of Object.entries(amps)) if (models[block] !== a.amp) {
       await model(block, a.amp, a.cab);
+      doc = null;
       todo = snapshots.map((_, i) => i).filter((i) => todo.includes(i) || snapshots[i].set[block].on); // a new amp resets its own knobs
     }
     if (!exists) todo = snapshots.map((_, i) => i);
     if (todo.length) {
-      const { assigned } = parsePreset(await s.readCurrent());
+      doc ??= await s.readCurrent();
+      const { assigned } = parsePreset(doc);
       const knobs = new Set(snapshots.flatMap((x) => Object.entries(x.set).flatMap(([b, v]) => Object.keys(v).filter((k) => k !== "on").map((k) => `${b}:${k}`))));
       for (const k of knobs) {
         const [block, key] = k.split(":"), n = PATH[block][0], [i] = index(block, key);
-        if (assigned.get(`${n}:${i}`) !== SNAPSHOTS) await s.setSnapshotControlled(n, i, true);
+        if (assigned.get(`${n}:${i}`) !== SNAPSHOTS) { await s.setSnapshotControlled(n, i, true); doc = null; }
       }
-      for (const i of todo) {
+      if (exists) doc ??= await s.readCurrent(); else doc = null;
+      // A swapped amp comes switched on in the active snapshot, which is Record here. Record's amps must stay clean only.
+      if (doc) for (const block of ["clean", "dirty"]) {
+        const on = snapshots[0].set[block].on;
+        if (parsePreset(doc).slots.find((x) => x.number === PATH[block][0])?.enabled !== on) { await s.setEnabled(PATH[block][0], on); doc = await s.readCurrent(); }
+      }
+      const slow = [];
+      for (const i of todo) { const next = doc && fillSnapshot(doc, i, snapshots[i].set, index); if (next) doc = next; else slow.push(i); }
+      if (doc && slow.length < todo.length) {
+        const fast = todo.filter((i) => !slow.includes(i)), want = fast.map((i) => snapshotState(doc, i));
+        await s.writeCurrent(doc, (b) => fast.every((i, n) => snapshotState(b, i) === want[n]));
+      }
+      for (const i of slow) {
         await s.selectSnapshot(i);
         // each snapshot has its own on/off per block, and a new preset starts with them on
         if (!exists) for (const [n] of Object.values(PATH)) await s.setEnabled(n, false);
         await set(snapshots[i].set);
       }
       if (!exists) {
-        let doc = await s.readCurrent();
+        doc = await s.readCurrent();
         snapshots.forEach((x, i) => { doc = renameSnapshotBlob(doc, i, x.name); });
         await s.writeCurrent(doc, (b) => snapshots.every((x, i) => parsePreset(b).snapshots[i].name === x.name));
       }
-      await s.selectSnapshot(0); // the preset always opens on Record
+      if (slow.length || !exists) await s.selectSnapshot(0); // the preset always opens on Record
       await s.save(slot.setlist, slot.slot, name);
       const now = await s.presetInfo();
       if (now.name !== name || now.slot !== slot.slot) throw new Error("The preset didn't save properly");
     }
-    await s.selectSnapshot(show);
+    if (show || !todo.length) await s.selectSnapshot(show);
     if (before && !(saved.setlist === slot.setlist && saved.slot === slot.slot)) keep(before, { ...saved, loaded: slot });
     done = true; rmSync(restore);
     return { ...slot, name };
@@ -208,7 +264,7 @@ async function align(s, restore) {
       const c = JSON.parse(line);
       try {
         let ok = true;
-        if (!built && !c.preset) { await build(await unusedSlot(s, lists), true); built = true; }
+        if (!built && !c.preset) { await build(await freeSlot(), true); built = true; }
         if (c.model) await model(c.model.block, c.model.amp, c.model.cab);
         if (c.set) await set(c.set);
         if (c.reamp) { await new Promise((r) => setTimeout(r, 250)); writeFileSync(c.reamp.out, await reamp(readFileSync(c.reamp.clip))); }
