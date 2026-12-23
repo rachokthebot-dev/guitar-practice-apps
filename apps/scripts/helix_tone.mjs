@@ -61,10 +61,26 @@ async function putBack(s, saved) {
   return same(await s.readCurrent(), orig);
 }
 
+let fast = null, kept = null; // does the bridge take 16-bit audio and remember a clip? which clip has it got?
+/** Plays float32 audio through the Helix and returns what comes back, as float32. The same clip is only sent once. */
 async function reamp(clip) {
-  const r = await fetch(`http://${HOST}/reamp?out=7&rec=1&tail=300`, { method: "POST", body: clip, signal: AbortSignal.timeout(120000) });
+  fast ??= await fetch(`http://${HOST}/status.json`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((o) => o.reamp >= 2, () => false);
+  const ask = (query, body) => fetch(`http://${HOST}/reamp?out=7&rec=1&tail=300${query}`, { method: "POST", body, signal: AbortSignal.timeout(120000) });
+  let r;
+  if (!fast) r = await ask("", clip);
+  else {
+    if (kept?.equals(clip)) r = await ask("&fmt=16&reuse=1");
+    if (!r || r.status === 410) { // not sent yet, or the bridge restarted
+      const x = new Float32Array(new Uint8Array(clip).buffer);
+      r = await ask("&fmt=16&keep=1", Buffer.from(Int16Array.from(x, (v) => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))).buffer));
+    }
+  }
   if (!r.ok) throw new Error(`The bridge refused to replay: ${(await r.text()).trim()}`);
-  return Buffer.from(await r.arrayBuffer());
+  const back = Buffer.from(await r.arrayBuffer());
+  if (!fast) return back;
+  kept = Buffer.from(clip);
+  const y = new Int16Array(new Uint8Array(back).buffer);
+  return Buffer.from(Float32Array.from(y, (v) => v / 32768).buffer);
 }
 
 async function compare(s, job) {

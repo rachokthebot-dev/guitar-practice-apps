@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { CircleNotchIcon } from "@phosphor-icons/react";
 import type { Take } from "@/lib/tone-takes";
 
@@ -5,7 +8,14 @@ import type { Take } from "@/lib/tone-takes";
 export function MatchProgress({ take }: { take: Take }) {
   const step = take.message.match(/\((\d+) of (\d+)\)/), done = step ? (Number(step[1]) - 1) / Number(step[2]) : 0;
   const percent = step ? Math.round(5 + 90 * done) : /^(Putting|Writing)/.test(take.message) ? 97 : 3;
-  const left = step ? Math.ceil((Number(step[2]) - Number(step[1]) + 1) / 6) : null; // about 10 s per try
+  // Seconds per try, from the tries seen so far. 10 s until there are two.
+  const at = step ? Number(step[1]) : 0, [pace, setPace] = useState<{ first: number; since: number; perTry: number } | null>(null);
+  useEffect(() => {
+    if (!at) return;
+    const now = Date.now(), t = setTimeout(() => setPace((p) => (!p || at < p.first ? { first: at, since: now, perTry: 10 } : at - p.first >= 2 ? { ...p, perTry: (now - p.since) / 1000 / (at - p.first) } : p)));
+    return () => clearTimeout(t);
+  }, [at]);
+  const left = step ? Math.ceil(((Number(step[2]) - at + 1) * (pace?.perTry ?? 10)) / 60) : null;
   return (
     <div role="status">
       <div className="flex items-center gap-2 text-sm font-semibold">

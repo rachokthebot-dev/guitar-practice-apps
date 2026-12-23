@@ -12,14 +12,16 @@ import { API, PILL, call, post, usePoll } from "@/lib/tone-client";
 
 const LEVEL_KEY = "shreddy.toneLevel2"; // 2: the first range went down to near silence
 
-// The bridge's Wi-Fi moves audio slower than you'd think: seconds of transfer per second of recording, measured.
-const UPLOAD = 0.58, DOWNLOAD = 0.65;
+// Seconds of transfer per second of recording. Measured on this network each time; the numbers here are for the first one.
+const SPEED_KEY = "shreddy.toneTransfer";
+const transfer = (): { up: number; down: number } => { try { return { up: 0.58, down: 0.65, ...JSON.parse(localStorage.getItem(SPEED_KEY) ?? "{}") }; } catch { return { up: 0.58, down: 0.65 }; } };
+const remember = (o: object) => localStorage.setItem(SPEED_KEY, JSON.stringify({ ...transfer(), ...o }));
 
 /** The song goes to the bridge before it can play. Shows how long that takes, so the countdown isn't a surprise. */
 function Sending({ seconds }: { seconds: number }) {
   const [t, setT] = useState(0);
   useEffect(() => { const t0 = performance.now(), i = setInterval(() => setT((performance.now() - t0) / 1000), 200); return () => clearInterval(i); }, []);
-  const total = seconds * UPLOAD + 1, left = Math.ceil(total - t);
+  const total = seconds * transfer().up + 1, left = Math.ceil(total - t);
   return (
     <div role="status">
       <div className="flex items-center gap-2 text-base font-semibold">
@@ -71,6 +73,13 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, o
   // The server says how long ago the count-in began; run on from there with this device's own clock.
   const began = useRef<number | null>(null);
   const isPlaying = take?.state === "playing";
+  const asked = useRef(0), whole = take ? take.lead + take.seconds : 0, isReady = take?.state === "ready";
+  useEffect(() => {
+    const t = (performance.now() - asked.current) / 1000;
+    if (!asked.current || !whole) return;
+    if (isPlaying) remember({ up: Math.max(0.03, Math.min(1, (t - 0.8) / whole)) });
+    if (isReady && !making) { remember({ down: Math.max(0.03, Math.min(1, (t - whole) / whole - transfer().up)) }); asked.current = 0; }
+  }, [isPlaying, isReady]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!take || !isPlaying) { began.current = null; return; }
     began.current ??= performance.now() - (take.elapsedMs ?? 0);
@@ -84,7 +93,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, o
   }, [take, isPlaying]);
 
   async function record() {
-    setError(""); setStarting(true); setClock(null); onTime(section.startSec);
+    setError(""); setStarting(true); setClock(null); onTime(section.startSec); asked.current = performance.now();
     try {
       const t = await post<Take>(`/songs/${songId}/takes`, { sectionId: section.id, pitch, levelDb: level, guitar: guitar.guitar?.name ?? "", pickup: guitar.guitar ? guitar.pickup : "" });
       setTakeId(t.id);
@@ -166,7 +175,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, o
             <div className="flex items-center gap-2 text-base font-semibold">
               <RecordIcon className="size-5 text-red-500" weight="fill" />
               {counting ? "Get ready" : inSong < take.seconds ? `Recording ${section.name}` : "Done. Saving your take…"}
-              <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">{counting ? "" : inSong < take.seconds ? `${Math.ceil(take.seconds - inSong)} s left` : `about ${Math.max(1, Math.ceil((take.lead + take.seconds) * DOWNLOAD - (inSong - take.seconds)))} s`}</span>
+              <span className="ml-auto text-sm font-medium text-muted-foreground tabular-nums">{counting ? "" : inSong < take.seconds ? `${Math.ceil(take.seconds - inSong)} s left` : `about ${Math.max(1, Math.ceil((take.lead + take.seconds) * transfer().down - (inSong - take.seconds)))} s`}</span>
             </div>
             <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-red-500" style={{ width: `${Math.max(0, Math.min(1, inSong / take.seconds)) * 100}%` }} /></div>
           </div>
