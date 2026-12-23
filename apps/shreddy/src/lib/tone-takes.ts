@@ -19,7 +19,7 @@ import { takeProblem, COMPARE_SEC, MAX_TAKE_SEC, RATE, bandProfile, buildBacking
 
 export const HOST = process.env.HELIX_BRIDGE_HOST || "helixbridge.local";
 export const HELIX_SCRIPT = process.env.HELIX_TONE_SCRIPT || path.resolve(process.cwd(), "..", "scripts", "helix_tone.mjs");
-const PLAY_DELAY_MS = 420; // from the end of the upload to the first sound; measured 0.32-0.54 s on the Helix LT over Wi-Fi
+const PLAY_DELAY_MS = 130; // from the end of the upload to the first sound; measured 0.08-0.14 s with the bridge's 40 KB TCP window
 export const ID = /^[0-9a-f-]{36}$/;
 export const TAKE_FILE = /^(di|ref|cmp-\d+-\d+-\d+|match-ref|match-\d-\d+)\.wav$/;
 

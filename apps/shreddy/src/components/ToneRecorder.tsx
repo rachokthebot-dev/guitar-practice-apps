@@ -14,7 +14,7 @@ const LEVEL_KEY = "shreddy.toneLevel2"; // 2: the first range went down to near 
 
 // Seconds of transfer per second of recording. Measured on this network each time; the numbers here are for the first one.
 const SPEED_KEY = "shreddy.toneTransfer";
-const transfer = (): { up: number; down: number } => { try { return { up: 0.58, down: 0.65, ...JSON.parse(localStorage.getItem(SPEED_KEY) ?? "{}") }; } catch { return { up: 0.58, down: 0.65 }; } };
+const transfer = (): { up: number; down: number } => { try { return { up: 0.14, down: 0.13, ...JSON.parse(localStorage.getItem(SPEED_KEY) ?? "{}") }; } catch { return { up: 0.14, down: 0.13 }; } };
 const remember = (o: object) => localStorage.setItem(SPEED_KEY, JSON.stringify({ ...transfer(), ...o }));
 
 /** The song goes to the bridge before it can play. Shows how long that takes, so the countdown isn't a surprise. */

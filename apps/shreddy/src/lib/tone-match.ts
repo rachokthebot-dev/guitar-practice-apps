@@ -12,7 +12,7 @@ import { RATE, applyEq, busiestWindow, compareTone, db, decodeWav, encodeWav, le
 import { AMPS, EFFECTS, EQ_HZ, FLAT, ROLES, eqFor, gateFor, guessRole, isAmp, knobs, NO_NAME, presetName, songPreset, closest, pickSections, shortlist, type AmpKey, type Heard, type Try, type Effects, type Role, type Version } from "./tone-path";
 import { fingerprint, similarity } from "./tone3000";
 
-const CLIP_SEC = 4; // as good as 6 s in tests; each try costs about 2.2 s per second of clip
+const CLIP_SEC = 4; // as good as 6 s in tests; a try takes little longer than the clip
 const NONE: Effects = { comp: false, gate: false, boost: false, delay: false, reverb: false };
 
 /** The Helix with the standard sound path loaded in a scratch slot. Commands go one at a time; end() puts the Helix back. */
