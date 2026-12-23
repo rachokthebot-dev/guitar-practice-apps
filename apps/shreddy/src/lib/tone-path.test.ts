@@ -47,6 +47,6 @@ test("solo stays 6 dB up even when the volume knob runs out", () => {
 });
 test("a known guitar shortlists four amps, an incomplete library doesn't", () => {
   const lib: Try[] = (Object.keys(AMPS) as AmpKey[]).flatMap((amp, i) => [0.25, 0.75].map((gain) => ({ amp, gain, print: [Math.cos(i / 8 + gain / 50), Math.sin(i / 8 + gain / 50)] })));
-  const l = shortlist(lib, [1, 0])!; assert.equal(l.length, 4); assert.deepEqual(l[0], { amp: Object.keys(AMPS).sort()[0] === "5150" ? "5150" : l[0].amp, gains: [0.25, 0.5] });
+  const l = shortlist(lib, [1, 0])!; assert.equal(l.length, 4); assert.equal(l[0], Object.keys(AMPS)[0]);
   assert.equal(shortlist(lib.filter((t) => t.amp !== "SLO"), [1, 0]), null);
 });

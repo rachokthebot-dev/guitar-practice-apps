@@ -90,12 +90,11 @@ export function closest(tries: Try[], print: number[], amp?: AmpKey): Try & { sc
   return tries.filter((t) => !amp || t.amp === amp).map((t) => ({ ...t, score: like(t.print, print) })).sort((a, b) => b.score - a.score)[0];
 }
 
-/** The likeliest amps for a record, from how this guitar sounded before, each with two gains to try. Null if any amp is missing. */
-export function shortlist(library: Try[], target: number[], size = 4): { amp: AmpKey; gains: number[] }[] | null {
+/** The likeliest amps for a record, from how this guitar sounded before. Null if any amp hasn't been heard yet. */
+export function shortlist(library: Try[], target: number[], size = 4): AmpKey[] | null {
   const amps = Object.keys(AMPS) as AmpKey[];
   if (amps.some((a) => !library.some((t) => t.amp === a))) return null;
-  return amps.map((a) => closest(library, target, a)).sort((a, b) => b.score - a.score).slice(0, size)
-    .map((t) => ({ amp: t.amp, gains: [t.gain, Math.round((t.gain >= 0.5 ? t.gain - 0.25 : t.gain + 0.25) * 100) / 100] }));
+  return amps.map((a) => closest(library, target, a)).sort((a, b) => b.score - a.score).slice(0, size).map((t) => t.amp);
 }
 
 /** A first guess at which snapshot a part belongs to; the user can change it. */

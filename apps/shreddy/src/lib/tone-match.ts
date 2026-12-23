@@ -107,7 +107,7 @@ export async function startMatch(id: string): Promise<Take> {
     heard.catch(() => {});
     await withPath(t, async (h) => {
       const amps = Object.keys(AMPS) as AmpKey[], library = await readLibrary(t), likely = shortlist(library, target);
-      const total = (likely ? likely.length * 2 : amps.length + 4 * 2) + 3 + 2;
+      const first = likely ?? amps, deeper = likely ? 3 : 4, total = first.length + deeper * 2 + 3 + 2;
       let n = 0;
       const tries: { amp: AmpKey; gain: number; y: Float32Array; score: number; print: number[] }[] = [];
       const pending: Promise<void>[] = [];
@@ -119,12 +119,10 @@ export async function startMatch(id: string): Promise<Take> {
         p.catch(() => {}); pending.push(p);
       };
       const best = () => amps.flatMap((a) => tries.filter((x) => x.amp === a).sort((x, y) => y.score - x.score).slice(0, 1)).sort((x, y) => y.score - x.score);
-      if (likely) for (const l of likely) for (const gain of l.gains) await attempt(l.amp, gain);
-      else {
-        for (const a of amps) await attempt(a, 0.5);
-        await Promise.all(pending);
-        for (const b of best().slice(0, 4)) for (const gain of [0.25, 0.75]) await attempt(b.amp, gain);
-      }
+      // every amp at half gain, then the best ones at low and high gain
+      for (const a of first) await attempt(a, 0.5);
+      await Promise.all(pending);
+      for (const b of best().slice(0, deeper)) for (const gain of [0.25, 0.75]) await attempt(b.amp, gain);
       await Promise.all(pending);
       await growLibrary(t, tries).catch((e) => console.error("[tone library]", e)); // only makes the next match faster
 
