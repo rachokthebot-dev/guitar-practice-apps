@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RATE, bandProfile, buildBacking, busiestWindow, compareTone, countIn, decodeWav, encodeWav, peak } from "./tone-analysis";
+import { RATE, bandProfile, buildBacking, busiestWindow, compareTone, takeProblem, countIn, decodeWav, encodeWav, peak } from "./tone-analysis";
 
 const noise = (n: number) => { let s = 1; return Float32Array.from({ length: n }, () => ((s = (s * 16807) % 2147483647) / 2147483647 - 0.5) * 0.4); };
 const lowpass = (x: Float32Array) => { let y = 0; return x.map((v) => (y += 0.1 * (v - y))); };
@@ -37,4 +37,8 @@ test("band profile finds a tone's octave", () => {
 test("wav round trip", () => {
   const x = noise(500), y = decodeWav(encodeWav(x));
   x.forEach((v, i) => assert.ok(Math.abs(v - y[i]) < 1e-6));
+});
+test("a bad take is called out, a good one isn't", () => {
+  assert.equal(takeProblem(noise(RATE * 12)), ""); assert.match(takeProblem(noise(RATE * 12).map((v) => v * 0.01)), /quietly/);
+  assert.match(takeProblem(new Float32Array(RATE * 12).fill(1)), /clipped/); const x = new Float32Array(RATE * 20); x.set(noise(RATE * 2)); assert.match(takeProblem(x), /little playing/);
 });

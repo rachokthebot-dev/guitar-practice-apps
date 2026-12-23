@@ -1340,8 +1340,8 @@ export default function PracticePage({
             slowed={tempo !== 1}
             onTime={setCurrentTime}
             onClose={() => { seek(toneSection.startSec); setToneSection(null); }}
-            onMatch={(takeId) => {
-              seek(toneSection.startSec); setToneSection(null); showTakes(takeId);
+            onShow={() => {
+              seek(toneSection.startSec); setToneSection(null); showTakes(null);
             }}
           />
         ) : (
@@ -1545,6 +1545,7 @@ export default function PracticePage({
       <ErrorBoundary>
         <TonePanel
           songId={song.id}
+          bpm={song.bpm}
           open={toneOpen}
           onOpenChange={setToneOpen}
           picking={tonePicking}

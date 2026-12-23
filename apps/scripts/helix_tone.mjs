@@ -38,6 +38,20 @@ const named = (doc) => {
   return used.length ? used : [all[doc.activeSnapshot ?? 0]];
 };
 
+/** Unsaved changes in the loaded preset? Being on another snapshot than the stored one doesn't count. */
+function isEdited(now, was) {
+  const k = now.activeSnapshot, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), fromStart = k === was.activeSnapshot;
+  const snapshot = was.snapshots[k];
+  if (now.snapshots.some((x, i) => i !== k && i !== was.activeSnapshot && !eq([x.name, x.enabled, [...x.values]], [was.snapshots[i].name, was.snapshots[i].enabled, [...was.snapshots[i].values]]))) return true;
+  return now.slots.some((x, i) => {
+    const y = was.slots[i];
+    if (x.number !== y.number || x.kind !== y.kind || x.model !== y.model || x.ioSelect !== y.ioSelect) return true;
+    if (x.kind === KIND.empty) return false;
+    if (x.kind === KIND.block && x.enabled !== (fromStart ? y.enabled : snapshot.enabled[x.number])) return true;
+    return (x.values ?? []).some((v, p) => { const place = was.controlled.get(`${x.number}:${p}`); return !eq(v, fromStart || place === undefined ? y.values[p] : snapshot.values.get(place)); });
+  });
+}
+
 async function putBack(s, saved) {
   const orig = new Uint8Array(Buffer.from(saved.doc, "base64")), now = await s.presetInfo();
   if (now.setlist !== saved.setlist || now.slot !== saved.slot) await s.selectPreset(saved.setlist, saved.slot);
@@ -121,11 +135,11 @@ function fillSnapshot(doc, k, set, index) {
   if (!snap || p.activeSnapshot === k) return null;
   const places = [...snap.values.keys()];
   for (const [block, vals] of Object.entries(set)) for (const [key, v] of Object.entries(vals)) {
-    const n = PATH[block][0], place = key === "on" ? null : p.controlled.get(`${n}:${index(block, key)[0]}`);
-    const at = key === "on" ? find(out, [10, 10, k, 3, n, 1]) : place === undefined ? -1 : find(out, [10, 10, k, 2, places.indexOf(place), 2]);
-    if (at < 0) return null;
-    if (typeof v === "boolean" && (out[at] === 0xc2 || out[at] === 0xc3)) out[at] = v ? 0xc3 : 0xc2;
-    else if (typeof v === "number" && out[at] === 0xca) view.setFloat32(at + 1, v);
+    const n = at(block), place = key === "on" ? null : p.controlled.get(`${n}:${index(block, key)[0]}`);
+    const pos = key === "on" ? find(out, [10, 10, k, 3, n, 1]) : place === undefined ? -1 : find(out, [10, 10, k, 2, places.indexOf(place), 2]);
+    if (pos < 0) return null;
+    if (typeof v === "boolean" && (out[pos] === 0xc2 || out[pos] === 0xc3)) out[pos] = v ? 0xc3 : 0xc2;
+    else if (typeof v === "number" && out[pos] === 0xca) view.setFloat32(pos + 1, v);
     else return null;
   }
   return out;
@@ -149,6 +163,8 @@ const PATH = {
   eq: [22, "HD2_EQParametricStereo"], mod: [23, "HD2_ChorusStereo"], delay: [24, "HD2_DelaySimpleDelayStereo"], reverb: [25, "HD2_ReverbPlateStereo"],
 };
 const SNAPSHOTS = 19; // controller source: a value per snapshot
+const INPUT = { input: [0, "HD2_AppDSPFlow1Input"] }; // the noise gate lives in the Input block
+const at = (block) => (PATH[block] ?? INPUT[block])[0];
 
 /**
  * Builds the path in the edit buffer of an unused slot, silently, and tries settings on it. One JSON command per line:
@@ -162,18 +178,20 @@ async function align(s, restore) {
   const { useCatalog } = await load("src/catalog.js"), { renameSnapshotBlob } = await load("src/preset.js");
   const catalog = JSON.parse(readFileSync(path.join(WEB, "src/catalog.json"), "utf8")); useCatalog(catalog);
   const id = (sym) => { const i = catalog.syms.indexOf(sym); if (i < 0 || !catalog.models[i]) throw new Error(`The Helix editor doesn't know ${sym}`); return i; };
-  const models = {};
+  const models = { input: INPUT.input[1] };
   const info = await s.presetInfo();
   if (existsSync(restore)) {
     const old = JSON.parse(readFileSync(restore, "utf8"));
     if (/^new preset$/i.test(info.name)) await putBack(s, old); // a run was cut off with the scratch slot loaded
     rmSync(restore);
   }
-  const at = await s.presetInfo(), saved = { setlist: at.setlist, slot: at.slot, doc: Buffer.from(await s.readCurrent()).toString("base64") };
+  const was = await s.presetInfo(), saved = { setlist: was.setlist, slot: was.slot, doc: Buffer.from(await s.readCurrent()).toString("base64") };
   keep(restore, saved);
   const freeSlot = async () => {
     const lists = [];
-    for (const l of await s.setlists()) if (!/factory|template/i.test(l.name)) lists.push([l.index, await s.presets(l.index)]);
+    for (const l of await s.setlists()) if (!/factory|template/i.test(l.name)) lists.push([l.index, await s.presets(l.index), l.name]);
+    // song presets live together: in a setlist the user has named for them, else in the last user setlist
+    lists.sort((a, b) => /shreddy|tone match/i.test(a[2]) - /shreddy|tone match/i.test(b[2]));
     return unusedSlot(s, lists);
   };
   let done = false, built = false;
@@ -186,18 +204,24 @@ async function align(s, restore) {
   const model = async (block, amp, cab) => { if (models[block] === amp) return; await s.setModel(PATH[block][0], id(amp), cab ? id(cab) : null); models[block] = amp; };
   const set = async (all) => {
     for (const [block, vals] of Object.entries(all)) for (const [k, v] of Object.entries(vals)) {
-      if (k === "on") await s.setEnabled(PATH[block][0], v);
-      else { const [i, isFloat] = index(block, k); await s.setParam(PATH[block][0], i, v, isFloat); }
+      if (k === "on") await s.setEnabled(at(block), v);
+      else { const [i, isFloat] = index(block, k); await s.setParam(at(block), i, v, isFloat); }
     }
   };
   const build = async (slot, silent) => {
     await s.selectPreset(slot.setlist, slot.slot);
-    for (const k of Object.keys(models)) delete models[k];
+    for (const k of Object.keys(PATH)) delete models[k];
     for (const [block, [n, sym, cab]] of Object.entries(PATH)) { await model(block, sym, cab); await s.setEnabled(n, false); }
     await s.setRouting(0, silent ? USB78_IN : 1, false); await s.setRouting(9, 2, true); await s.setRouting(29, silent ? USB12_OUT : MULTI_OUT, true);
   };
   const preset = async ({ name, own, amps, snapshots, apply, show, before }) => {
     // Loading a preset also undoes unsaved changes to it and leaves it on Record, its first snapshot.
+    if (own && own.name !== name && (await s.presets(own.setlist))[own.slot] === own.name) { await s.renamePreset(own.setlist, own.slot, name); if (was.setlist === own.setlist && was.slot === own.slot) was.name = name; }
+    // To record on a preset that's already loaded, only switch to Record, so unsaved changes to it stay.
+    if (own && !apply.length && was.name === name && was.setlist === own.setlist && was.slot === own.slot) {
+      await s.selectSnapshot(show); done = true; rmSync(restore);
+      return { ...own, name };
+    }
     const exists = !!own && (await s.selectPreset(own.setlist, own.slot)).name === name;
     const slot = exists ? { setlist: own.setlist, slot: own.slot } : await freeSlot();
     let doc = exists ? await s.readCurrent() : null;
@@ -221,8 +245,12 @@ async function align(s, restore) {
       const { assigned } = parsePreset(doc);
       const knobs = new Set(snapshots.flatMap((x) => Object.entries(x.set).flatMap(([b, v]) => Object.keys(v).filter((k) => k !== "on").map((k) => `${b}:${k}`))));
       for (const k of knobs) {
-        const [block, key] = k.split(":"), n = PATH[block][0], [i] = index(block, key);
-        if (assigned.get(`${n}:${i}`) !== SNAPSHOTS) { await s.setSnapshotControlled(n, i, true); doc = null; }
+        const [block, key] = k.split(":"), n = at(block), [i] = index(block, key);
+        if (assigned.get(`${n}:${i}`) === SNAPSHOTS) continue;
+        try { await s.setSnapshotControlled(n, i, true); doc = null; } catch (e) {
+          if (block !== "input") throw e;
+          for (const x of snapshots) delete x.set.input; // no gate per snapshot on this Helix: leave the gate alone
+        }
       }
       if (exists) doc ??= await s.readCurrent(); else doc = null;
       // A swapped amp comes switched on in the active snapshot, which is Record here. Record's amps must stay clean only.
@@ -292,7 +320,7 @@ try {
   alive = setInterval(() => s.poll().catch(() => {}), 1000); // keeps the session open while audio plays
   if (cmd === "state") {
     const info = await s.presetInfo(), bytes = await s.readCurrent(), stored = await s.readStored(info.setlist, info.slot);
-    say({ setlist: info.setlist, slot: info.slot, name: info.name, edited: !stored || !same(bytes, stored), snapshots: named(parsePreset(bytes)), setlists: await s.setlists() });
+    say({ setlist: info.setlist, slot: info.slot, name: info.name, edited: !stored || isEdited(parsePreset(bytes), parsePreset(stored)), snapshots: named(parsePreset(bytes)), setlists: await s.setlists() });
   } else if (cmd === "presets") say({ presets: await s.presets(Number(arg)) });
   else if (cmd === "compare") await compare(s, JSON.parse(readFileSync(arg, "utf8")));
   else if (cmd === "align") await align(s, arg);

@@ -8,12 +8,12 @@ import { prisma } from "./prisma";
 import { TAKES_DIR } from "./paths";
 import type { Song } from "@/generated/prisma/client";
 import { BEFORE, HELIX_SCRIPT, HOST, beginJob, dir, helixTurn, listTakes, referenceClip, save, type Take } from "./tone-takes";
-import { RATE, compareTone, db, decodeWav, encodeWav, peak, rms } from "./tone-analysis";
-import { AMPS, ROLES, eqFor, guessRole, isAmp, knobs, presetName, songPreset, type AmpKey, type Eq, type Role, type Version } from "./tone-path";
+import { RATE, compareTone, db, decodeWav, encodeWav, levels, peak, rms } from "./tone-analysis";
+import { AMPS, EFFECTS, FLAT, ROLES, eqFor, gateFor, guessRole, isAmp, knobs, NO_NAME, presetName, songPreset, type AmpKey, type Effects, type Eq, type Role, type Version } from "./tone-path";
 import { fingerprint, similarity } from "./tone3000";
 
 const CLIP_SEC = 6; // each try costs about 2.2 s per second of clip
-const FLAT: Eq = { low: 0, mid: 0, high: 0 };
+const NONE: Effects = { comp: false, gate: false, boost: false, delay: false, reverb: false };
 
 /** The Helix with the standard sound path loaded in a scratch slot. Commands go one at a time; end() puts the Helix back. */
 class SoundPath {
@@ -41,7 +41,7 @@ class SoundPath {
   async end(): Promise<boolean> { this.p.stdin!.end(); await this.closed; return this.restored !== false; }
 }
 
-async function render(h: SoundPath, t: Take, v: Pick<Version, "amp" | "gain" | "boost" | "delay" | "reverb" | "eq">, bpm: number | null): Promise<Float32Array> {
+async function render(h: SoundPath, t: Take, v: Pick<Version, "amp" | "gain" | "eq" | "gateDb"> & Effects, bpm: number | null): Promise<Float32Array> {
   await h.send({ model: { block: "dirty", amp: AMPS[v.amp].amp, cab: AMPS[v.amp].cab } });
   await h.send({ set: knobs(v, "dirty", bpm) });
   const out = path.join(dir(t.id), "try.f32");
@@ -80,13 +80,13 @@ export async function startMatch(id: string): Promise<Take> {
     t.message = "Sending the record's guitar to TONE3000"; await save(t);
     const target = await fingerprint(ref);
     await withPath(t, async (h) => {
-      const amps = Object.keys(AMPS) as AmpKey[], total = amps.length + 4 * 2 + 3;
+      const amps = Object.keys(AMPS) as AmpKey[], total = amps.length + 4 * 2 + 3 * 2;
       let n = 0;
       const tries: { amp: AmpKey; gain: number; y: Float32Array; score: number }[] = [];
       const pending: Promise<void>[] = [];
       const attempt = async (amp: AmpKey, gain: number) => {
         t.message = `Trying ${AMPS[amp].name} (${++n} of ${total})`; await save(t);
-        const y = await render(h, t, { amp, gain, boost: false, delay: false, reverb: false, eq: FLAT }, song.bpm);
+        const y = await render(h, t, { amp, gain, ...NONE, eq: FLAT }, song.bpm);
         // fingerprint while the next one plays
         const p = fingerprint(y).then((f) => { tries.push({ amp, gain, y, score: similarity(f, target) }); });
         p.catch(() => {}); pending.push(p);
@@ -97,38 +97,40 @@ export async function startMatch(id: string): Promise<Take> {
       for (const b of best().slice(0, 4)) for (const gain of [0.25, 0.75]) await attempt(b.amp, gain);
       await Promise.all(pending);
 
+      const top = best().slice(0, 3), role = t.match?.role ?? guessRole(t.sectionName, { amp: top[0].amp, gain: top[0].gain, boost: false });
+      const di = decodeWav(await readFile(path.join(dir(id), "di.wav"))), gateDb = gateFor(levels(di));
       const versions: Version[] = [];
-      for (const [i, b] of best().slice(0, 3).entries()) {
-        t.message = `Setting the EQ for ${AMPS[b.amp].name} (${++n} of ${total})`; await save(t);
-        const base = { amp: b.amp, gain: b.gain, boost: false, delay: false, reverb: false };
-        const before = compareTone(b.y, ref), eq = eqFor(before.diff);
-        let y = b.y, score = b.score, used = FLAT, now = before;
-        if (eq.low || eq.mid || eq.high) {
-          const y2 = await render(h, t, { ...base, eq }, song.bpm), after = compareTone(y2, ref), s2 = similarity(await fingerprint(y2), target);
-          // keep the EQ only if the balance got closer without losing the character
-          if (after.distance < before.distance && s2 > b.score - 0.05) { y = y2; score = s2; used = eq; now = after; }
+      for (const [i, b] of top.entries()) {
+        // Two EQ passes with the part's effects on, each correcting what the last one left. The closer result stays.
+        const base = { amp: b.amp, gain: b.gain, ...EFFECTS[role], gateDb };
+        let eq = eqFor(compareTone(b.y, ref).diff), kept: { eq: Eq; y: Float32Array; distance: number; text: string } | null = null;
+        for (let pass = 0; pass < 2; pass++) {
+          t.message = `Setting the EQ for ${AMPS[b.amp].name} (${++n} of ${total})`; await save(t);
+          const y = await render(h, t, { ...base, eq }, song.bpm), now = compareTone(y, ref);
+          if (!kept || now.distance < kept.distance) kept = { eq, y, distance: now.distance, text: now.text };
+          eq = eqFor(now.diff, eq);
         }
         const file = `match-${i}-${Date.now()}.wav`;
-        await writeFile(path.join(dir(id), file), encodeWav(y));
-        versions.push({ ...base, eq: used, score, text: now.text, rmsDb: db(rms(y)), file });
+        await writeFile(path.join(dir(id), file), encodeWav(kept!.y));
+        // the score stays the amp's own, so effects can't change the order
+        versions.push({ ...base, eq: kept!.eq, score: b.score, text: kept!.text, rmsDb: db(rms(kept!.y)), file });
       }
       const old = t.match?.versions ?? [];
-      versions.sort((a, b) => b.score - a.score);
-      t.match = { versions, chosen: 0, role: t.match?.role ?? guessRole(t.sectionName, versions[0]) };
+      t.match = { versions, chosen: 0, role };
       await Promise.all(old.map((v) => rm(path.join(dir(id), v.file), { force: true })));
     });
     await finish(t, song);
   });
 }
 
-export interface Tweak { index: number; gain: number; boost: boolean; delay: boolean; reverb: boolean }
+export interface Tweak extends Effects { index: number; gain: number }
 /** Renders one version again with the user's own gain and effects. */
 export async function startTweak(id: string, k: Tweak): Promise<Take> {
   return beginJob(id, "Playing your changes through the Helix", async (t, song) => {
     const v = t.match?.versions[k.index];
     if (!v || !isAmp(v.amp)) throw new Error("Run Match tone first.");
     await withPath(t, async (h) => {
-      const next = { ...v, gain: k.gain, boost: k.boost, delay: k.delay, reverb: k.reverb }, y = await render(h, t, next, song.bpm);
+      const next = { ...v, gain: k.gain, comp: k.comp, gate: k.gate, boost: k.boost, delay: k.delay, reverb: k.reverb }, y = await render(h, t, next, song.bpm);
       const ref = decodeWav(await readFile(path.join(dir(id), "match-ref.wav"))), file = `match-${k.index}-${Date.now()}.wav`;
       await writeFile(path.join(dir(id), file), encodeWav(y));
       await rm(path.join(dir(id), v.file), { force: true });
@@ -156,10 +158,15 @@ async function writePreset(song: Song, role: Role | null, before: string | null)
   const h = await SoundPath.open();
   let at: Place;
   try {
-    at = (await h.send({ preset: { name: own?.name ?? presetName(song.title), own, ...songPreset([...parts].map(([r, version]) => ({ role: r, version })), song.bpm), apply: role ? [show] : [], show, before } })) as Place;
+    at = (await h.send({ preset: { name: own && own.name !== NO_NAME ? own.name : presetName(song.title), own, ...songPreset([...parts].map(([r, version]) => ({ role: r, version })), song.bpm), apply: role ? [show] : [], show, before } })) as Place;
   } finally { await h.end(); }
   await prisma.song.update({ where: { id: song.id }, data: { tonePreset: JSON.stringify(at) } });
   return at;
+}
+
+export async function isSongPreset(songId: string, loaded: Record<string, unknown>): Promise<boolean> {
+  const song = await prisma.song.findUnique({ where: { id: songId }, select: { tonePreset: true } }), p = song?.tonePreset ? (JSON.parse(song.tonePreset) as Place) : null;
+  return !!p && p.name === loaded.name && p.setlist === loaded.setlist && p.slot === loaded.slot;
 }
 
 /** Loads the song's preset on its Record snapshot, making it first if needed. */

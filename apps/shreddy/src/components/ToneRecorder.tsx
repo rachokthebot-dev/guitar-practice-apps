@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
-import { CheckCircleIcon, CircleNotchIcon, RecordIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, CircleNotchIcon, PlayIcon, RecordIcon, StopIcon } from "@phosphor-icons/react";
 import { Slider } from "@music-apps/ui";
 import { GuitarPicker, useGuitar } from "@/components/GuitarPicker";
 import type { Take } from "@/lib/tone-takes";
-import { PILL, call, post, usePoll } from "@/lib/tone-client";
+import { AMPS } from "@/lib/tone-path";
+import { API, PILL, call, post, usePoll } from "@/lib/tone-client";
 
 const LEVEL_KEY = "shreddy.toneLevel2"; // 2: the first range went down to near silence
 
@@ -36,29 +37,32 @@ interface ToneRecorderProps {
   pitch: number;
   slowed: boolean;
   onTime: (songSec: number) => void; // moves the player's playhead while the Helix plays
-  onMatch: (takeId: string) => void;
+  onShow: () => void; // opens the takes and results
   onClose: () => void;
 }
 
 /** Takes the place of the transport while recording a part: get ready, countdown, record, what next. */
-export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, onClose }: ToneRecorderProps) {
+export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, onClose }: ToneRecorderProps) {
   const { mutate: cache } = useSWRConfig();
   const guitar = useGuitar();
   const [takeId, setTakeId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [switching, setSwitching] = useState<"" | "load" | "back">("");
   const [error, setError] = useState("");
+  const [making, setMaking] = useState(false); // the take was confirmed
+  const [listening, setListening] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
   const [testing, setTesting] = useState(false);
   const [heard, setHeard] = useState("");
   const [leaveAnyway, setLeaveAnyway] = useState(false);
   const [level, setLevel] = useState(() => Number(localStorage.getItem(LEVEL_KEY) ?? -3));
   const [clock, setClock] = useState<number | null>(null); // seconds since the Helix began the count-in
-  const { data: hx, error: hxError, isValidating, mutate: recheck } = useSWR<{ name: string; setlist: number; slot: number; edited: boolean }>(takeId || starting ? null : "/helix", call, { shouldRetryOnError: false, dedupingInterval: 0 });
+  const { data: hx, error: hxError, isValidating, mutate: recheck } = useSWR<{ name: string; setlist: number; slot: number; edited: boolean; own: boolean }>(takeId || starting ? null : `/helix?song=${songId}`, call, { shouldRetryOnError: false, dedupingInterval: 0 });
   const [preset, setPreset] = useState<{ setlist: number; slot: number; name: string } | null>(null); // this song's preset, once loaded here
   const loaded = !!preset && (!hx || (hx.setlist === preset.setlist && hx.slot === preset.slot));
   const { data: takes, mutate } = useSWR<Take[]>(`/songs/${songId}/takes`, call);
   const take = takes?.find((t) => t.id === takeId);
-  const running = !!takeId && (!take || take.state === "preparing" || take.state === "playing");
+  const running = !!takeId && (!take || ["preparing", "playing", "comparing"].includes(take.state));
   usePoll(running, 250, mutate);
   const onTimeRef = useRef(onTime);
   useEffect(() => { onTimeRef.current = onTime; });
@@ -98,13 +102,33 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
       setHeard(guitarDb > -50 ? "Your guitar is coming in too." : "");
     } catch (e) { setError((e as Error).message); } finally { setTesting(false); }
   }
+  // The song's preset loads by itself, unless that would drop unsaved changes to another preset.
+  const autoLoad = useRef(false);
+  useEffect(() => {
+    if (!hx || loaded || autoLoad.current || (hx.edited && !hx.own)) return;
+    autoLoad.current = true;
+    void loadPreset();
+  });
+
+  async function makePreset() {
+    setError(""); audio.current?.pause(); setListening(false);
+    try { await post(`/takes/${takeId}/match`, { action: "match" }); setMaking(true); await mutate(); } catch (e) { setError((e as Error).message); }
+  }
+  function listen() {
+    if (listening) { audio.current?.pause(); setListening(false); return; }
+    const a = (audio.current = new Audio(`${API}/takes/${takeId}/audio?file=di.wav`));
+    a.onended = () => setListening(false);
+    a.play().then(() => setListening(true), () => setError("Couldn't play the take."));
+  }
+  useEffect(() => () => audio.current?.pause(), []);
+
   // Leaving: the preset that was loaded before the song's preset comes back first. If that fails, say so; the next tap closes.
   async function leave(then: () => void) {
     if (loaded && !leaveAnyway) {
       setError(""); setSwitching("back");
       try {
         await post("/helix", { action: "put-back" });
-        await cache("/helix", undefined, { revalidate: false }); // or the preset picker shows the old name
+        await cache((k) => typeof k === "string" && k.startsWith("/helix"), undefined, { revalidate: false }); // or the preset picker shows the old name
       } catch (e) {
         setSwitching(""); setLeaveAnyway(true); setError(`${(e as Error).message} Your own preset isn't back yet, so load it on the Helix.`);
         return;
@@ -118,6 +142,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
   const counting = isPlaying && inSong < 0;
   const failed = take?.state === "error" ? take.message : "";
   const done = take?.state === "ready";
+  const matching = take?.state === "comparing", match = making && done ? take.match : undefined, step = matching ? take.message.match(/\((\d+) of (\d+)\)/) : null;
   const waiting = starting || take?.state === "preparing";
 
   return (
@@ -141,13 +166,36 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
             </div>
             <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-red-500" style={{ width: `${Math.max(0, Math.min(1, inSong / take.seconds)) * 100}%` }} /></div>
           </div>
+        ) : matching ? (
+          <div role="status">
+            <p className="flex items-center gap-2 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin shrink-0" /> Making the preset</p>
+            <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-foreground transition-[width] duration-700" style={{ width: `${step ? 5 + (95 * (Number(step[1]) - 1)) / Number(step[2]) : /^(Putting|Writing)/.test(take.message) ? 98 : 3}%` }} /></div>
+            <p className="mt-2 text-sm text-muted-foreground">{take.message}</p>
+            <p className="mt-1 text-sm text-muted-foreground">About 7 minutes. Leave the guitar alone; you can lock the iPad or close this.</p>
+            <button onClick={onClose} className={`${PILL} mt-2 -ml-4 text-muted-foreground`}>Close, it keeps going</button>
+          </div>
+        ) : done && match?.onHelix ? (
+          <div className="space-y-3">
+            <div role="status">
+              <p className="flex items-center gap-2 text-base font-semibold"><CheckCircleIcon className="size-5 text-emerald-500" weight="fill" /> Preset saved. Play it now</p>
+              <p className="mt-1 text-sm text-muted-foreground">{AMPS[match.versions[match.chosen].amp].name}, on the {match.role} snapshot. Two other amps came close.{take.message && ` ${take.message}`}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={onClose} className={`${PILL} bg-primary text-primary-foreground`}>Done</button>
+              <button onClick={onShow} className={`${PILL} border border-border`}>Compare or adjust</button>
+            </div>
+          </div>
         ) : done ? (
           <div className="space-y-3">
-            <p role="status" className="flex items-center gap-2 text-base font-semibold"><CheckCircleIcon className="size-5 text-emerald-500" weight="fill" /> {section.name} recorded</p>
+            <div role="status">
+              <p className="flex items-center gap-2 text-base font-semibold">{take.message ? "Check this take" : <><CheckCircleIcon className="size-5 text-emerald-500" weight="fill" /> {section.name} recorded</>}</p>
+              <p className={`mt-1 text-sm ${take.message ? "text-foreground" : "text-muted-foreground"}`}>{take.message || "Happy with it? Shreddy matches the record and saves the preset. That sends 6 seconds of audio to TONE3000."}</p>
+            </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => onMatch(take.id)} className={`${PILL} bg-primary text-primary-foreground`}>Match tone</button>
-              <button onClick={() => { setTakeId(null); setClock(null); }} className={`${PILL} border border-border`}>Record again</button>
-              <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Done</button>
+              <button onClick={makePreset} className={`${PILL} ${take.message ? "border border-border" : "bg-primary text-primary-foreground"}`}>Make the preset</button>
+              <button onClick={() => { audio.current?.pause(); setListening(false); setMaking(false); setTakeId(null); setClock(null); }} className={`${PILL} ${take.message ? "bg-primary text-primary-foreground" : "border border-border"}`}>Record again</button>
+              <button onClick={listen} className={`${PILL} text-muted-foreground`}>{listening ? <StopIcon className="size-4" weight="fill" /> : <PlayIcon className="size-4" weight="fill" />} {listening ? "Stop" : "Listen"}</button>
+              <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Later</button>
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </div>
@@ -172,7 +220,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
                   {hx && !hxError && <button onClick={loadPreset} className={`${PILL} border border-border`}>Load song preset</button>}
                   <button onClick={() => recheck()} disabled={isValidating} className={`${PILL} text-muted-foreground`}>{isValidating ? "Checking…" : "Check again"}</button>
                 </div>
-                {hx && !hxError && <p className="mt-1 text-xs text-muted-foreground">The first time, Shreddy makes it in an unused slot: Record, Clean, Rhythm and Solo.{hx.edited && ` "${hx.name}" has unsaved edits. They come back if you tap Cancel or Done, but not after Match tone.`}</p>}
+                {hx?.edited && !hx.own && !hxError && <p className="mt-1 text-xs text-muted-foreground">&ldquo;{hx.name}&rdquo; has unsaved changes. They come back if you cancel, but not once a preset is made.</p>}
               </div>
             )}
             <div className="flex items-center gap-4 text-sm">
@@ -191,7 +239,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
             </p>
             {(error || failed) && <p role="alert" className="text-sm text-destructive">{error || failed}</p>}
             <div className="flex gap-2">
-              <button onClick={record} disabled={!hx || !!hxError || !!guitar.form || testing} className={`${PILL} bg-primary text-primary-foreground`}><RecordIcon className="size-5 text-red-500" weight="fill" /> Record</button>
+              <button onClick={record} disabled={!hx || !!hxError || !!guitar.form || testing || !loaded} className={`${PILL} bg-primary text-primary-foreground`}><RecordIcon className="size-5 text-red-500" weight="fill" /> Record</button>
               <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Cancel</button>
             </div>
           </div>

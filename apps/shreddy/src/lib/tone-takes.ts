@@ -15,7 +15,7 @@ import type { Song, ToneTake } from "@/generated/prisma/client";
 import { prisma } from "./prisma";
 import { AUDIO_DIR, TAKES_DIR } from "./paths";
 import { ensureGuitarStem, stemFilename } from "./process-stems";
-import { COMPARE_SEC, MAX_TAKE_SEC, RATE, bandProfile, buildBacking, busiestWindow, compareTone, countIn, db, decodeWav, encodeWav, peak } from "./tone-analysis";
+import { takeProblem, COMPARE_SEC, MAX_TAKE_SEC, RATE, bandProfile, buildBacking, busiestWindow, compareTone, countIn, db, decodeWav, encodeWav, peak } from "./tone-analysis";
 
 export const HOST = process.env.HELIX_BRIDGE_HOST || "helixbridge.local";
 export const HELIX_SCRIPT = process.env.HELIX_TONE_SCRIPT || path.resolve(process.cwd(), "..", "scripts", "helix_tone.mjs");
@@ -204,7 +204,7 @@ export async function startTake(songId: string, sectionId: string, { pitch, leve
       await sent;
       if (di.length < RATE || db(peak(di)) < -60) throw new Error("No guitar came in. Check that it's plugged into the Helix's Guitar input and its volume is up.");
       await writeFile(path.join(dir(id), "di.wav"), encodeWav(di));
-      t.state = "ready"; t.message = "";
+      t.state = "ready"; t.message = takeProblem(di);
     }, (m) => { t.state = "error"; t.message = m; });
     return t;
   } catch (e) { g.toneJob = null; await rm(dir(id), { recursive: true, force: true }); throw e; }

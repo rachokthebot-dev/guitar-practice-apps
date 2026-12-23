@@ -111,6 +111,7 @@ function PresetPicker({ onStart, onCancel }: { onStart: (t: HelixTarget[] | null
 
 interface TonePanelProps {
   songId: string;
+  bpm: number | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   picking: string | null; // the take about to be matched
@@ -119,7 +120,7 @@ interface TonePanelProps {
 }
 
 /** Tone match takes: listen back, and compare Helix presets with the record. Recording starts from a section card. */
-export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange, onBeforeAudio }: TonePanelProps) {
+export function TonePanel({ songId, bpm, open, onOpenChange, picking, onPickingChange, onBeforeAudio }: TonePanelProps) {
   const [error, setError] = useState("");
   const [presets, setPresets] = useState(false); // comparing the user's own presets instead
   const { data: takes = [], mutate } = useSWR<Take[]>(open ? `/songs/${songId}/takes` : null, call);
@@ -202,7 +203,7 @@ export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange
               {t.message && <p className={`mt-1 text-sm ${t.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{t.message}</p>}
               {picking === t.id && !active && !presets && (
                 <div className="mt-3 space-y-3 text-sm">
-                  <p>Shreddy plays your take silently through 10 amps on the Helix, keeps the three closest to the record, and puts the best one in this song&apos;s preset. It takes about 7 minutes, plus a few more the first time for a song. Don&apos;t play until it&apos;s done.</p>
+                  <p>Shreddy plays your take silently through 10 amps on the Helix, keeps the three closest to the record, and puts the best one in this song&apos;s preset. It takes about 7 minutes, plus one or two more the first time for a song. Don&apos;t play until it&apos;s done.</p>
                   <p className="text-xs text-muted-foreground">Six seconds of your take and of the record&apos;s guitar are sent to TONE3000 for the comparison.</p>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => { onPickingChange(null); void act(() => post(`/takes/${t.id}/match`, { action: "match" })); }} className={`${PILL} bg-primary text-primary-foreground`}>Start</button>
@@ -211,7 +212,7 @@ export function TonePanel({ songId, open, onOpenChange, picking, onPickingChange
                   </div>
                 </div>
               )}
-              {t.match && <MatchResults take={t} ab={ab} disabled={!!active} act={act} onListen={(key, urls) => listen(key, urls, 1)} />}
+              {t.match && <MatchResults take={t} ab={ab} bpm={bpm} disabled={!!active} act={act} onListen={(key, urls) => listen(key, urls, 1)} />}
               {picking === t.id && !active && presets && (
                 <div className="mt-3"><PresetPicker onCancel={() => onPickingChange(null)} onStart={(targets) => { onPickingChange(null); void act(() => post(`/takes/${t.id}`, { targets })); }} /></div>
               )}

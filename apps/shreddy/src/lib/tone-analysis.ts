@@ -51,6 +51,22 @@ export function buildBacking(audio: Float32Array, count: CountIn, levelDb: numbe
   return out;
 }
 
+/** Loudness of each 100 ms, in dB. */
+export function levels(x: Float32Array): number[] {
+  const step = RATE / 10, out: number[] = [];
+  for (let i = 0; i + step <= x.length; i += step) out.push(db(rms(x.subarray(i, i + step))));
+  return out;
+}
+
+/** Something wrong enough with a take to record it again, in words; empty when it's fine. */
+export function takeProblem(x: Float32Array): string {
+  if (peak(x) > 0.995) return "Your guitar was too loud and clipped. Turn it down a little and record again.";
+  const l = levels(x);
+  if (db(peak(x)) < -35) return "Your guitar came in very quietly. Turn its volume all the way up.";
+  if (l.filter((v) => v > -50).length < Math.min(60, l.length * 0.5)) return "There's little playing in this take. It needs at least 6 seconds.";
+  return "";
+}
+
 /** Start (s) of the stretch with the most playing in it: most 100 ms blocks within 25 dB of the loudest. */
 export function busiestWindow(x: Float32Array, seconds = COMPARE_SEC): number {
   const step = RATE / 10, blocks: number[] = [];

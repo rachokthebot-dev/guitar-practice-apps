@@ -4,13 +4,14 @@ import { useState } from "react";
 import { CheckCircleIcon, PlayIcon, StopIcon } from "@phosphor-icons/react";
 import { Slider } from "@music-apps/ui";
 import { API, PILL, post } from "@/lib/tone-client";
-import { AMPS, ROLES, type Role, type Version } from "@/lib/tone-path";
+import { AMPS, ROLES, explain, type Effects, type Role, type Version } from "@/lib/tone-path";
 import type { Take } from "@/lib/tone-takes";
 
 interface Player { playing: string | null; side: number; listen: (i: number) => void }
 interface Props {
   take: Take;
   ab: Player;
+  bpm: number | null;
   disabled: boolean;
   onListen: (key: string, urls: string[]) => void;
   act: (fn: () => Promise<unknown>) => Promise<void>;
@@ -20,7 +21,7 @@ const db = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}`;
 const eqText = ({ eq }: Version) => (eq.low || eq.mid || eq.high ? `EQ: bass ${db(eq.low)}, mids ${db(eq.mid)}, treble ${db(eq.high)}` : "EQ flat");
 
 /** The three closest amps for a take: listen, adjust the chosen one, and pick its snapshot. */
-export function MatchResults({ take, ab, disabled, onListen, act }: Props) {
+export function MatchResults({ take, ab, bpm, disabled, onListen, act }: Props) {
   const m = take.match!;
   const send = (body: object) => act(() => post(`/takes/${take.id}/match`, body));
   return (
@@ -49,7 +50,23 @@ export function MatchResults({ take, ab, disabled, onListen, act }: Props) {
                   {on ? <StopIcon className="size-4" weight="fill" /> : <PlayIcon className="size-4" weight="fill" />} {on ? "Stop" : "A/B"}
                 </button>
               </div>
-              {chosen && <Adjust key={v.file} v={v} disabled={disabled} onApply={(k) => send({ action: "tweak", index: i, ...k })} />}
+              {chosen && (
+                <>
+                  <Adjust key={v.file} v={v} disabled={disabled} onApply={(k) => send({ action: "tweak", index: i, ...k })} />
+                  <details className="mt-2 text-sm">
+                    <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-muted-foreground">How it was set</summary>
+                    <dl className="divide-y divide-border">
+                      {explain(v, m.role, bpm).map((x) => (
+                        <div key={x.block} className="py-2 grid sm:grid-cols-[9rem_1fr] gap-x-3">
+                          <dt className="font-medium">{x.block}<span className={`ml-2 text-xs font-normal ${x.measured ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>{x.measured ? "measured" : "fixed"}</span></dt>
+                          <dd><span className="tabular-nums">{x.setting}</span><span className="block text-xs text-muted-foreground">{x.why}</span></dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="pt-2 text-xs text-muted-foreground">Wah, the second drive and chorus are in the preset but off. Turn them on from the Helix.</p>
+                  </details>
+                </>
+              )}
             </li>
           );
         })}
@@ -69,9 +86,11 @@ export function MatchResults({ take, ab, disabled, onListen, act }: Props) {
   );
 }
 
-function Adjust({ v, disabled, onApply }: { v: Version; disabled: boolean; onApply: (k: Pick<Version, "gain" | "boost" | "delay" | "reverb">) => void }) {
-  const [k, setK] = useState({ gain: v.gain, boost: v.boost, delay: v.delay, reverb: v.reverb });
-  const changed = k.gain !== v.gain || k.boost !== v.boost || k.delay !== v.delay || k.reverb !== v.reverb;
+const EFFECT_NAMES = [["gate", "Gate"], ["comp", "Compressor"], ["boost", "Boost"], ["delay", "Delay"], ["reverb", "Reverb"]] as const;
+
+function Adjust({ v, disabled, onApply }: { v: Version; disabled: boolean; onApply: (k: Effects & { gain: number }) => void }) {
+  const [k, setK] = useState({ gain: v.gain, gate: !!v.gate, comp: !!v.comp, boost: v.boost, delay: v.delay, reverb: v.reverb });
+  const changed = k.gain !== v.gain || EFFECT_NAMES.some(([n]) => k[n] !== !!v[n]);
   return (
     <div className="mt-2 pt-3 border-t border-border flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
       <div className="flex items-center gap-3 w-full sm:w-60">
@@ -79,9 +98,9 @@ function Adjust({ v, disabled, onApply }: { v: Version; disabled: boolean; onApp
         <Slider aria-label="Gain" min={0} max={10} step={0.5} value={[Math.round(k.gain * 20) / 2]} onValueChange={(x: number | readonly number[]) => setK({ ...k, gain: (typeof x === "number" ? x : x[0]) / 10 })} />
         <span className="w-8 text-right tabular-nums font-semibold">{(k.gain * 10).toFixed(1)}</span>
       </div>
-      <div className="flex gap-2">
-        {(["boost", "delay", "reverb"] as const).map((n) => (
-          <button key={n} aria-pressed={k[n]} onClick={() => setK({ ...k, [n]: !k[n] })} className={`h-11 px-3.5 rounded-full border font-semibold capitalize ${k[n] ? "bg-primary/10 border-primary text-foreground" : "border-border text-muted-foreground"}`}>{n}</button>
+      <div className="flex flex-wrap gap-2">
+        {EFFECT_NAMES.map(([n, label]) => (
+          <button key={n} aria-pressed={k[n]} onClick={() => setK({ ...k, [n]: !k[n] })} className={`h-11 px-3.5 rounded-full border font-semibold ${k[n] ? "bg-primary/10 border-primary text-foreground" : "border-border text-muted-foreground"}`}>{label}</button>
         ))}
       </div>
       {changed && <button onClick={() => onApply(k)} disabled={disabled} className={`${PILL} bg-primary text-primary-foreground`}>Apply</button>}
