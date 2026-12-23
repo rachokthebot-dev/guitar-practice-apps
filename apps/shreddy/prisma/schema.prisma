@@ -102,6 +102,19 @@ model Guitar {
   createdAt DateTime @default(now())
 }
 
+// Tone match: how a guitar and pickup sound through an amp of the standard sound path, as a TONE3000 fingerprint. Filled by
+// every match, so the next one only has to try the likeliest amps.
+model TonePrint {
+  guitar    String
+  pickup    String
+  amp       String   // a key of AMPS in src/lib/tone-path.ts
+  gain      Float
+  print     String   // JSON array
+  updatedAt DateTime @updatedAt
+
+  @@id([guitar, pickup, amp, gain])
+}
+
 // Tone match: one recording of the dry guitar over a section. The audio is in data/takes/<id>/.
 model ToneTake {
   id          String   @id

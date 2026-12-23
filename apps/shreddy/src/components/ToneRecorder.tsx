@@ -103,6 +103,9 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, o
       setHeard(guitarDb > -50 ? "Your guitar is coming in too." : "");
     } catch (e) { setError((e as Error).message); } finally { setTesting(false); }
   }
+  // Separating the record's guitar takes a minute or more the first time for a song: start now.
+  useEffect(() => { post(`/songs/${songId}/guitar-stem`, {}).catch(() => {}); }, [songId]);
+
   // The song's preset loads by itself, unless that would drop unsaved changes to another preset.
   const autoLoad = useRef(false);
   useEffect(() => {

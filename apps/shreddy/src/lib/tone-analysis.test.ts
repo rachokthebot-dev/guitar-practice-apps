@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RATE, bandProfile, buildBacking, busiestWindow, compareTone, takeProblem, countIn, decodeWav, encodeWav, peak } from "./tone-analysis";
+import { RATE, applyEq, rms, bandProfile, buildBacking, busiestWindow, compareTone, takeProblem, countIn, decodeWav, encodeWav, peak } from "./tone-analysis";
 
 const noise = (n: number) => { let s = 1; return Float32Array.from({ length: n }, () => ((s = (s * 16807) % 2147483647) / 2147483647 - 0.5) * 0.4); };
 const lowpass = (x: Float32Array) => { let y = 0; return x.map((v) => (y += 0.1 * (v - y))); };
@@ -41,4 +41,8 @@ test("wav round trip", () => {
 test("a bad take is called out, a good one isn't", () => {
   assert.equal(takeProblem(noise(RATE * 12)), ""); assert.match(takeProblem(noise(RATE * 12).map((v) => v * 0.01)), /quietly/);
   assert.match(takeProblem(new Float32Array(RATE * 12).fill(1)), /clipped/); const x = new Float32Array(RATE * 20); x.set(noise(RATE * 2)); assert.match(takeProblem(x), /little playing/);
+});
+test("the software EQ lifts its band by the asked amount and leaves the far ones", () => {
+  const x = noise(RATE * 4), d = compareTone(applyEq(x, [[700, 6]]), x), tone = (hz: number) => Float32Array.from({ length: RATE }, (_, i) => 0.1 * Math.sin((2 * Math.PI * hz * i) / RATE)), lift = (hz: number) => 20 * Math.log10(rms(applyEq(tone(hz), [[700, 6]]).slice(RATE / 2)) / rms(tone(hz)));
+  assert.ok(Math.abs(lift(700) - 6) < 0.2); assert.ok(Math.abs(lift(8000)) < 0.5); assert.match(d.text, /more mids/i);
 });

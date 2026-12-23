@@ -62,7 +62,14 @@ export async function guitarStemExists(songId: string): Promise<boolean> {
  * Returns the absolute path. Idempotent; throws on separation failure so the
  * caller can surface a real error (unlike processStems, which is fire-and-forget).
  */
-export async function ensureGuitarStem(songId: string, audioPath: string): Promise<string> {
+export function ensureGuitarStem(songId: string, audioPath: string): Promise<string> {
+  // Callers for the same song share one run: they would overwrite each other's scratch folder.
+  const g = globalThis as unknown as { guitarStems?: Map<string, Promise<string>> }, runs = (g.guitarStems ??= new Map());
+  const p = runs.get(songId) ?? separateGuitar(songId, audioPath).finally(() => runs.delete(songId));
+  runs.set(songId, p);
+  return p;
+}
+async function separateGuitar(songId: string, audioPath: string): Promise<string> {
   const dst = path.join(AUDIO_DIR, guitarStemFilename(songId));
   if (await guitarStemExists(songId)) return dst;
 

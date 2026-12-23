@@ -8,11 +8,11 @@ import { prisma } from "./prisma";
 import { TAKES_DIR } from "./paths";
 import type { Song } from "@/generated/prisma/client";
 import { BEFORE, HELIX_SCRIPT, HOST, beginJob, dir, guitarOf, helixTurn, listTakes, referenceClip, save, type Take } from "./tone-takes";
-import { RATE, busiestWindow, compareTone, db, decodeWav, encodeWav, levels, peak, rms } from "./tone-analysis";
-import { AMPS, EFFECTS, FLAT, ROLES, eqFor, gateFor, guessRole, isAmp, knobs, NO_NAME, presetName, songPreset, closest, pickSections, type AmpKey, type Heard, type Effects, type Eq, type Role, type Version } from "./tone-path";
+import { RATE, applyEq, busiestWindow, compareTone, db, decodeWav, encodeWav, levels, peak, rms } from "./tone-analysis";
+import { AMPS, EFFECTS, EQ_HZ, FLAT, ROLES, eqFor, gateFor, guessRole, isAmp, knobs, NO_NAME, presetName, songPreset, closest, pickSections, shortlist, type AmpKey, type Heard, type Try, type Effects, type Role, type Version } from "./tone-path";
 import { fingerprint, similarity } from "./tone3000";
 
-const CLIP_SEC = 6; // each try costs about 2.2 s per second of clip
+const CLIP_SEC = 4; // as good as 6 s in tests; each try costs about 2.2 s per second of clip
 const NONE: Effects = { comp: false, gate: false, boost: false, delay: false, reverb: false };
 
 /** The Helix with the standard sound path loaded in a scratch slot. Commands go one at a time; end() puts the Helix back. */
@@ -64,6 +64,19 @@ async function withPath(t: Take, fn: (h: SoundPath) => Promise<void>) {
   t.message = restored ? "" : "Your Helix didn't read back exactly as before. Reload the preset if it sounds off.";
 }
 
+/** What earlier matches learned about this guitar and pickup. */
+async function readLibrary(t: Take): Promise<Try[]> {
+  const rows = await prisma.tonePrint.findMany({ where: { guitar: t.guitar, pickup: t.pickup } });
+  return rows.filter((r) => isAmp(r.amp)).map((r) => ({ amp: r.amp as AmpKey, gain: r.gain, print: JSON.parse(r.print) }));
+}
+async function growLibrary(t: Take, tries: Try[]) {
+  if (!t.guitar) return; // an unnamed guitar could be any guitar
+  await prisma.$transaction(tries.map(({ amp, gain, print }) => {
+    const key = { guitar: t.guitar, pickup: t.pickup, amp, gain }, data = { print: JSON.stringify(print.map((v) => +v.toFixed(5))) };
+    return prisma.tonePrint.upsert({ where: { guitar_pickup_amp_gain: key }, create: { ...key, ...data }, update: data });
+  }));
+}
+
 /** Fingerprints of the record's guitar in each section, at its busiest moment. Sections without guitar are left out. */
 async function hearSections(t: Take, song: Song): Promise<Heard[]> {
   const out: Heard[] = [];
@@ -93,7 +106,8 @@ export async function startMatch(id: string): Promise<Take> {
     const heard = hearSections(t, song); // meanwhile, the rest of the record
     heard.catch(() => {});
     await withPath(t, async (h) => {
-      const amps = Object.keys(AMPS) as AmpKey[], total = amps.length + 4 * 2 + 3 * 2 + 2;
+      const amps = Object.keys(AMPS) as AmpKey[], library = await readLibrary(t), likely = shortlist(library, target);
+      const total = (likely ? likely.length * 2 : amps.length + 4 * 2) + 3 + 2;
       let n = 0;
       const tries: { amp: AmpKey; gain: number; y: Float32Array; score: number; print: number[] }[] = [];
       const pending: Promise<void>[] = [];
@@ -104,37 +118,41 @@ export async function startMatch(id: string): Promise<Take> {
         const p = fingerprint(y).then((f) => { tries.push({ amp, gain, y, score: similarity(f, target), print: f }); });
         p.catch(() => {}); pending.push(p);
       };
-      const best = () => amps.map((a) => tries.filter((x) => x.amp === a).sort((x, y) => y.score - x.score)[0]).sort((x, y) => y.score - x.score);
-      for (const a of amps) await attempt(a, 0.5);
+      const best = () => amps.flatMap((a) => tries.filter((x) => x.amp === a).sort((x, y) => y.score - x.score).slice(0, 1)).sort((x, y) => y.score - x.score);
+      if (likely) for (const l of likely) for (const gain of l.gains) await attempt(l.amp, gain);
+      else {
+        for (const a of amps) await attempt(a, 0.5);
+        await Promise.all(pending);
+        for (const b of best().slice(0, 4)) for (const gain of [0.25, 0.75]) await attempt(b.amp, gain);
+      }
       await Promise.all(pending);
-      for (const b of best().slice(0, 4)) for (const gain of [0.25, 0.75]) await attempt(b.amp, gain);
-      await Promise.all(pending);
+      await growLibrary(t, tries).catch((e) => console.error("[tone library]", e)); // only makes the next match faster
 
       const top = best().slice(0, 3), role = t.match?.role ?? guessRole(t.sectionName, { amp: top[0].amp, gain: top[0].gain, boost: false });
       const di = decodeWav(await readFile(path.join(dir(id), "di.wav"))), gateDb = gateFor(levels(di));
       const versions: Version[] = [];
       for (const [i, b] of top.entries()) {
-        // Two EQ passes with the part's effects on, each correcting what the last one left. The closer result stays.
-        const base = { amp: b.amp, gain: b.gain, ...EFFECTS[role], gateDb };
-        let eq = eqFor(compareTone(b.y, ref).diff), kept: { eq: Eq; y: Float32Array; distance: number; text: string } | null = null;
-        for (let pass = 0; pass < 2; pass++) {
-          t.message = `Setting the EQ for ${AMPS[b.amp].name} (${++n} of ${total})`; await save(t);
-          const y = await render(h, t, { ...base, eq }, song.bpm), now = compareTone(y, ref);
-          if (!kept || now.distance < kept.distance) kept = { eq, y, distance: now.distance, text: now.text };
-          eq = eqFor(now.diff, eq);
+        // Work out the EQ on the recording, correcting what is left a few times, then play the result once for real.
+        let eq = FLAT, tried = FLAT, least = compareTone(b.y, ref);
+        for (let pass = 0, now = least; pass < 4; pass++) {
+          tried = eqFor(now.diff, tried);
+          now = compareTone(applyEq(b.y, [[EQ_HZ.low, tried.low], [EQ_HZ.mid, tried.mid], [EQ_HZ.high, tried.high]]), ref);
+          if (now.distance < least.distance) { least = now; eq = tried; }
         }
+        t.message = `Finishing ${AMPS[b.amp].name} (${++n} of ${total})`; await save(t);
+        const v = { amp: b.amp, gain: b.gain, ...EFFECTS[role], gateDb, eq }, y = await render(h, t, v, song.bpm);
         const file = `match-${i}-${Date.now()}.wav`;
-        await writeFile(path.join(dir(id), file), encodeWav(kept!.y));
+        await writeFile(path.join(dir(id), file), encodeWav(y));
         // the score stays the amp's own, so effects can't change the order
-        versions.push({ ...base, eq: kept!.eq, score: b.score, text: kept!.text, rmsDb: db(rms(kept!.y)), file });
+        versions.push({ ...v, score: b.score, text: compareTone(y, ref).text, rmsDb: db(rms(y)), file });
       }
       // The parts that weren't played: the same tries against other sections of the record. Rhythm and Solo share an amp.
-      const at = pickSections(await heard, tries), others: Partial<Record<Role, Version>> = {};
+      const known: Try[] = [...tries, ...library], at = pickSections(await heard, known), others: Partial<Record<Role, Version>> = {};
       let dirty = role === "Clean" ? undefined : versions[0].amp;
       for (const other of ROLES) {
         const section = at[other];
         if (other === role || !section) continue;
-        const hit = closest(tries, section.print, other === "Clean" ? undefined : dirty);
+        const hit = closest(known, section.print, other === "Clean" ? undefined : dirty);
         if (other !== "Clean") dirty ??= hit.amp;
         t.message = `Setting up ${other} from ${section.name} (${++n} of ${total})`; await save(t);
         // the same guitar and pickup need the same correction; a clean amp is too different to borrow it

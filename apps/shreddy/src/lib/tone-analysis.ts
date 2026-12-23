@@ -120,6 +120,20 @@ export function bandProfile(x: Float32Array): number[] {
   return v.map((d) => d - mean);
 }
 
+/** Peaking filters like the sound path's EQ block: [centre in Hz, gain in dB]. Lets the EQ be worked out without the Helix. */
+export function applyEq(x: Float32Array, bands: [number, number][], q = 0.7): Float32Array {
+  let y = x;
+  for (const [hz, gain] of bands) {
+    if (!gain) continue;
+    const a = 10 ** (gain / 40), w = (2 * Math.PI * hz) / RATE, alpha = Math.sin(w) / (2 * q), c = -2 * Math.cos(w), a0 = 1 + alpha / a;
+    const b0 = (1 + alpha * a) / a0, b1 = c / a0, b2 = (1 - alpha * a) / a0, a2 = (1 - alpha / a) / a0, out = new Float32Array(y.length);
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < y.length; i++) { const v = b0 * y[i] + b1 * x1 + b2 * x2 - b1 * y1 - a2 * y2; x2 = x1; x1 = y[i]; y2 = y1; y1 = v; out[i] = v; }
+    y = out;
+  }
+  return y;
+}
+
 export interface ToneDiff { distance: number; diff: number[]; text: string }
 
 /** How `mine` differs from `ref`. distance = RMS of the band differences in dB (0 = same balance). */

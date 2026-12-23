@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { EFFECTS, closest, delayTime, eqFor, explain, gateFor, guessRole, knobs, pickSections, presetName, songPreset, type Version } from "./tone-path";
+import { EFFECTS, closest, delayTime, eqFor, explain, gateFor, guessRole, knobs, pickSections, presetName, shortlist, songPreset, AMPS, type AmpKey, type Try, type Version } from "./tone-path";
 
 const v = (o: Partial<Version> = {}): Version => ({ amp: "Plexi", gain: 0.6, boost: false, delay: false, reverb: false, eq: { low: 0, mid: 0, high: 0 }, score: 0.7, text: "", rmsDb: -26, file: "", ...o });
 test("EQ corrects towards the record, gently", () => {
@@ -44,4 +44,9 @@ test("other parts come from the cleanest and heaviest sections and the solo", ()
 test("solo stays 6 dB up even when the volume knob runs out", () => {
   const p = songPreset([{ role: "Rhythm", version: v({ rmsDb: -36 }) }, { role: "Solo", version: v({ rmsDb: -36 }) }], 120), l = p.snapshots.map((s) => Number(s.set.eq.Level));
   assert.equal(l[3], 12); assert.equal(l[3] - l[2], 6);
+});
+test("a known guitar shortlists four amps, an incomplete library doesn't", () => {
+  const lib: Try[] = (Object.keys(AMPS) as AmpKey[]).flatMap((amp, i) => [0.25, 0.75].map((gain) => ({ amp, gain, print: [Math.cos(i / 8 + gain / 50), Math.sin(i / 8 + gain / 50)] })));
+  const l = shortlist(lib, [1, 0])!; assert.equal(l.length, 4); assert.deepEqual(l[0], { amp: Object.keys(AMPS).sort()[0] === "5150" ? "5150" : l[0].amp, gains: [0.25, 0.5] });
+  assert.equal(shortlist(lib.filter((t) => t.amp !== "SLO"), [1, 0]), null);
 });

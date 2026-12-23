@@ -38,6 +38,7 @@ export function eqFor(diff: number[], from: Eq = FLAT): Eq {
 }
 
 export type Effects = Pick<Version, "boost" | "delay" | "reverb" | "comp" | "gate">;
+export const EQ_HZ = { low: 180, mid: 700, high: 2800 };
 /** What each kind of part starts with. */
 export const EFFECTS: Record<Role, Effects> = {
   Clean: { comp: true, gate: false, boost: false, delay: false, reverb: true },
@@ -67,7 +68,7 @@ export function knobs(v: Pick<Version, "gain" | "eq" | "gateDb"> & Effects, amp:
     clean: { on: amp === "clean", ...(amp === "clean" ? { Drive: v.gain } : {}) },
     dirty: { on: amp === "dirty", ...(amp === "dirty" ? { Drive: v.gain } : {}) },
     boost: { on: v.boost, Gain: 0.15, Tone: 0.5, Level: 0.7 },
-    eq: { on: true, LowFreq: 180, LowQ: 0.7, LowGain: v.eq.low, MidFreq: 700, MidQ: 0.7, MidGain: v.eq.mid, HighFreq: 2800, HighQ: 0.7, HighGain: v.eq.high, Level: Math.max(-20, Math.min(12, levelDb)) },
+    eq: { on: true, LowFreq: EQ_HZ.low, LowQ: 0.7, LowGain: v.eq.low, MidFreq: EQ_HZ.mid, MidQ: 0.7, MidGain: v.eq.mid, HighFreq: EQ_HZ.high, HighQ: 0.7, HighGain: v.eq.high, Level: Math.max(-20, Math.min(12, levelDb)) },
     delay: { on: v.delay, Time: delayTime(bpm), Feedback: 0.25, Mix: 0.2 },
     reverb: { on: v.reverb, Decay: 0.4, Mix: 0.2 },
   };
@@ -87,6 +88,14 @@ export function pickSections(sections: Heard[], tries: Try[]): Partial<Record<Ro
 /** The try closest to a section, among one amp's tries when `amp` is given. */
 export function closest(tries: Try[], print: number[], amp?: AmpKey): Try & { score: number } {
   return tries.filter((t) => !amp || t.amp === amp).map((t) => ({ ...t, score: like(t.print, print) })).sort((a, b) => b.score - a.score)[0];
+}
+
+/** The likeliest amps for a record, from how this guitar sounded before, each with two gains to try. Null if any amp is missing. */
+export function shortlist(library: Try[], target: number[], size = 4): { amp: AmpKey; gains: number[] }[] | null {
+  const amps = Object.keys(AMPS) as AmpKey[];
+  if (amps.some((a) => !library.some((t) => t.amp === a))) return null;
+  return amps.map((a) => closest(library, target, a)).sort((a, b) => b.score - a.score).slice(0, size)
+    .map((t) => ({ amp: t.amp, gains: [t.gain, Math.round((t.gain >= 0.5 ? t.gain - 0.25 : t.gain + 0.25) * 100) / 100] }));
 }
 
 /** A first guess at which snapshot a part belongs to; the user can change it. */
@@ -139,7 +148,7 @@ export function explain(v: Version, role: Role, bpm: number | null): Reason[] {
   const n = (x: number) => (x * 10).toFixed(1), sign = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : "0"), level = TARGET_DB - v.rmsDb + (role === "Solo" ? SOLO_DB : 0);
   const rows: (Reason | false | undefined)[] = [
     { block: "Amp", setting: AMPS[v.amp].name, why: v.from ? `The closest amp to ${v.from}, by TONE3000's comparison${role === "Solo" ? ". Rhythm and Solo share an amp" : ""}` : "One of the three closest of 10 amps, by TONE3000's comparison with the record", measured: true },
-    { block: "Gain", setting: n(v.gain), why: "The closest of 2.5, 5 and 7.5, unless you moved it", measured: true },
+    { block: "Gain", setting: n(v.gain), why: "The closest of the gains tried, unless you moved it", measured: true },
     { block: "Amp tone knobs", setting: "Helix defaults", why: "Bass, mid, treble, presence and master stay put. The EQ does the shaping", measured: false },
     { block: "EQ", setting: `bass ${sign(v.eq.low)}, mids ${sign(v.eq.mid)}, treble ${sign(v.eq.high)} dB`, why: v.from ? "Estimated, because your take is a different part. Record this part for a closer match" : "From how your take differs from the record, at 180 Hz, 700 Hz and 2.8 kHz", measured: true },
     { block: "Volume", setting: `${sign(Math.round(Math.max(-20, Math.min(12, level))))} dB`, why: `Evens out the snapshots${role === "Solo" ? ", with solos 6 dB louder" : ""}`, measured: true },

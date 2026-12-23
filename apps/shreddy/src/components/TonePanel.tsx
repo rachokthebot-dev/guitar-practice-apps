@@ -204,8 +204,8 @@ export function TonePanel({ songId, bpm, open, onOpenChange, picking, onPickingC
               {t.message && <p className={`mt-1 text-sm ${t.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{t.message}</p>}
               {picking === t.id && !active && !presets && (
                 <div className="mt-3 space-y-3 text-sm">
-                  <p>Shreddy plays your take silently through 10 amps on the Helix, compares them with the record, and sets Clean, Rhythm and Solo in this song&apos;s preset. It takes about 8 minutes, plus one or two more the first time for a song. Don&apos;t touch the Helix until it&apos;s done.</p>
-                  <p className="text-xs text-muted-foreground">Six seconds of your take, and of the record&apos;s guitar in each section, are sent to TONE3000 for the comparison.</p>
+                  <p>Shreddy plays your take silently through the likeliest amps, compares them with the record, and sets Clean, Rhythm and Solo in this song&apos;s preset. It takes 2 to 5 minutes. Don&apos;t touch the Helix until it&apos;s done.</p>
+                  <p className="text-xs text-muted-foreground">Four seconds of your take, and of the record&apos;s guitar in each section, are sent to TONE3000 for the comparison.</p>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => { onPickingChange(null); void act(() => post(`/takes/${t.id}/match`, { action: "match" })); }} className={`${PILL} bg-primary text-primary-foreground`}>Start</button>
                     <button onClick={() => onPickingChange(null)} className={`${PILL} text-muted-foreground`}>Cancel</button>

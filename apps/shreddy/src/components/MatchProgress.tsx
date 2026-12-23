@@ -5,7 +5,7 @@ import type { Take } from "@/lib/tone-takes";
 export function MatchProgress({ take }: { take: Take }) {
   const step = take.message.match(/\((\d+) of (\d+)\)/), done = step ? (Number(step[1]) - 1) / Number(step[2]) : 0;
   const percent = step ? Math.round(5 + 90 * done) : /^(Putting|Writing)/.test(take.message) ? 97 : 3;
-  const left = step ? Math.ceil((Number(step[2]) - Number(step[1]) + 1) * 0.25) : null; // about 15 s per try
+  const left = step ? Math.ceil((Number(step[2]) - Number(step[1]) + 1) / 6) : null; // about 10 s per try
   return (
     <div role="status">
       <div className="flex items-center gap-2 text-sm font-semibold">
