@@ -10,6 +10,7 @@ import type { Song } from "@/generated/prisma/client";
 import { BEFORE, HELIX_SCRIPT, HOST, beginJob, dir, guitarOf, helixTurn, listTakes, referenceClip, save, type Take } from "./tone-takes";
 import { RATE, applyEq, busiestWindow, compareTone, db, decodeWav, encodeWav, levels, peak, rms } from "./tone-analysis";
 import { AMPS, EFFECTS, EQ_HZ, FLAT, ROLES, eqFor, gateFor, guessRole, isAmp, knobs, NO_NAME, presetName, songPreset, closest, pickSections, shortlist, type AmpKey, type Heard, type Try, type Effects, type Role, type Version } from "./tone-path";
+import { toHlx } from "./tone-hlx";
 import { fingerprint, similarity } from "./tone3000";
 
 const CLIP_SEC = 4; // as good as 6 s in tests; a try takes little longer than the clip
@@ -192,11 +193,34 @@ export async function chooseVersion(t: Take, chosen: number, role: Role): Promis
 }
 
 interface Place { setlist: number; slot: number; name: string }
-/** Creates or updates the song's preset. `role` = the snapshot to write and show; null only makes sure it exists, on Record. */
-async function writePreset(song: Song, role: Role | null, before: string | null, all = false): Promise<Place> {
-  const takes = (await listTakes(song.id)).filter((m) => m.match), parts = new Map<Role, Version>(), played = new Set<Role>();
+/** What each snapshot of a song's preset is made of: its newest take, else an estimate from another part's take. */
+async function partsOf(songId: string) {
+  const takes = (await listTakes(songId)).filter((m) => m.match), parts = new Map<Role, Version>(), played = new Set<Role>();
   for (const m of takes) if (!played.has(m.match!.role)) { played.add(m.match!.role); parts.set(m.match!.role, m.match!.versions[m.match!.chosen]); }
   for (const r of ROLES) if (!played.has(r)) { const v = takes.map((m) => m.match!.others?.[r]).find(Boolean); if (v) parts.set(r, v); }
+  return { parts, played };
+}
+
+/** Songs with a matched preset, for the HelixBridge editor. */
+export async function listPresets() {
+  const songs = await prisma.song.findMany({ where: { toneTakes: { some: { state: "ready" } } }, select: { id: true, title: true, artist: true } }), out = [];
+  for (const s of songs) {
+    const { parts, played } = await partsOf(s.id);
+    if (parts.size) out.push({ id: s.id, title: s.title, artist: s.artist, amps: ROLES.filter((r) => parts.has(r)).map((r) => ({ snapshot: r, amp: AMPS[parts.get(r)!.amp].name, estimated: !played.has(r) })) });
+  }
+  return out.sort((a, b) => a.title.localeCompare(b.title));
+}
+/** One song's preset as an .hlx file, built from its takes. Null if nothing has been matched. */
+export async function presetFile(songId: string) {
+  const song = await prisma.song.findUnique({ where: { id: songId } }), { parts } = await partsOf(songId);
+  if (!song || !parts.size) return null;
+  const own = song.tonePreset ? (JSON.parse(song.tonePreset) as Place) : null;
+  return toHlx(own && own.name !== NO_NAME ? own.name : presetName(song.title), songPreset([...parts].map(([role, version]) => ({ role, version })), song.bpm));
+}
+
+/** Creates or updates the song's preset. `role` = the snapshot to write and show; null only makes sure it exists, on Record. */
+async function writePreset(song: Song, role: Role | null, before: string | null, all = false): Promise<Place> {
+  const { parts, played } = await partsOf(song.id);
   // A fresh match also sets the snapshots nobody has recorded a take for.
   const apply = role ? ROLES.flatMap((r, i) => (r === role || (all && !played.has(r)) ? [i + 1] : [])) : [];
   const own = song.tonePreset ? (JSON.parse(song.tonePreset) as Place) : null, show = role ? 1 + ROLES.indexOf(role) : 0;
