@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { EFFECTS, delayTime, eqFor, explain, gateFor, guessRole, knobs, presetName, songPreset, type Version } from "./tone-path";
+import { EFFECTS, closest, delayTime, eqFor, explain, gateFor, guessRole, knobs, pickSections, presetName, songPreset, type Version } from "./tone-path";
 
 const v = (o: Partial<Version> = {}): Version => ({ amp: "Plexi", gain: 0.6, boost: false, delay: false, reverb: false, eq: { low: 0, mid: 0, high: 0 }, score: 0.7, text: "", rmsDb: -26, file: "", ...o });
 test("EQ corrects towards the record, gently", () => {
@@ -12,7 +12,7 @@ test("a song preset has Record, Clean, Rhythm and Solo; matched parts are level-
   const p = songPreset([{ role: "Rhythm", version: v() }, { role: "Clean", version: v({ amp: "USDeluxe", gain: 0.3, rmsDb: -30 }) }], 120), [rec, clean, rhythm, solo] = p.snapshots;
   assert.deepEqual(p.snapshots.map((s) => s.name), ["Record", "Clean", "Rhythm", "Solo"]);
   assert.equal(rec.set.clean.on, true); assert.equal(rec.set.input.noiseGate, false); for (const b of ["comp", "dirty", "boost", "delay", "reverb"]) assert.equal(rec.set[b].on, false);
-  assert.equal(clean.set.eq.Level, 8); assert.equal(rhythm.set.eq.Level, 4); assert.equal(solo.set.eq.Level, 6); assert.equal(solo.set.dirty.on, true);
+  assert.equal(clean.set.eq.Level, 6); assert.equal(rhythm.set.eq.Level, 2); assert.equal(Number(solo.set.eq.Level) - Number(rhythm.set.eq.Level), 6, "solo boost"); assert.equal(solo.set.dirty.on, true);
   assert.equal(p.amps.clean.amp, "HD2_AmpUSDeluxeNrm"); assert.equal(p.amps.dirty.amp, "HD2_AmpBritPlexiBrt");
 });
 test("before anything is matched the preset still has four usable snapshots", () => {
@@ -34,4 +34,14 @@ test("roles and names", () => {
   assert.equal(guessRole("Solo 2", v()), "Solo"); assert.equal(guessRole("Verse", v({ amp: "USDouble", gain: 0.4 })), "Clean"); assert.equal(guessRole("Verse", v()), "Rhythm");
   assert.equal(presetName("Led Zeppelin - Immigrant Song (Official Audio)"), "Immigrant Song"); assert.equal(presetName("Toadies   Possum Kingdom"), "Possum Kingdom");
   assert.equal(presetName("Вальс-бостон"), "Vals-boston"); assert.equal(presetName("Мама, это рок-н-ролл"), "Mama, eto rok-n"); assert.equal(presetName("Три окна (Live)"), "Tri okna"); assert.equal(presetName("東京"), "Shreddy song"); assert.ok(presetName("Smells Like Teen Spirit").length <= 16);
+});
+test("other parts come from the cleanest and heaviest sections and the solo", () => {
+  const tries = [{ amp: "USDouble", gain: 0.5, print: [1, 0] }, { amp: "Plexi", gain: 0.5, print: [0.6, 0.8] }, { amp: "SLO", gain: 0.75, print: [0, 1] }, { amp: "SLO", gain: 0.25, print: [0.3, 0.95] }] as const;
+  const list = tries.map((t) => ({ ...t, print: [...t.print] })), at = pickSections([{ name: "Verse 1", print: [0.98, 0.2] }, { name: "Chorus", print: [0.1, 0.99] }, { name: "Solo", print: [0.5, 0.86] }], list);
+  assert.equal(at.Clean?.name, "Verse 1"); assert.equal(at.Rhythm?.name, "Chorus"); assert.equal(at.Solo?.name, "Solo");
+  assert.equal(closest(list, at.Clean!.print).amp, "USDouble"); assert.equal(closest(list, at.Rhythm!.print, "SLO").gain, 0.75); assert.equal(pickSections([], list).Clean, undefined);
+});
+test("solo stays 6 dB up even when the volume knob runs out", () => {
+  const p = songPreset([{ role: "Rhythm", version: v({ rmsDb: -36 }) }, { role: "Solo", version: v({ rmsDb: -36 }) }], 120), l = p.snapshots.map((s) => Number(s.set.eq.Level));
+  assert.equal(l[3], 12); assert.equal(l[3] - l[2], 6);
 });

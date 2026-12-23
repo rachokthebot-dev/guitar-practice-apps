@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { CheckCircleIcon, CircleNotchIcon, PlayIcon, RecordIcon, StopIcon } from "@phosphor-icons/react";
 import { Slider } from "@music-apps/ui";
+import { MatchProgress } from "@/components/MatchProgress";
 import { GuitarPicker, useGuitar } from "@/components/GuitarPicker";
 import type { Take } from "@/lib/tone-takes";
-import { AMPS } from "@/lib/tone-path";
+import { AMPS, ROLES } from "@/lib/tone-path";
 import { API, PILL, call, post, usePoll } from "@/lib/tone-client";
 
 const LEVEL_KEY = "shreddy.toneLevel2"; // 2: the first range went down to near silence
@@ -142,7 +143,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, o
   const counting = isPlaying && inSong < 0;
   const failed = take?.state === "error" ? take.message : "";
   const done = take?.state === "ready";
-  const matching = take?.state === "comparing", match = making && done ? take.match : undefined, step = matching ? take.message.match(/\((\d+) of (\d+)\)/) : null;
+  const matching = take?.state === "comparing", match = making && done ? take.match : undefined;
   const waiting = starting || take?.state === "preparing";
 
   return (
@@ -167,18 +168,16 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, o
             <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-red-500" style={{ width: `${Math.max(0, Math.min(1, inSong / take.seconds)) * 100}%` }} /></div>
           </div>
         ) : matching ? (
-          <div role="status">
-            <p className="flex items-center gap-2 text-base font-semibold"><CircleNotchIcon className="size-5 animate-spin shrink-0" /> Making the preset</p>
-            <div className="mt-3 h-2 rounded-full bg-foreground/10 overflow-hidden"><div className="h-full bg-foreground transition-[width] duration-700" style={{ width: `${step ? 5 + (95 * (Number(step[1]) - 1)) / Number(step[2]) : /^(Putting|Writing)/.test(take.message) ? 98 : 3}%` }} /></div>
-            <p className="mt-2 text-sm text-muted-foreground">{take.message}</p>
-            <p className="mt-1 text-sm text-muted-foreground">About 7 minutes. Leave the guitar alone; you can lock the iPad or close this.</p>
+          <div>
+            <MatchProgress take={take} />
+            <p className="mt-3 text-sm text-muted-foreground">The Helix is silent and its guitar input is off, so don&apos;t touch it until this is done. You can lock the iPad.</p>
             <button onClick={onClose} className={`${PILL} mt-2 -ml-4 text-muted-foreground`}>Close, it keeps going</button>
           </div>
         ) : done && match?.onHelix ? (
           <div className="space-y-3">
             <div role="status">
               <p className="flex items-center gap-2 text-base font-semibold"><CheckCircleIcon className="size-5 text-emerald-500" weight="fill" /> Preset saved. Play it now</p>
-              <p className="mt-1 text-sm text-muted-foreground">{AMPS[match.versions[match.chosen].amp].name}, on the {match.role} snapshot. Two other amps came close.{take.message && ` ${take.message}`}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{ROLES.map((r) => { const v = r === match.role ? match.versions[match.chosen] : match.others?.[r]; return v ? `${r}: ${AMPS[v.amp].name}` : ""; }).filter(Boolean).join(" · ")}. {match.role} is loaded.{take.message && ` ${take.message}`}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={onClose} className={`${PILL} bg-primary text-primary-foreground`}>Done</button>
@@ -189,7 +188,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onShow, o
           <div className="space-y-3">
             <div role="status">
               <p className="flex items-center gap-2 text-base font-semibold">{take.message ? "Check this take" : <><CheckCircleIcon className="size-5 text-emerald-500" weight="fill" /> {section.name} recorded</>}</p>
-              <p className={`mt-1 text-sm ${take.message ? "text-foreground" : "text-muted-foreground"}`}>{take.message || "Happy with it? Shreddy matches the record and saves the preset. That sends 6 seconds of audio to TONE3000."}</p>
+              <p className={`mt-1 text-sm ${take.message ? "text-foreground" : "text-muted-foreground"}`}>{take.message || "Happy with it? Shreddy matches the record and saves the preset. That sends short clips of your take and the record to TONE3000."}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={makePreset} className={`${PILL} ${take.message ? "border border-border" : "bg-primary text-primary-foreground"}`}>Make the preset</button>

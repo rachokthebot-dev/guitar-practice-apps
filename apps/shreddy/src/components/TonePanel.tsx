@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { CaretDownIcon, CaretUpIcon, CircleNotchIcon, GuitarIcon, PlayIcon, StopIcon, TrashIcon } from "@phosphor-icons/react";
 import { getAudioContext } from "@/lib/audio-context";
+import { MatchProgress } from "@/components/MatchProgress";
 import { MatchResults } from "@/components/MatchResults";
 import type { HelixTarget, Take, ToneResult } from "@/lib/tone-takes";
 import { API, PILL, call, post, usePoll } from "@/lib/tone-client";
@@ -173,7 +174,7 @@ export function TonePanel({ songId, bpm, open, onOpenChange, picking, onPickingC
 
       {open && (
         <div className="mt-3 space-y-4">
-          {active && <p role="status" className="text-sm flex items-center gap-2"><CircleNotchIcon className="size-4 animate-spin shrink-0" /> {active.message}</p>}
+          {active && (active.state === "comparing" ? <MatchProgress take={active} /> : <p role="status" className="text-sm flex items-center gap-2"><CircleNotchIcon className="size-4 animate-spin shrink-0" /> {active.message}</p>)}
           {!takes.length && <p className="text-sm text-muted-foreground">No takes yet. Select a section and tap Record on its card.</p>}
           {(error || ab.error) && <p role="alert" className="text-sm text-destructive">{error || ab.error}</p>}
 
@@ -203,8 +204,8 @@ export function TonePanel({ songId, bpm, open, onOpenChange, picking, onPickingC
               {t.message && <p className={`mt-1 text-sm ${t.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{t.message}</p>}
               {picking === t.id && !active && !presets && (
                 <div className="mt-3 space-y-3 text-sm">
-                  <p>Shreddy plays your take silently through 10 amps on the Helix, keeps the three closest to the record, and puts the best one in this song&apos;s preset. It takes about 7 minutes, plus one or two more the first time for a song. Don&apos;t play until it&apos;s done.</p>
-                  <p className="text-xs text-muted-foreground">Six seconds of your take and of the record&apos;s guitar are sent to TONE3000 for the comparison.</p>
+                  <p>Shreddy plays your take silently through 10 amps on the Helix, compares them with the record, and sets Clean, Rhythm and Solo in this song&apos;s preset. It takes about 8 minutes, plus one or two more the first time for a song. Don&apos;t touch the Helix until it&apos;s done.</p>
+                  <p className="text-xs text-muted-foreground">Six seconds of your take, and of the record&apos;s guitar in each section, are sent to TONE3000 for the comparison.</p>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => { onPickingChange(null); void act(() => post(`/takes/${t.id}/match`, { action: "match" })); }} className={`${PILL} bg-primary text-primary-foreground`}>Start</button>
                     <button onClick={() => onPickingChange(null)} className={`${PILL} text-muted-foreground`}>Cancel</button>

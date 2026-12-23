@@ -8,7 +8,7 @@ const index = z.number().int().min(0).max(2);
 const body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("match") }),
   z.object({ action: z.literal("write") }),
-  z.object({ action: z.literal("tweak"), index, gain: z.number().min(0).max(1), comp: z.boolean(), gate: z.boolean(), boost: z.boolean(), delay: z.boolean(), reverb: z.boolean() }),
+  z.object({ action: z.literal("tweak"), index, gain: z.number().min(0).max(1) }),
   z.object({ action: z.literal("choose"), index, role: z.enum(ROLES) }),
 ]);
 

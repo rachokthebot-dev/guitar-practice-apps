@@ -24,6 +24,7 @@ export interface Version {
   comp?: boolean; gate?: boolean; gateDb?: number; // missing on matches made before these existed
   eq: Eq; score: number; // fingerprint similarity with the record, -1..1
   text: string; rmsDb: number; file: string;
+  from?: string; // set when this was estimated from another part's take: the section of the record it was compared with
 }
 
 /**
@@ -72,6 +73,22 @@ export function knobs(v: Pick<Version, "gain" | "eq" | "gateDb"> & Effects, amp:
   };
 }
 
+export interface Try { amp: AmpKey; gain: number; print: number[] } // one amp setting and its fingerprint
+export interface Heard { name: string; print: number[] } // a section of the record
+const like = (a: number[], b: number[]) => a.reduce((s, v, i) => s + v * b[i], 0);
+const CLEAN_AMPS: readonly AmpKey[] = ["USDouble", "USDeluxe"];
+
+/** Which sections of the record to use for the parts that weren't played: its cleanest, its heaviest, and its solo if it has one. */
+export function pickSections(sections: Heard[], tries: Try[]): Partial<Record<Role, Heard>> {
+  const isSolo = (s: Heard) => /solo|lead/i.test(s.name), best = (s: Heard, clean: boolean) => Math.max(-1, ...tries.filter((t) => CLEAN_AMPS.includes(t.amp) === clean && (!clean || t.gain <= 0.5)).map((t) => like(t.print, s.print)));
+  const byDrive = sections.filter((s) => !isSolo(s)).map((s) => ({ s, drive: best(s, false) - best(s, true) })).sort((a, b) => a.drive - b.drive);
+  return { Clean: byDrive[0]?.s, Rhythm: byDrive.at(-1)?.s, Solo: sections.find(isSolo) };
+}
+/** The try closest to a section, among one amp's tries when `amp` is given. */
+export function closest(tries: Try[], print: number[], amp?: AmpKey): Try & { score: number } {
+  return tries.filter((t) => !amp || t.amp === amp).map((t) => ({ ...t, score: like(t.print, print) })).sort((a, b) => b.score - a.score)[0];
+}
+
 /** A first guess at which snapshot a part belongs to; the user can change it. */
 export function guessRole(section: string, v: Pick<Version, "amp" | "gain" | "boost">): Role {
   if (/solo|lead/i.test(section)) return "Solo";
@@ -80,11 +97,13 @@ export function guessRole(section: string, v: Pick<Version, "amp" | "gain" | "bo
 
 export interface Part { role: Role; version: Version }
 export const SNAPSHOTS = ["Record", ...ROLES] as const;
-const TARGET_DB = -22;
+const TARGET_DB = -24;
+/** How much louder Solo is than the other snapshots. */
+export const SOLO_DB = 6;
 const DRY: Effects & { eq: Eq } = { comp: false, gate: false, boost: false, delay: false, reverb: false, eq: FLAT };
 
 /**
- * The song's preset: Record (clean, no effects), Clean, Rhythm and Solo, at matched volume with Solo 2 dB up. Parts that aren't
+ * The song's preset: Record (clean, no effects), Clean, Rhythm and Solo, at matched volume with Solo SOLO_DB up. Parts that aren't
  * matched yet get a usable starting point. Rhythm and Solo share the second amp, so Solo takes Rhythm's model when they differ.
  */
 export function songPreset(parts: Part[], bpm: number | null) {
@@ -94,8 +113,11 @@ export function songPreset(parts: Part[], bpm: number | null) {
     knobs({ ...DRY, gain: 0.3 }, "clean", bpm),
     clean ? knobs(clean, "clean", bpm, level(clean)) : knobs({ ...DRY, ...EFFECTS.Clean, gain: 0.35 }, "clean", bpm),
     rhythm ? knobs(rhythm, "dirty", bpm, level(rhythm)) : solo ? knobs({ ...solo, ...EFFECTS.Rhythm }, "dirty", bpm, level(solo)) : knobs({ ...DRY, ...EFFECTS.Rhythm, gain: 0.5 }, "dirty", bpm),
-    solo ? knobs(solo, "dirty", bpm, level(solo) + 2) : rhythm ? knobs({ ...rhythm, ...EFFECTS.Solo }, "dirty", bpm, level(rhythm) + 2) : knobs({ ...DRY, ...EFFECTS.Solo, gain: 0.6 }, "dirty", bpm),
+    solo ? knobs(solo, "dirty", bpm, level(solo) + SOLO_DB) : rhythm ? knobs({ ...rhythm, ...EFFECTS.Solo }, "dirty", bpm, level(rhythm) + SOLO_DB) : knobs({ ...DRY, ...EFFECTS.Solo, gain: 0.6 }, "dirty", bpm, SOLO_DB),
   ].map((set, i) => ({ name: SNAPSHOTS[i] as string, set }));
+  // The volume knob ends at +12 dB. If a snapshot needs more, all of them come down, so the differences stay.
+  const wanted = [0, clean ? level(clean) : 0, rhythm ? level(rhythm) : solo ? level(solo) : 0, solo ? level(solo) + SOLO_DB : rhythm ? level(rhythm) + SOLO_DB : SOLO_DB], over = Math.max(0, Math.max(...wanted) - 12);
+  if (over) snapshots.forEach((x, i) => { if (i) x.set.eq.Level = Math.max(-20, wanted[i] - over); });
   const pick = (a: AmpKey) => ({ amp: AMPS[a].amp, cab: AMPS[a].cab });
   return { amps: { clean: pick(clean?.amp ?? "USDouble"), dirty: pick((rhythm ?? solo)?.amp ?? "JCM800") }, snapshots };
 }
@@ -114,13 +136,13 @@ export function presetName(title: string): string {
 export interface Reason { block: string; setting: string; why: string; measured: boolean }
 /** Every setting of a version in plain words, and where it came from. */
 export function explain(v: Version, role: Role, bpm: number | null): Reason[] {
-  const n = (x: number) => (x * 10).toFixed(1), sign = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : "0"), level = TARGET_DB - v.rmsDb + (role === "Solo" ? 2 : 0);
+  const n = (x: number) => (x * 10).toFixed(1), sign = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : "0"), level = TARGET_DB - v.rmsDb + (role === "Solo" ? SOLO_DB : 0);
   const rows: (Reason | false | undefined)[] = [
-    { block: "Amp", setting: AMPS[v.amp].name, why: "One of the three closest of 10 amps, by TONE3000's comparison with the record", measured: true },
+    { block: "Amp", setting: AMPS[v.amp].name, why: v.from ? `The closest amp to ${v.from}, by TONE3000's comparison${role === "Solo" ? ". Rhythm and Solo share an amp" : ""}` : "One of the three closest of 10 amps, by TONE3000's comparison with the record", measured: true },
     { block: "Gain", setting: n(v.gain), why: "The closest of 2.5, 5 and 7.5, unless you moved it", measured: true },
     { block: "Amp tone knobs", setting: "Helix defaults", why: "Bass, mid, treble, presence and master stay put. The EQ does the shaping", measured: false },
-    { block: "EQ", setting: `bass ${sign(v.eq.low)}, mids ${sign(v.eq.mid)}, treble ${sign(v.eq.high)} dB`, why: "From how your take differs from the record, at 180 Hz, 700 Hz and 2.8 kHz", measured: true },
-    { block: "Volume", setting: `${sign(Math.round(Math.max(-20, Math.min(12, level))))} dB`, why: `Evens out the snapshots${role === "Solo" ? ", with solos 2 dB louder" : ""}`, measured: true },
+    { block: "EQ", setting: `bass ${sign(v.eq.low)}, mids ${sign(v.eq.mid)}, treble ${sign(v.eq.high)} dB`, why: v.from ? "Estimated, because your take is a different part. Record this part for a closer match" : "From how your take differs from the record, at 180 Hz, 700 Hz and 2.8 kHz", measured: true },
+    { block: "Volume", setting: `${sign(Math.round(Math.max(-20, Math.min(12, level))))} dB`, why: `Evens out the snapshots${role === "Solo" ? ", with solos 6 dB louder" : ""}`, measured: true },
     v.gate && { block: "Noise gate", setting: `${v.gateDb ?? -60} dB`, why: "Just above the quietest moments of your take", measured: true },
     v.comp && { block: "Compressor", setting: "LA Studio, 3.5", why: "A light setting, the same for every clean part", measured: false },
     v.boost && { block: "Boost", setting: "Scream 808: gain 1.5, tone 5, level 7", why: "A usual solo boost, the same for every song", measured: false },

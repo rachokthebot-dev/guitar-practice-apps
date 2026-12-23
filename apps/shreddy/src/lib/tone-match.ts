@@ -7,9 +7,9 @@ import readline from "readline";
 import { prisma } from "./prisma";
 import { TAKES_DIR } from "./paths";
 import type { Song } from "@/generated/prisma/client";
-import { BEFORE, HELIX_SCRIPT, HOST, beginJob, dir, helixTurn, listTakes, referenceClip, save, type Take } from "./tone-takes";
-import { RATE, compareTone, db, decodeWav, encodeWav, levels, peak, rms } from "./tone-analysis";
-import { AMPS, EFFECTS, FLAT, ROLES, eqFor, gateFor, guessRole, isAmp, knobs, NO_NAME, presetName, songPreset, type AmpKey, type Effects, type Eq, type Role, type Version } from "./tone-path";
+import { BEFORE, HELIX_SCRIPT, HOST, beginJob, dir, guitarOf, helixTurn, listTakes, referenceClip, save, type Take } from "./tone-takes";
+import { RATE, busiestWindow, compareTone, db, decodeWav, encodeWav, levels, peak, rms } from "./tone-analysis";
+import { AMPS, EFFECTS, FLAT, ROLES, eqFor, gateFor, guessRole, isAmp, knobs, NO_NAME, presetName, songPreset, closest, pickSections, type AmpKey, type Heard, type Effects, type Eq, type Role, type Version } from "./tone-path";
 import { fingerprint, similarity } from "./tone3000";
 
 const CLIP_SEC = 6; // each try costs about 2.2 s per second of clip
@@ -64,11 +64,22 @@ async function withPath(t: Take, fn: (h: SoundPath) => Promise<void>) {
   t.message = restored ? "" : "Your Helix didn't read back exactly as before. Reload the preset if it sounds off.";
 }
 
+/** Fingerprints of the record's guitar in each section, at its busiest moment. Sections without guitar are left out. */
+async function hearSections(t: Take, song: Song): Promise<Heard[]> {
+  const out: Heard[] = [];
+  for (const s of await prisma.section.findMany({ where: { songId: song.id }, orderBy: { startSec: "asc" } })) {
+    if (s.endSec - s.startSec < CLIP_SEC) continue;
+    const x = await guitarOf(song, s.startSec, Math.min(40, s.endSec - s.startSec), t.pitch), at = Math.round(busiestWindow(x, CLIP_SEC) * RATE), clip = x.slice(at, at + CLIP_SEC * RATE);
+    if (db(rms(clip)) > -45) out.push({ name: s.name, print: await fingerprint(clip) });
+  }
+  return out;
+}
+
 /** Puts a fresh result on the Helix. A problem here must not lose the result, so it only becomes the take's message. */
-async function finish(t: Take, song: Song) {
+async function finish(t: Take, song: Song, all: boolean) {
   const note = t.message;
   t.state = "comparing";
-  try { await putOnHelix(t, song); t.message = note; } catch (e) { t.message = `The match is saved here, but not on your Helix: ${(e as Error).message}`; }
+  try { await putOnHelix(t, song, all); t.message = note; } catch (e) { t.message = `The match is saved here, but not on your Helix: ${(e as Error).message}`; }
   t.state = "ready";
 }
 
@@ -79,16 +90,18 @@ export async function startMatch(id: string): Promise<Take> {
     await writeFile(path.join(dir(id), "match-ref.wav"), encodeWav(ref));
     t.message = "Sending the record's guitar to TONE3000"; await save(t);
     const target = await fingerprint(ref);
+    const heard = hearSections(t, song); // meanwhile, the rest of the record
+    heard.catch(() => {});
     await withPath(t, async (h) => {
-      const amps = Object.keys(AMPS) as AmpKey[], total = amps.length + 4 * 2 + 3 * 2;
+      const amps = Object.keys(AMPS) as AmpKey[], total = amps.length + 4 * 2 + 3 * 2 + 2;
       let n = 0;
-      const tries: { amp: AmpKey; gain: number; y: Float32Array; score: number }[] = [];
+      const tries: { amp: AmpKey; gain: number; y: Float32Array; score: number; print: number[] }[] = [];
       const pending: Promise<void>[] = [];
       const attempt = async (amp: AmpKey, gain: number) => {
         t.message = `Trying ${AMPS[amp].name} (${++n} of ${total})`; await save(t);
         const y = await render(h, t, { amp, gain, ...NONE, eq: FLAT }, song.bpm);
         // fingerprint while the next one plays
-        const p = fingerprint(y).then((f) => { tries.push({ amp, gain, y, score: similarity(f, target) }); });
+        const p = fingerprint(y).then((f) => { tries.push({ amp, gain, y, score: similarity(f, target), print: f }); });
         p.catch(() => {}); pending.push(p);
       };
       const best = () => amps.map((a) => tries.filter((x) => x.amp === a).sort((x, y) => y.score - x.score)[0]).sort((x, y) => y.score - x.score);
@@ -115,29 +128,42 @@ export async function startMatch(id: string): Promise<Take> {
         // the score stays the amp's own, so effects can't change the order
         versions.push({ ...base, eq: kept!.eq, score: b.score, text: kept!.text, rmsDb: db(rms(kept!.y)), file });
       }
+      // The parts that weren't played: the same tries against other sections of the record. Rhythm and Solo share an amp.
+      const at = pickSections(await heard, tries), others: Partial<Record<Role, Version>> = {};
+      let dirty = role === "Clean" ? undefined : versions[0].amp;
+      for (const other of ROLES) {
+        const section = at[other];
+        if (other === role || !section) continue;
+        const hit = closest(tries, section.print, other === "Clean" ? undefined : dirty);
+        if (other !== "Clean") dirty ??= hit.amp;
+        t.message = `Setting up ${other} from ${section.name} (${++n} of ${total})`; await save(t);
+        // the same guitar and pickup need the same correction; a clean amp is too different to borrow it
+        const v = { amp: hit.amp, gain: hit.gain, ...EFFECTS[other], gateDb, eq: other === "Clean" ? FLAT : versions[0].eq }, y = await render(h, t, v, song.bpm);
+        others[other] = { ...v, score: hit.score, text: "", rmsDb: db(rms(y)), file: "", from: section.name };
+      }
       const old = t.match?.versions ?? [];
-      t.match = { versions, chosen: 0, role };
+      t.match = { versions, chosen: 0, role, others };
       await Promise.all(old.map((v) => rm(path.join(dir(id), v.file), { force: true })));
     });
-    await finish(t, song);
+    await finish(t, song, true);
   });
 }
 
-export interface Tweak extends Effects { index: number; gain: number }
-/** Renders one version again with the user's own gain and effects. */
+export interface Tweak { index: number; gain: number }
+/** Renders one version again with the user's own gain. */
 export async function startTweak(id: string, k: Tweak): Promise<Take> {
   return beginJob(id, "Playing your changes through the Helix", async (t, song) => {
     const v = t.match?.versions[k.index];
     if (!v || !isAmp(v.amp)) throw new Error("Run Match tone first.");
     await withPath(t, async (h) => {
-      const next = { ...v, gain: k.gain, comp: k.comp, gate: k.gate, boost: k.boost, delay: k.delay, reverb: k.reverb }, y = await render(h, t, next, song.bpm);
+      const next = { ...v, gain: k.gain }, y = await render(h, t, next, song.bpm);
       const ref = decodeWav(await readFile(path.join(dir(id), "match-ref.wav"))), file = `match-${k.index}-${Date.now()}.wav`;
       await writeFile(path.join(dir(id), file), encodeWav(y));
       await rm(path.join(dir(id), v.file), { force: true });
       Object.assign(v, next, { file, rmsDb: db(rms(y)), text: compareTone(y, ref).text });
       t.match!.chosen = k.index;
     });
-    await finish(t, song);
+    await finish(t, song, false);
   });
 }
 
@@ -151,14 +177,17 @@ export async function chooseVersion(t: Take, chosen: number, role: Role): Promis
 
 interface Place { setlist: number; slot: number; name: string }
 /** Creates or updates the song's preset. `role` = the snapshot to write and show; null only makes sure it exists, on Record. */
-async function writePreset(song: Song, role: Role | null, before: string | null): Promise<Place> {
-  const parts = new Map<Role, Version>();
-  for (const m of await listTakes(song.id)) if (m.match && !parts.has(m.match.role)) parts.set(m.match.role, m.match.versions[m.match.chosen]);
+async function writePreset(song: Song, role: Role | null, before: string | null, all = false): Promise<Place> {
+  const takes = (await listTakes(song.id)).filter((m) => m.match), parts = new Map<Role, Version>(), played = new Set<Role>();
+  for (const m of takes) if (!played.has(m.match!.role)) { played.add(m.match!.role); parts.set(m.match!.role, m.match!.versions[m.match!.chosen]); }
+  for (const r of ROLES) if (!played.has(r)) { const v = takes.map((m) => m.match!.others?.[r]).find(Boolean); if (v) parts.set(r, v); }
+  // A fresh match also sets the snapshots nobody has recorded a take for.
+  const apply = role ? ROLES.flatMap((r, i) => (r === role || (all && !played.has(r)) ? [i + 1] : [])) : [];
   const own = song.tonePreset ? (JSON.parse(song.tonePreset) as Place) : null, show = role ? 1 + ROLES.indexOf(role) : 0;
   const h = await SoundPath.open();
   let at: Place;
   try {
-    at = (await h.send({ preset: { name: own && own.name !== NO_NAME ? own.name : presetName(song.title), own, ...songPreset([...parts].map(([r, version]) => ({ role: r, version })), song.bpm), apply: role ? [show] : [], show, before } })) as Place;
+    at = (await h.send({ preset: { name: own && own.name !== NO_NAME ? own.name : presetName(song.title), own, ...songPreset([...parts].map(([r, version]) => ({ role: r, version })), song.bpm), apply, show, before } })) as Place;
   } finally { await h.end(); }
   await prisma.song.update({ where: { id: song.id }, data: { tonePreset: JSON.stringify(at) } });
   return at;
@@ -186,9 +215,9 @@ export async function startWrite(id: string): Promise<Take> {
     t.state = "ready"; t.message = "";
   });
 }
-async function putOnHelix(t: Take, song: Song) {
-  t.message = `Writing ${t.match!.role} to the song's preset`; t.match!.onHelix = false; await save(t);
+async function putOnHelix(t: Take, song: Song, all = false) {
+  t.message = "Writing the song's preset"; t.match!.onHelix = false; await save(t);
   const fresh = await prisma.song.findUniqueOrThrow({ where: { id: song.id } });
-  await writePreset(fresh, t.match!.role, null);
+  await writePreset(fresh, t.match!.role, null, all);
   t.match!.onHelix = true;
 }

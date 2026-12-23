@@ -201,18 +201,23 @@ async function align(s, restore) {
     if (i < 0) throw new Error(`${models[block]} has no ${key}`);
     return [i, p[i][2] === 1];
   };
-  const model = async (block, amp, cab) => { if (models[block] === amp) return; await s.setModel(PATH[block][0], id(amp), cab ? id(cab) : null); models[block] = amp; };
+  const sent = new Map(); // scratch copy: what each knob was last set to, so only changes are sent
+  const model = async (block, amp, cab) => { if (models[block] === amp) return; await s.setModel(PATH[block][0], id(amp), cab ? id(cab) : null); models[block] = amp; for (const k of sent.keys()) if (k.startsWith(`${block}:`)) sent.delete(k); };
   const set = async (all) => {
     for (const [block, vals] of Object.entries(all)) for (const [k, v] of Object.entries(vals)) {
+      if (built && sent.get(`${block}:${k}`) === v) continue;
       if (k === "on") await s.setEnabled(at(block), v);
       else { const [i, isFloat] = index(block, k); await s.setParam(at(block), i, v, isFloat); }
+      if (built) sent.set(`${block}:${k}`, v);
     }
   };
   const build = async (slot, silent) => {
     await s.selectPreset(slot.setlist, slot.slot);
     for (const k of Object.keys(PATH)) delete models[k];
+    sent.clear();
+    // routing first: from here on a scratch copy ignores the guitar and stays off the speakers
+    await s.setRouting(0, silent ? USB78_IN : 1, false); await s.setRouting(29, silent ? USB12_OUT : MULTI_OUT, true); await s.setRouting(9, 2, true);
     for (const [block, [n, sym, cab]] of Object.entries(PATH)) { await model(block, sym, cab); await s.setEnabled(n, false); }
-    await s.setRouting(0, silent ? USB78_IN : 1, false); await s.setRouting(9, 2, true); await s.setRouting(29, silent ? USB12_OUT : MULTI_OUT, true);
   };
   const preset = async ({ name, own, amps, snapshots, apply, show, before }) => {
     // Loading a preset also undoes unsaved changes to it and leaves it on Record, its first snapshot.

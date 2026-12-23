@@ -42,7 +42,8 @@ import { NotesPanel } from "@/components/NotesPanel";
 import { ChordsPanel } from "@/components/ChordsPanel";
 import { TonePanel } from "@/components/TonePanel";
 import { ToneRecorder } from "@/components/ToneRecorder";
-import { call } from "@/lib/tone-client";
+import { MatchProgress } from "@/components/MatchProgress";
+import { call, usePoll } from "@/lib/tone-client";
 import type { Take } from "@/lib/tone-takes";
 import { buildChordChart, type ChordSegment } from "@/lib/chord-chart";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -162,7 +163,9 @@ export default function PracticePage({
   const [toneSection, setToneSection] = useState<Section | null>(null);
   const [toneOpen, setToneOpen] = useState(false);
   const [tonePicking, setTonePicking] = useState<string | null>(null);
-  const { data: toneTakes = [] } = useSWR<Take[]>(`/songs/${id}/takes`, call);
+  const { data: toneTakes = [], mutate: refreshTakes } = useSWR<Take[]>(`/songs/${id}/takes`, call);
+  const matching = toneTakes.find((t) => t.state === "comparing");
+  usePoll(!!matching && !toneSection, 1500, refreshTakes);
   function showTakes(pick: string | null) {
     setToneOpen(true); setTonePicking(pick);
     requestAnimationFrame(() => document.getElementById("tone-match")?.scrollIntoView({ behavior: "smooth" }));
@@ -1499,6 +1502,10 @@ export default function PracticePage({
           </div>
         ) : null}
       </div>
+
+      {matching && !toneSection && !toneOpen && (
+        <button onClick={() => showTakes(null)} className="block w-full text-left mb-3 p-3 rounded-xl bg-card border border-border"><MatchProgress take={matching} /></button>
+      )}
 
       {/* === HORIZONTAL SECTIONS STRIP === */}
       <ErrorBoundary>

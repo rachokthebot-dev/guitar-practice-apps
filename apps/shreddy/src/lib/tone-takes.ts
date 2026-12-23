@@ -38,7 +38,7 @@ export interface Take {
   windowStart?: number; refBands?: number[];
   results: ToneResult[];
   /** Match tone: the closest settings of the standard sound path, the one chosen, and the snapshot it becomes. */
-  match?: { versions: Version[]; chosen: number; role: Role; onHelix?: boolean };
+  match?: { versions: Version[]; chosen: number; role: Role; onHelix?: boolean; others?: Partial<Record<Role, Version>> };
 }
 
 // One job at a time: there is one Helix. On globalThis so a dev reload doesn't forget a running job.
@@ -210,12 +210,16 @@ export async function startTake(songId: string, sectionId: string, { pitch, leve
   } catch (e) { g.toneJob = null; await rm(dir(id), { recursive: true, force: true }); throw e; }
 }
 
+/** Part of the record's guitar, separated from the mix (which takes a minute or more the first time for a song). */
+export async function guitarOf(song: Song, start: number, seconds: number, pitch: number) {
+  return readAudio([await ensureGuitarStem(song.id, path.join(AUDIO_DIR, path.basename(song.normalizedAudioPath!)))], start, seconds, pitch);
+}
+
 /** The busiest part of a take and the same moment of the record's guitar. */
 export async function referenceClip(t: Take, song: Song, seconds: number) {
   const di = decodeWav(await readFile(path.join(dir(t.id), "di.wav")));
   const at = busiestWindow(di, seconds), clip = di.slice(Math.round(at * RATE), Math.round((at + seconds) * RATE));
-  const stem = await ensureGuitarStem(t.songId, path.join(AUDIO_DIR, path.basename(song.normalizedAudioPath!)));
-  const ref = await readAudio([stem], t.startSec + at, clip.length / RATE, t.pitch);
+  const ref = await guitarOf(song, t.startSec + at, clip.length / RATE, t.pitch);
   if (db(peak(ref)) < -50) throw new Error("The record has almost no guitar in this section, so there's nothing to match.");
   return { at, clip, ref };
 }
