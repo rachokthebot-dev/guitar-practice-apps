@@ -123,6 +123,7 @@ export const BEFORE = path.join(TAKES_DIR, "helix-before.json"); // what was loa
 export const putPresetBack = () => helixQuery(["put-back", BEFORE]);
 
 const pitchFilter = (n: number) => { const f = 2 ** (n / 12); return `asetrate=44100*${f},aresample=44100,atempo=${1 / f}`; };
+const BACKING = ["drums", "bass", "vocals"] as const; // everything but the stem that holds the guitar
 /** Part of one or more audio files, mixed to mono 48 kHz samples. */
 function readAudio(files: string[], start: number, seconds: number, pitch: number): Promise<Float32Array> {
   const inputs = files.flatMap((f) => ["-ss", String(start), "-t", String(seconds), "-i", f]);
@@ -162,6 +163,16 @@ async function run(t: Take, job: () => Promise<void>, onError: (m: string) => vo
   }
 }
 
+/** Four seconds of a section's backing through the Helix, to set the volume before recording. */
+export function testSound(songId: string, sectionId: string, pitch: number, levelDb: number): Promise<{ guitarDb: number }> {
+  return helixTurn(async () => {
+    const section = await prisma.section.findUnique({ where: { id: sectionId }, include: { song: true } });
+    if (!section || section.songId !== songId || section.song.stemsState !== "ready") throw new Error("This song's stems aren't ready yet.");
+    const audio = await readAudio(BACKING.map((s) => path.join(AUDIO_DIR, stemFilename(songId, s))), section.startSec, 4, pitch);
+    return { guitarDb: db(peak(await playAndRecord(buildBacking(audio, { clicks: [], lead: 0 }, levelDb), () => {}))) };
+  });
+}
+
 export async function startTake(songId: string, sectionId: string, { pitch, levelDb, guitar, pickup }: { pitch: number; levelDb: number; guitar: string; pickup: string }): Promise<Take> {
   if (busy()) throw new Error("Another take or comparison is still running.");
   const id = randomUUID();
@@ -184,7 +195,7 @@ export async function startTake(songId: string, sectionId: string, { pitch, leve
       },
     }));
     void run(t, async () => {
-      const files = (["drums", "bass", "vocals"] as const).map((s) => path.join(AUDIO_DIR, stemFilename(songId, s)));
+      const files = BACKING.map((s) => path.join(AUDIO_DIR, stemFilename(songId, s)));
       const audio = await readAudio(files, t.startSec, seconds, pitch);
       let sent = Promise.resolve();
       const di = (await playAndRecord(buildBacking(audio, count, levelDb), () => {

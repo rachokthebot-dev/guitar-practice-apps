@@ -8,7 +8,7 @@ import { GuitarPicker, useGuitar } from "@/components/GuitarPicker";
 import type { Take } from "@/lib/tone-takes";
 import { PILL, call, post, usePoll } from "@/lib/tone-client";
 
-const LEVEL_KEY = "shreddy.toneLevel";
+const LEVEL_KEY = "shreddy.toneLevel2"; // 2: the first range went down to near silence
 
 // The bridge's Wi-Fi moves audio slower than you'd think: seconds of transfer per second of recording, measured.
 const UPLOAD = 0.58, DOWNLOAD = 0.65;
@@ -48,8 +48,10 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
   const [starting, setStarting] = useState(false);
   const [switching, setSwitching] = useState<"" | "load" | "back">("");
   const [error, setError] = useState("");
+  const [testing, setTesting] = useState(false);
+  const [heard, setHeard] = useState("");
   const [leaveAnyway, setLeaveAnyway] = useState(false);
-  const [level, setLevel] = useState(() => Number(localStorage.getItem(LEVEL_KEY) ?? -9));
+  const [level, setLevel] = useState(() => Number(localStorage.getItem(LEVEL_KEY) ?? -3));
   const [clock, setClock] = useState<number | null>(null); // seconds since the Helix began the count-in
   const { data: hx, error: hxError, isValidating, mutate: recheck } = useSWR<{ name: string; setlist: number; slot: number; edited: boolean }>(takeId || starting ? null : "/helix", call, { shouldRetryOnError: false, dedupingInterval: 0 });
   const [preset, setPreset] = useState<{ setlist: number; slot: number; name: string } | null>(null); // this song's preset, once loaded here
@@ -88,6 +90,13 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
   async function loadPreset() {
     setError(""); setSwitching("load");
     try { setPreset(await post("/helix", { action: "song-preset", songId })); await recheck(); } catch (e) { setError((e as Error).message); } finally { setSwitching(""); }
+  }
+  async function playTest() {
+    setError(""); setTesting(true); setHeard("");
+    try {
+      const { guitarDb } = await post<{ guitarDb: number }>("/helix", { action: "test-sound", songId, sectionId: section.id, pitch, levelDb: level });
+      setHeard(guitarDb > -50 ? "Your guitar is coming in too." : "");
+    } catch (e) { setError((e as Error).message); } finally { setTesting(false); }
   }
   // Leaving: the preset that was loaded before the song's preset comes back first. If that fails, say so; the next tap closes.
   async function leave(then: () => void) {
@@ -168,8 +177,12 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
             )}
             <div className="flex items-center gap-4 text-sm">
               <span className="shrink-0">Backing volume</span>
-              <Slider aria-label="Backing volume" min={-24} max={0} step={1} value={[level]}
+              <Slider aria-label="Backing volume" min={-15} max={0} step={1} value={[level]}
                 onValueChange={(v: number | readonly number[]) => { const n = typeof v === "number" ? v : v[0]; setLevel(n); localStorage.setItem(LEVEL_KEY, String(n)); }} />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button onClick={playTest} disabled={!hx || !!hxError || testing} className={`${PILL} border border-border`}>{testing ? <><CircleNotchIcon className="size-4 animate-spin" /> Listen to the Helix…</> : "Test sound"}</button>
+              <span role="status" className="flex-1 min-w-40 text-xs text-muted-foreground">{testing ? "Starts in about 3 seconds." : heard || "Plays 4 seconds of the backing. Set the volume so you hear it with your guitar."}</span>
             </div>
             <p className="text-xs text-muted-foreground">
               You&apos;ll hear the song through the Helix with the guitar taken out.
@@ -178,7 +191,7 @@ export function ToneRecorder({ songId, section, pitch, slowed, onTime, onMatch, 
             </p>
             {(error || failed) && <p role="alert" className="text-sm text-destructive">{error || failed}</p>}
             <div className="flex gap-2">
-              <button onClick={record} disabled={!hx || !!hxError || !!guitar.form} className={`${PILL} bg-primary text-primary-foreground`}><RecordIcon className="size-5 text-red-500" weight="fill" /> Record</button>
+              <button onClick={record} disabled={!hx || !!hxError || !!guitar.form || testing} className={`${PILL} bg-primary text-primary-foreground`}><RecordIcon className="size-5 text-red-500" weight="fill" /> Record</button>
               <button onClick={() => leave(onClose)} className={`${PILL} text-muted-foreground`}>Cancel</button>
             </div>
           </div>

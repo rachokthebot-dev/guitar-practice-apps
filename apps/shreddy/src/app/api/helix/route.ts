@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { helixQuery, putPresetBack } from "@/lib/tone-takes";
+import { helixQuery, putPresetBack, testSound } from "@/lib/tone-takes";
 import { loadSongPreset } from "@/lib/tone-match";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +13,13 @@ export async function GET(req: NextRequest) {
   return answer(helixQuery(setlist === null ? ["state"] : ["presets", setlist]));
 }
 
-const body = z.discriminatedUnion("action", [z.object({ action: z.literal("song-preset"), songId: z.string() }), z.object({ action: z.literal("put-back") })]);
+const body = z.discriminatedUnion("action", [z.object({ action: z.literal("song-preset"), songId: z.string() }), z.object({ action: z.literal("put-back") }),
+  z.object({ action: z.literal("test-sound"), songId: z.string(), sectionId: z.string(), pitch: z.number().int().min(-12).max(12), levelDb: z.number().min(-24).max(0) })]);
 
 /** Loads the song's preset on Record (made in an unused slot the first time), or puts the previous preset back. */
 export async function POST(req: NextRequest) {
   const b = body.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (b.data.action === "test-sound") return answer(testSound(b.data.songId, b.data.sectionId, b.data.pitch, b.data.levelDb));
   return answer(b.data.action === "song-preset" ? loadSongPreset(b.data.songId) : putPresetBack());
 }
