@@ -5,7 +5,7 @@
 //       [--part "Lead guitar 1"] [--shreddy-song <id> --shreddy-section <id>] img1.png img2.png
 //   npx tsx scripts/lesson.mts guide            # format + rhythm guide + teaching rules
 //   npx tsx scripts/lesson.mts check  <slug>    # validator report + fact sheet
-//   npx tsx scripts/lesson.mts finish <slug>    # link Shreddy, mark ready → shows in the library
+//   npx tsx scripts/lesson.mts finish <slug>    # link Shreddy, line up with the recording, mark ready
 //   npx tsx scripts/lesson.mts list             # song folders and their parts
 
 import { execFileSync } from "child_process";
@@ -13,6 +13,7 @@ import { copyFile, mkdir, readFile } from "fs/promises";
 import path from "path";
 import { type Lesson, lickFacts, validateLesson } from "../src/lib/lesson";
 import { FORMAT, RHYTHM, TEACHING, sheetOf } from "../src/lib/prompt";
+import { makeSync, readSync } from "../src/lib/sync";
 import { groupSongs } from "../src/lib/library";
 import { SHREDDY_URL, freeSlug, lessonDir, listCards, readMeta, slugify, updateMeta, writeJson, type Meta } from "../src/lib/store";
 
@@ -103,6 +104,14 @@ async function cmdFinish(slug: string) {
     await writeJson(path.join(lessonDir(slug), "lesson.json"), L);
   }
   await updateMeta(slug, { status: "ready", stage: undefined, error: undefined, warnings: r.warnings });
+  if (L.shreddy) {
+    await makeSync(slug);
+    const s = await readSync(slug);
+    if (s?.status === "ready") {
+      console.log(`lined up with the recording (confidence ${s.confidence})`);
+      s.licks.forEach((l, i) => l.ok || console.log(`  lick ${i + 1} (${L.licks[i].short}): notes hard to hear, timing may be off`));
+    } else console.log(`not lined up with the recording: ${s?.status === "failed" ? s.message : "unknown"}`);
+  }
   console.log(`ready: /songtheory/l/${slug}${r.warnings.length ? ` (${r.warnings.length} warning(s) shown in the lesson's notes)` : ""}`);
 }
 

@@ -1,12 +1,15 @@
 // The analysis job: screenshots + a Shreddy section → lesson.json.
 //
 //   1. Ask Shreddy for the song and section (title and name only, for the
-//      link back; nothing derived from the audio is used).
+//      link back and the prompt).
 //   2. Headless Claude, pass 1: read the screenshots, write lesson.json.
 //   3. Pass 2: hand it the computed facts and the validator report to fix.
 //      More passes only while there are hard errors.
 //
-// No recording is used: playback is synthesised from the tab itself.
+//   4. Line the finished tab up with the recording (sync.ts). A failure there
+//      only costs the "Record" playback; the lesson is still ready.
+//
+// The recording never changes a note: it only says when each one sounds.
 //
 // Runs inside the Next server process; status lives in meta.json. A job cut
 // off by a restart shows as "working" with a stale stage — the library offers
@@ -20,6 +23,7 @@ import { type Lesson, type Lick, lickFacts, validateLesson } from "./lesson";
 /** The parts of a lick that came from the tab. */
 const notesOf = (l: Lick) => ({ bars: l.bars, beat: l.beat, tempo: l.tempo, steps: l.steps });
 import { fixPrompt, pass1Prompt, pass2Prompt, reteachPrompt, type SoloContext } from "./prompt";
+import { makeSync } from "./sync";
 import { SHREDDY_URL, lessonDir, readMeta, updateMeta, writeJson } from "./store";
 
 const CLAUDE_BIN = process.env.CLAUDE_BIN ?? "claude";
@@ -187,5 +191,10 @@ async function runJob(slug: string, mode: JobMode) {
   lesson.shreddy = { songId: song.id, sectionId: section.id, sectionName: section.name, startSec: section.startSec, endSec: section.endSec };
   await writeJson(path.join(dir, "lesson.json"), lesson);
 
+  // A rewrite keeps the notes, so its timing (and any nudges) still fits.
+  if (mode === "full") {
+    await stage("Lining the tab up with the recording");
+    await makeSync(slug);
+  }
   await updateMeta(slug, { status: "ready", stage: undefined, warnings, costUsd: Math.round(cost * 100) / 100 });
 }

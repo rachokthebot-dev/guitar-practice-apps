@@ -85,7 +85,7 @@ test("validator flags playing instructions", async () => {
   const { validateLesson } = await import("./lesson");
   const lick = { short: "a", title: "a", where: "a", bars: [1, 1], key: "E", scale: "pent", prog: [[0, "E", "I"]], progSrc: "a", tip: "a", steps: [{ n: [[1, 0]] }], hook: "Use your ring finger for the bend.", body: ["x", "y"] };
   const r = validateLesson({ version: 2, song: "s", artist: "a", tempo: 90, timeSig: 4, key: "E", bigIdea: "x", rules: ["a", "b", "c"], notes: [], licks: [lick] });
-  assert.match(r.warnings.join(), /not how to play/);
+  assert.match(r.warnings.join(), /how to play it in "play"/);
 });
 
 test("7sus4 chords parse with 4 and b7", () => {

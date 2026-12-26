@@ -7,7 +7,7 @@
 // plays whichever lick is on screen.
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowSquareOutIcon,
   CaretLeftIcon,
@@ -22,6 +22,7 @@ import { AppSwitcher } from "@music-apps/shared/app-switcher";
 import { type Lesson, type Lick, chordAt, lickFacts, paragraphs } from "@/lib/lesson";
 import { type LessonCard, songKey } from "@/lib/library";
 import type { Meta } from "@/lib/store";
+import { type LickSync, type Sync, syncFits } from "@/lib/sync-types";
 import { CAGED, SCALE_LABEL, SHAPE_COLOR, type ScaleId, bestShape, parseChord, parseKey, shapeInstances } from "@/lib/theory";
 import { type Layers, Neck } from "./neck";
 import { TabStrip } from "./tab-strip";
@@ -41,7 +42,26 @@ export function LessonView({ lesson, meta, parts = [] }: { lesson: Lesson; meta:
   const [lastLick, setLastLick] = useState(0);
 
   const setStep = useCallback((l: number, s: number) => setSteps((cur) => (cur[l] === s ? cur : cur.map((x, i) => (i === l ? s : x)))), []);
-  const player = usePlayer({ lesson, lick: lastLick, speed, loop, onStep: setStep });
+  const { sync, retry, nudge } = useSync(meta.slug, !!lesson.shreddy);
+  const synced = sync?.status === "ready" && syncFits(sync, lesson.licks) ? sync : null;
+  const [tabSound, setTabSound] = useState(false);
+  /** Which text the licks show: theory, or how to play it. */
+  const [playIt, setPlayItRaw] = useState(false);
+  // The licks above change height too, so keep the current one where it is on screen.
+  const keep = useRef<{ id: string; top: number } | null>(null);
+  const setPlayIt = (v: boolean, id: string) => {
+    keep.current = { id, top: document.getElementById(id)!.getBoundingClientRect().top };
+    setPlayItRaw(v);
+  };
+  useLayoutEffect(() => {
+    if (keep.current) window.scrollBy({ top: document.getElementById(keep.current.id)!.getBoundingClientRect().top - keep.current.top, behavior: "instant" });
+    keep.current = null;
+  }, [playIt]);
+  const record = useMemo(
+    () => (synced && !tabSound ? { src: `/shreddy/api/media/${synced.audio}`, sync: synced.licks[lastLick] } : null),
+    [synced, tabSound, lastLick],
+  );
+  const player = usePlayer({ lesson, lick: lastLick, speed, loop, record, onStep: setStep });
   const playingRef = useRef(false);
   useEffect(() => {
     playingRef.current = player.playing;
@@ -77,7 +97,7 @@ export function LessonView({ lesson, meta, parts = [] }: { lesson: Lesson; meta:
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [setStep]);
+  }, [setStep, playIt]);
 
   // Arrow keys step through the lick on screen.
   useEffect(() => {
@@ -136,6 +156,9 @@ export function LessonView({ lesson, meta, parts = [] }: { lesson: Lesson; meta:
             step={steps[i]}
             layers={layers}
             full={full}
+            unsure={!!synced && !synced.licks[i].ok}
+            playIt={playIt}
+            setPlayIt={(v) => setPlayIt(v, `lick-${i}`)}
             onPick={(s) => {
               player.stop();
               setStep(i, s);
@@ -164,10 +187,66 @@ export function LessonView({ lesson, meta, parts = [] }: { lesson: Lesson; meta:
         }}
         onSpeed={setSpeed}
         onLoop={() => setLoop((x) => !x)}
+        record={synced ? !tabSound : null}
+        onSource={(r) => setTabSound(!r)}
       />
 
-      <LayersTray open={tray} onClose={() => setTray(false)} layers={layers} setLayers={setLayers} full={full} setFull={setFull} minor={parseKey(lesson.key).minor} />
+      <LayersTray open={tray} onClose={() => setTray(false)} layers={layers} setLayers={setLayers} full={full} setFull={setFull} minor={parseKey(lesson.key).minor}>
+        {lesson.shreddy && (
+          <RecordingRow sync={sync} lick={synced?.licks[lastLick]} name={`${lastLick + 1}. ${lesson.licks[lastLick].short}`} onNudge={(d) => { player.stop(); nudge(lastLick, d); }} onRetry={() => { player.stop(); retry(); }} />
+        )}
+      </LayersTray>
     </div>
+  );
+}
+
+/** The lesson's timing on the recording; polls while it is being worked out. */
+function useSync(slug: string, linked: boolean) {
+  const [sync, setSync] = useState<Sync | null>(null);
+  const url = `/songtheory/api/lessons/${slug}/sync`;
+  const working = sync?.status === "working";
+  useEffect(() => {
+    if (!linked) return;
+    let on = true;
+    const load = () => fetch(url).then((r) => r.json()).then((s) => on && setSync(s)).catch(() => {});
+    void load();
+    const t = working ? setInterval(load, 3000) : undefined;
+    return () => {
+      on = false;
+      clearInterval(t);
+    };
+  }, [url, linked, working]);
+  const retry = async () => {
+    const r = await fetch(url, { method: "POST" });
+    if (r.ok) setSync({ status: "working" });
+  };
+  const nudge = async (lick: number, by: number) => {
+    if (sync?.status !== "ready") return;
+    const r = await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lick, nudge: sync.licks[lick].nudge + by }) });
+    if (r.ok) setSync(await r.json());
+  };
+  return { sync, retry, nudge };
+}
+
+function RecordingRow({ sync, lick, name, onNudge, onRetry }: { sync: Sync | null; lick?: LickSync; name: string; onNudge: (d: number) => void; onRetry: () => void }) {
+  const btn = "h-11 px-4 rounded-xl bg-muted text-sm font-semibold active:scale-95";
+  return (
+    <Row label="Recording" hint={lick ? `Shift ${name} if the notes light up early or late` : undefined}>
+      {lick ? (
+        <div className="flex items-center gap-2">
+          <button className={btn} onClick={() => onNudge(-0.02)}>Earlier</button>
+          <span className="w-16 text-center text-sm font-semibold tabular-nums">{Math.round(lick.nudge * 1000)} ms</span>
+          <button className={btn} onClick={() => onNudge(0.02)}>Later</button>
+        </div>
+      ) : sync?.status === "working" ? (
+        <p className="text-base">Lining the tab up with the recording…</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          {sync?.status === "failed" && <p className="text-base">{sync.message}</p>}
+          <button className={btn} onClick={onRetry}>Line up with the recording</button>
+        </div>
+      )}
+    </Row>
   );
 }
 
@@ -368,6 +447,9 @@ function LickPart({
   step,
   layers,
   full,
+  unsure,
+  playIt,
+  setPlayIt,
   onPick,
 }: {
   index: number;
@@ -377,8 +459,12 @@ function LickPart({
   step: number;
   layers: Layers;
   full: boolean;
+  unsure: boolean;
+  playIt: boolean;
+  setPlayIt: (p: boolean) => void;
   onPick: (s: number) => void;
 }) {
+  const text = playIt && lick.play ? lick.play : paragraphs(lick);
   const facts = useMemo(() => lickFacts(lick, lesson.timeSig), [lick, lesson.timeSig]);
   const f = facts[step];
   const S = lick.steps[step];
@@ -386,6 +472,7 @@ function LickPart({
     <section id={`lick-${index}`} data-part={`lick-${index}`} className="py-14 border-t border-border">
       <p className="text-sm font-semibold text-muted-foreground">
         Lick {index + 1} of {total} · {lick.where}
+        {unsure && " · timing on the recording may be off here"}
       </p>
       <h2 className="text-3xl font-bold tracking-tight mt-1">{lick.title}</h2>
       <p className="text-2xl leading-snug font-semibold text-sunset-ink mt-3 max-w-3xl text-balance">{lick.hook}</p>
@@ -395,7 +482,7 @@ function LickPart({
         <div className="sticky top-14 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 lg:top-[4.5rem] bg-background pt-2 pb-3 space-y-2">
           <Progression lick={lick} step={step} onPick={onPick} />
           <div className="rounded-2xl bg-[var(--board-edge)] px-1 pt-1 h-[160px] sm:h-[240px] lg:h-[280px]">
-            <Neck lick={lick} step={step} layers={layers} full={full} onPick={onPick} />
+            <Neck lick={lick} step={step} layers={playIt && lick.fingers ? { ...layers, shape: false, labels: "finger" } : layers} full={full} onPick={onPick} />
           </div>
           <p className="text-sm sm:text-base min-h-6 px-1">
             <span className="font-semibold">{f.notes}</span>
@@ -410,9 +497,12 @@ function LickPart({
 
         {/* Reading column */}
         <div className="mt-6 lg:mt-2 space-y-4">
-          {paragraphs(lick).map((p, pi) => (
+          {lick.play && (
+            <Seg options={[["theory", "Theory"], ["play", "Play it"]]} value={playIt ? "play" : "theory"} onChange={(v) => setPlayIt(v === "play")} />
+          )}
+          {text.map((p, pi) => (
             <div
-              key={pi}
+              key={`${playIt}${pi}`}
               data-lick={index}
               {...(p.step !== undefined ? { "data-para-step": p.step } : {})}
               className={`rounded-2xl p-5 text-lg leading-relaxed transition-colors ${
@@ -427,11 +517,11 @@ function LickPart({
               <p>{p.text}</p>
             </div>
           ))}
-          <div className="rounded-2xl p-5 bg-sunset/10 border border-sunset/40 text-lg leading-relaxed">
+          <div hidden={playIt} className="rounded-2xl p-5 bg-sunset/10 border border-sunset/40 text-lg leading-relaxed">
             <p className="text-xs font-bold uppercase tracking-wide text-sunset-ink mb-1">Takeaway</p>
             <p dangerouslySetInnerHTML={{ __html: safeTip(lick.tip) }} />
           </div>
-          <p className="text-sm text-muted-foreground px-1">Chords: {lick.progSrc}.</p>
+          <p className="text-sm text-muted-foreground px-1">{playIt ? "Numbers on the neck are fretting fingers, 1 to 4. They are a suggestion; the tab doesn't print them." : `Chords: ${lick.progSrc}.`}</p>
           <div className="h-[20svh]" aria-hidden />
         </div>
       </div>
@@ -492,6 +582,17 @@ function Recap({ lesson, meta }: { lesson: Lesson; meta: Meta }) {
         ))}
       </ol>
 
+      {lesson.practice && (
+        <>
+          <h3 className="text-2xl font-bold tracking-tight mt-12">Practice plan</h3>
+          <ol className="mt-4 space-y-2 max-w-3xl list-decimal pl-6 text-lg leading-relaxed">
+            {lesson.practice.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ol>
+        </>
+      )}
+
       <h3 className="text-2xl font-bold tracking-tight mt-12">The hooks</h3>
       <div className="mt-4 grid sm:grid-cols-2 gap-3">
         {lesson.licks.map((l, i) => (
@@ -511,7 +612,7 @@ function Recap({ lesson, meta }: { lesson: Lesson; meta: Meta }) {
             Notes were read from {meta.inputs.length} tab screenshot{meta.inputs.length === 1 ? "" : "s"} by Claude, then every interval, degree and shape in the text was
             checked against the notes by code. Note names and shapes assume standard tuning.
           </p>
-          <p>Playback is generated from the tab at the written tempo ({lesson.tempo} bpm unless a lick says otherwise) with a plucked-string synth, so you hear exactly what was transcribed, not the record.</p>
+          <p>&quot;Record&quot; plays the song itself; code finds when each of the tab&apos;s notes sounds in it, and never changes the notes. &quot;Tab&quot; is a plucked-string synth at the written tempo ({lesson.tempo} bpm unless a lick says otherwise), so you hear exactly what was transcribed.</p>
           {lesson.notes.length > 0 && (
             <ul className="list-disc pl-5 space-y-1">
               {lesson.notes.map((n, i) => (
@@ -555,6 +656,9 @@ function Island(p: {
   onNext: () => void;
   onSpeed: (s: number) => void;
   onLoop: () => void;
+  /** true = the recording, false = the tab synth, null = only the synth is available. */
+  record: boolean | null;
+  onSource: (record: boolean) => void;
 }) {
   return (
     <div
@@ -566,22 +670,42 @@ function Island(p: {
         <span className="hidden md:block text-sm font-semibold px-3 max-w-44 truncate">
           {p.index + 1}. {p.lick.short}
         </span>
-        <IconBtn label="Previous step" onClick={p.onPrev}>
-          <CaretLeftIcon className="size-5" />
-        </IconBtn>
+        {/* On a phone the tab itself is the way to step: tap a note. */}
+        <span className="hidden sm:contents">
+          <IconBtn label="Previous step" onClick={p.onPrev}>
+            <CaretLeftIcon className="size-5" />
+          </IconBtn>
+        </span>
         <button
           onClick={p.onPlay}
-          className="h-12 min-w-24 px-5 rounded-full bg-sunset text-[#1d1208] font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform"
+          aria-label={p.playing ? "Pause" : "Play"}
+          className="h-12 min-w-12 sm:min-w-24 sm:px-5 shrink-0 rounded-full bg-sunset text-[#1d1208] font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform"
         >
           {p.playing ? <PauseIcon className="size-5" weight="fill" /> : <PlayIcon className="size-5" weight="fill" />}
-          {p.playing ? "Pause" : "Play"}
+          <span className="hidden sm:inline">{p.playing ? "Pause" : "Play"}</span>
         </button>
-        <IconBtn label="Next step" onClick={p.onNext}>
-          <CaretRightIcon className="size-5" />
-        </IconBtn>
+        <span className="hidden sm:contents">
+          <IconBtn label="Next step" onClick={p.onNext}>
+            <CaretRightIcon className="size-5" />
+          </IconBtn>
+        </span>
         <IconBtn label="Loop this lick" onClick={p.onLoop} on={p.loop}>
           <RepeatIcon className="size-5" />
         </IconBtn>
+        {p.record !== null && (
+          <div className="flex rounded-full bg-muted p-0.5">
+            {[true, false].map((r) => (
+              <button
+                key={String(r)}
+                onClick={() => p.onSource(r)}
+                aria-pressed={p.record === r}
+                className={`h-10 min-w-11 px-2 sm:px-3 rounded-full text-sm font-semibold transition-colors ${p.record === r ? "bg-foreground text-background" : "text-muted-foreground"}`}
+              >
+                {r ? "Record" : "Tab"}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex rounded-full bg-muted p-0.5">
           {[0.5, 0.75, 1].map((s) => (
             <button
@@ -621,6 +745,7 @@ function LayersTray({
   full,
   setFull,
   minor,
+  children,
 }: {
   open: boolean;
   onClose: () => void;
@@ -629,6 +754,7 @@ function LayersTray({
   full: boolean;
   setFull: (f: boolean) => void;
   minor: boolean;
+  children?: React.ReactNode;
 }) {
   const k = parseKey(minor ? "Am" : "C");
   const scales: ScaleId[] = minor ? ["off", "pent", "diatonic", "harmonic", "blues"] : ["off", "pent", "diatonic", "blues"];
@@ -664,6 +790,7 @@ function LayersTray({
           <Row label="View">
             <Seg options={[["fit", "Zoom to lick"], ["full", "Whole neck"]]} value={full ? "full" : "fit"} onChange={(v) => setFull(v === "full")} />
           </Row>
+          {children}
         </div>
       </div>
     </>

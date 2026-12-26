@@ -26,7 +26,7 @@ export interface Layers {
   shape: boolean;
   scale: ScaleId;
   ladder: boolean;
-  labels: "deg" | "note";
+  labels: "deg" | "note" | "finger";
 }
 
 const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
@@ -213,8 +213,12 @@ export function Neck({
 
   // Every note of the lick, as a ring. Tap one to jump to it.
   const seen = new Set<string>();
+  const finger = (si: number, j: number, m: number) => {
+    const x = layers.labels === "finger" ? lick.fingers?.[si]?.[j] : undefined;
+    return x === undefined ? label(m) : String(x);
+  };
   lick.steps.forEach((st, si) =>
-    st.n.forEach(([s, f]) => {
+    st.n.forEach(([s, f], j) => {
       const id = `${s}-${f}`;
       if (seen.has(id) || !inView([s, f])) return;
       seen.add(id);
@@ -224,7 +228,7 @@ export function Neck({
           <circle cx={X(f)} cy={Y(s)} r={r * 0.86} fill={showLabel ? "var(--board)" : "transparent"} stroke="var(--sunset)" strokeWidth={2.2} />
           {showLabel && (
             <text x={X(f)} y={Y(s)} dy=".35em" textAnchor="middle" fontSize={fs(0.64)} fontWeight={700} fill="#f4dccb">
-              {label(midiOf([s, f]))}
+              {finger(si, j, midiOf([s, f]))}
             </text>
           )}
         </g>,
@@ -233,17 +237,18 @@ export function Neck({
   );
 
   // The step being played.
-  S.n.filter(inView).forEach(([s, f]) => {
+  S.n.forEach(([s, f], j) => {
+    if (!inView([s, f])) return;
     const m = midiOf([s, f]);
     out.push(
       <g key={`cur${s}`}>
         <circle className="neck-dot" cx={X(f)} cy={Y(s)} r={r} fill="var(--sunset)" stroke="#fff" strokeWidth={2} />
         <text x={X(f)} y={Y(s)} dy=".35em" textAnchor="middle" fontSize={fs(0.74)} fontWeight={800} fill="#1d1208">
-          {label(m)}
+          {finger(step, j, m)}
         </text>
         {S.b ? (
           <text x={X(f)} y={Y(s) - r - 5} textAnchor="middle" fontSize={13} fontWeight={800} fill="#ffd2b8">
-            ↑{layers.labels === "note" ? nameOf(m + S.b) : degreeOf(m + S.b, key)}
+            ↑{layers.labels !== "deg" ? nameOf(m + S.b) : degreeOf(m + S.b, key)}
             {S.r ? " ↓" : ""}
           </text>
         ) : null}

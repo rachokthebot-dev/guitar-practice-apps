@@ -62,6 +62,10 @@ export interface Lick {
   hook: string;
   body: (string | Paragraph)[];
   tip: string;
+  /** How to play it, phrase by phrase. */
+  play?: Paragraph[];
+  /** Suggested fretting fingers per step, in the order of the step's notes: 1–4, 0 = open string. */
+  fingers?: number[][];
 }
 
 export interface Lesson {
@@ -76,6 +80,8 @@ export interface Lesson {
   bigIdea: string;
   /** Five things to remember. */
   rules: string[];
+  /** Practice plan, from slow to full speed, in order. */
+  practice?: string[];
   /** Doubtful readings and other caveats, shown at the end. */
   notes: string[];
   /** Which part of the tab this is, e.g. "Lead guitar 1 (Felder)". */
@@ -237,6 +243,7 @@ export function validateLesson(x: unknown): Report {
   }
   need(Array.isArray(L.rules) && L.rules.length >= 3 && L.rules.length <= 7, "rules: 3–7 items");
   need(Array.isArray(L.notes), "notes must be an array (can be empty)");
+  if (L.practice !== undefined) need(Array.isArray(L.practice) && L.practice.length >= 2 && L.practice.length <= 7, "practice: 2–7 steps");
   if (!need(Array.isArray(L.licks) && L.licks.length > 0, "licks missing")) return { errors, warnings };
 
   L.licks.forEach((l, li) => {
@@ -285,6 +292,19 @@ export function validateLesson(x: unknown): Report {
         if (p.step !== undefined) need(Number.isInteger(p.step) && p.step >= 0 && p.step < l.steps.length, `${at}: body[${pi}].step out of range`);
       });
     }
+    if (l.play !== undefined && need(Array.isArray(l.play) && l.play.length >= 1 && l.play.length <= 5, `${at}: play needs 1–5 paragraphs`)) {
+      l.play.forEach((p, pi) => {
+        need(typeof p?.text === "string" && p.text, `${at}: play[${pi}].text missing`);
+        if (p?.step !== undefined) need(Number.isInteger(p.step) && p.step >= 0 && p.step < l.steps.length, `${at}: play[${pi}].step out of range`);
+      });
+    }
+    if (l.fingers !== undefined && need(Array.isArray(l.fingers) && l.fingers.length === l.steps.length, `${at}: fingers needs one entry per step`)) {
+      l.fingers.forEach((fs, si) => {
+        const n = l.steps[si].n;
+        if (!need(Array.isArray(fs) && fs.length === n.length, `${at}: fingers[${si}] needs one finger per note`)) return;
+        fs.forEach((f, j) => need(Number.isInteger(f) && f >= 0 && f <= 4 && (f === 0) === (n[j][1] === 0), `${at}: fingers[${si}]: use 1–4, and 0 only for an open string`));
+      });
+    }
     if (errors.length) return;
     // Rhythm check: the notes and rests must fit the bars the lick claims.
     const span = (l.bars[1] - l.bars[0] + 1) * L.timeSig;
@@ -294,11 +314,11 @@ export function validateLesson(x: unknown): Report {
     } else if (span - used >= L.timeSig) {
       warnings.push(`${at}: rhythm ends ${+(span - used).toFixed(3)} beats before the end of bar ${l.bars[1]}; is bars[1] right, or is a note length too short?`);
     }
-    // The lessons explain harmony, not technique.
+    // Harmony goes in hook, body and tip; technique has its own place in play.
     const HOWTO = /\b(finger(s|ing)?|pinky|thumb|pick(ing)?|strum\w*|fretting hand|pluck|mute|palm|stretch\w*|wrist|alternate picking|hand position)\b/i;
     const allText = strip([l.hook, l.tip, ...paragraphs(l).map((p) => p.text)].join(" "));
     const how = HOWTO.exec(allText);
-    if (how) warnings.push(`${at}: says "${how[0]}" — explain the harmony and theory, not how to play it`);
+    if (how) warnings.push(`${at}: says "${how[0]}" — explain the harmony there and put how to play it in "play"`);
     // Music check: every interval the text names must occur in the lick.
     const gaps = new Set<number>();
     const add = (d: number) => {

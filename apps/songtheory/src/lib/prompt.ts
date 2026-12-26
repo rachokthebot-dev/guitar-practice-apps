@@ -23,6 +23,7 @@ lesson.json format (TypeScript notation; omit optional fields you don't need):
   key: string,               // home key: "E", "Bm", "F#m"
   bigIdea: string,           // ONE sentence that frames the whole solo
   rules: string[],           // exactly 5 short "things to remember"
+  practice: string[],        // 3–6 steps from slow to full speed for the whole part
   notes: string[],           // doubtful readings and caveats, honest and specific
   licks: [{
     short: string,           // chip label, 1–3 words
@@ -48,6 +49,8 @@ lesson.json format (TypeScript notation; omit optional fields you don't need):
     hook: string,            // ONE memorable rule, not a summary
     body: [{ text: string, step?: number }],   // 3–4 short paragraphs; 'step' = the step the neck shows while this paragraph is read
     tip: string              // one theory takeaway (not a practice tip); may contain <b>…</b>
+    play: [{ text: string, step?: number }],   // 2–4 short paragraphs: how to play it (see the playing rules)
+    fingers: number[][]      // one entry per step: a fretting finger (1–4, 0 = open string) for each note, in the order of n
   }]
 }`;
 
@@ -63,8 +66,8 @@ Reading rhythm (playback is generated from your transcription, so durations and 
 - Watch tempo markings (♩ = …) that change between sections and set tempo on the licks they apply to.`;
 
 export const TEACHING = `
-Teaching rules — explain the MUSIC, not the playing:
-- The reader can already play the notes from the tab. Never explain technique: no fingers, picking, strumming, hand positions, how to bend or slide, or practice routines. The words "finger", "pick", "strum", "stretch" etc. are flagged by the validator.
+Theory rules, for bigIdea, rules, hook, body and tip — explain the MUSIC, not the playing:
+- Technique goes in "play" only, never in these fields: no fingers, picking, strumming, hand positions, how to bend or slide, or practice routines. The words "finger", "pick", "strum", "stretch" etc. are flagged by the validator.
 - Every paragraph says how the notes relate to the harmony: which notes are chord tones of the chord underneath (R, 3, 5, 7) and which are tensions or passing notes (9, 4/11, 6/13), and what that does (tension, resolution, colour).
 - Name each note twice where useful: its degree in the KEY and its role against the CHORD (e.g. "E is the 1 of the key but the 4 over the B chord: a suspension that resolves to D#, the 3").
 - Intervals: between voices of double-stops (3rds, 4ths, 6ths) and melodic moves (step, leap, which interval), and why that interval sounds the way it does.
@@ -78,7 +81,13 @@ Teaching rules — explain the MUSIC, not the playing:
 - Short sentences, one idea per sentence, warm and clear. No filler.
 - Tie each paragraph to the step it talks about with "step", so the neck follows the reader.
 - Be honest: mark chords you inferred from the notes in progSrc, and list doubtful readings in notes.
-- Never copy lyrics. Refer to places by bar number and section name.`;
+- Never copy lyrics. Refer to places by bar number and section name.
+
+Playing rules, for play, fingers and practice — coach a player who knows the basics:
+- The tab doesn't print fingers, so fingers are your suggestion. Choose a fingering one hand can really play: no jumps while a note must ring, bends on finger 3 (or the strongest free one) with helpers behind it, the same finger along a slide.
+- play says what the tab can't: which finger leads and why, where and when the hand shifts, how far and how fast each bend goes and which pitch to match, what to mute, where to dig in, lay back or let ring. Name the hardest spot and one way to isolate it.
+- Tie each play paragraph to its step. No theory there; no generic advice ("practise slowly").
+- practice is one plan for the whole part: which licks first, loop which bars, at which speed (the page plays 50%, 75% and 100%), and when to move on.`;
 
 export function pass1Prompt(ctx: SoloContext): string {
   return `You are analysing lead-guitar parts from tab screenshots so a learner can understand and remember it.
@@ -95,7 +104,7 @@ Do this:
 2. Choose the licks a learner would want: usually 5–10, each 1–4 bars, together covering the solo in order. Start each at its true position (bars + beat). The app plays each lick back from your transcription, so rests and note lengths must be exact.
 3. Transcribe every note of each lick into steps: string, fret, length, rests, bends, releases, slides, hammer-ons and pull-offs. A step is one attack; tied notes are one longer step.
 4. Build prog for each lick. Use chords the tab spells out; otherwise infer them from the notes and say so in progSrc.
-5. Write the teaching layer for every lick, plus bigIdea and exactly 5 rules.
+5. Write the teaching layer for every lick (theory, play and fingers), plus bigIdea, exactly 5 rules and practice.
 6. Write the result to lesson.json in this folder (valid JSON, no comments).
 ${RHYTHM}
 ${TEACHING}
@@ -117,7 +126,7 @@ Now check lesson.json against these facts and fix it in place:
 - Re-open the screenshots and check every step's bar, beat and length against the tab. If a position is off, a length or rest before it is wrong: fix the rhythm.
 - Every claim in hook, body and tip (note names, degrees, intervals, shapes, frets) must agree with the facts. If the text is wrong, fix the text. If you misread the tab, re-read the screenshot and fix the steps.
 - Fix every ERROR. Fix each WARN or confirm it's a false alarm.
-- Keep the teaching rules: harmony and theory only (no playing technique), one memorable theory hook per lick, short sentences, honest notes.
+- Keep the teaching rules: harmony and theory in hook, body and tip; technique only in play, fingers and practice; one memorable theory hook per lick, short sentences, honest notes.
 Reply with one line listing what you changed.`;
 }
 
@@ -128,10 +137,10 @@ export function fixPrompt(report: Report): string {
 
 /** Rewrite only the teaching layer of an existing lesson; the notes stay as they are. */
 export function reteachPrompt(facts: { lick: string; steps: StepFact[] }[]): string {
-  return `lesson.json in this folder holds a checked transcription. Rewrite its teaching layer so it explains the music theory, not how to play.
+  return `lesson.json in this folder holds a checked transcription. Rewrite its teaching layer: the music theory, and separately how to play it.
 
 DO NOT change "steps", "bars", "beat", "tempo", "timeSig", "key" or any note: they were verified against the tab. You may improve "prog" and "progSrc" only if the notes clearly support a better chord reading; keep the same step indices.
-Rewrite: bigIdea, rules (exactly 5), and for every lick: short (if needed), title, hook, body (3–4 paragraphs with "step"), tip.
+Rewrite: bigIdea, rules (exactly 5), and for every lick: short (if needed), title, hook, body (3–4 paragraphs with "step"), tip, play and fingers. Also write practice.
 ${TEACHING}
 
 Facts computed from the notes (bar/beat/length, notes, interval, degrees in the key, role against the chord, * = not a chord tone, CAGED shape):

@@ -1,16 +1,17 @@
 "use client";
 
-// Playback for one lick at a time, generated from the tab: each step sounds
-// for its written length at the lesson's tempo, and the highlight moves with
-// the notes. No recording is involved.
+// Playback for one lick at a time, with the highlight moving along. Two sources:
+//   Record: the song itself, from Shreddy, using the times in sync.json.
+//   Tab:    generated from the tab, each step for its written length.
 //
-// The sound is a Karplus–Strong plucked string (a noise burst through a
+// The tab sound is a Karplus–Strong plucked string (a noise burst through a
 // tuned, slowly damped delay line), rendered once per pitch and length and
 // cached. Bends and releases are pitch ramps on the playback node.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Lesson, lickTempo, stepBeats } from "@/lib/lesson";
 import { pluck } from "@/lib/pluck";
+import { type LickSync, stepAt } from "@/lib/sync-types";
 import { midiOf } from "@/lib/theory";
 
 interface Opts {
@@ -18,16 +19,23 @@ interface Opts {
   lick: number;
   speed: number;
   loop: boolean;
+  /** Set = play the recording instead of the tab. */
+  record: { src: string; sync: LickSync } | null;
   onStep: (lick: number, step: number) => void;
 }
 
-export function usePlayer({ lesson, lick, speed, loop, onStep }: Opts) {
+/** Heard before the first note, so its attack isn't cut. */
+const PREROLL = 0.25;
+
+export function usePlayer({ lesson, lick, speed, loop, record, onStep }: Opts) {
   const [playing, setPlaying] = useState(false);
   const ac = useRef<AudioContext | null>(null);
   const out = useRef<AudioNode | null>(null);
   const cache = useRef(new Map<string, AudioBuffer>());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const sources = useRef<AudioBufferSourceNode[]>([]);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const untick = useRef<(() => void) | null>(null);
   const onStepRef = useRef(onStep);
   useEffect(() => {
     onStepRef.current = onStep;
@@ -42,18 +50,68 @@ export function usePlayer({ lesson, lick, speed, loop, onStep }: Opts) {
       } catch {}
     });
     sources.current = [];
+    untick.current?.();
+    untick.current = null;
+    audio.current?.pause();
     setPlaying(false);
   }, []);
 
   useEffect(() => stop, [stop]);
-  // Switching lick or speed ends the current run.
-  useEffect(() => stop(), [lick, speed, stop]);
+  // Switching lick, speed or source ends the current run.
+  const recording = !!record;
+  useEffect(() => stop(), [lick, speed, recording, stop]);
+  // Fetch the song early, so Play answers at once.
+  const src = record?.src;
+  useEffect(() => {
+    if (!src) return;
+    const a = (audio.current ??= new Audio());
+    a.preload = "auto";
+    a.src = src;
+  }, [src]);
+  const loopRef = useRef(loop);
+  useEffect(() => {
+    loopRef.current = loop;
+  }, [loop]);
 
   const play = useCallback(
     (from: number) => {
       stop();
       const L = lesson.licks[lick];
       const start = from >= L.steps.length - 1 ? 0 : from;
+
+      if (record && audio.current) {
+        const a = audio.current, { sync } = record;
+        const from0 = Math.max(0, sync.t[0] + sync.nudge - PREROLL), end = sync.end + sync.nudge;
+        a.preservesPitch = true;
+        a.playbackRate = speed;
+        a.currentTime = start ? sync.t[start] + sync.nudge - 0.03 : from0;
+        let shown = -1, frame = 0;
+        const tick = () => {
+          if (a.currentTime >= end) {
+            if (!loopRef.current) return stop();
+            a.currentTime = from0;
+          }
+          const i = Math.max(stepAt(sync, a.currentTime + 0.02), a.currentTime < sync.t[start] + sync.nudge && shown < 0 ? start : 0);
+          if (i !== shown) onStepRef.current(lick, (shown = i));
+        };
+        const onFrame = () => {
+          tick();
+          if (untick.current) frame = requestAnimationFrame(onFrame);
+        };
+        // Frames stop in a hidden tab; timeupdate still ends the lick.
+        a.addEventListener("timeupdate", tick);
+        untick.current = () => {
+          cancelAnimationFrame(frame);
+          a.removeEventListener("timeupdate", tick);
+        };
+        a.play().then(
+          () => untick.current && (frame = requestAnimationFrame(onFrame)),
+          () => stop(),
+        );
+        setPlaying(true);
+        return;
+      }
+
       const spb = 60 / lickTempo(lesson, L) / speed;
       const { starts, end } = stepBeats(L);
 
@@ -115,7 +173,7 @@ export function usePlayer({ lesson, lick, speed, loop, onStep }: Opts) {
       run(start);
       setPlaying(true);
     },
-    [lesson, lick, speed, loop, stop],
+    [lesson, lick, speed, loop, record, stop],
   );
 
   return { playing, play, stop };
