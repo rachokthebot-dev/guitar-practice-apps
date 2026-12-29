@@ -19,6 +19,9 @@ OPEN = {1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40}
 LOW, BINS, HOP, SR = 36, 84, 256, 22050
 SEARCH = 24          # beats either side of the section start: a tab may begin a few bars early
 SNAP = 0.08
+# Demucs writes its MP3 stems without the header that tells players to skip the encoder's start-up silence,
+# so they run 1105 samples behind the song (measured on three songs).
+STEM_DELAY = 1105 / 44100
 
 
 def lesson_steps(L):
@@ -112,7 +115,10 @@ def main():
     base = max(0.0, a.start - (SEARCH + 4) * beat * 2)
     length = a.start - base + (max(s["beat"] + s["dur"] for s in steps) + SEARCH + 4) * beat * 2
     y, _ = librosa.load(a.stem, sr=SR, offset=base, duration=length)
-    print(json.dumps(align(y, base, L, beats, a.start)))
+    out = align(y, base, L, beats, a.start)
+    for l in out["licks"]:     # stem time -> song time
+        l["t"], l["end"] = [round(t - STEM_DELAY, 3) for t in l["t"]], round(l["end"] - STEM_DELAY, 3)
+    print(json.dumps(out))
 
 
 if __name__ == "__main__":
