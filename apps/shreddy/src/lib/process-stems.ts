@@ -1,13 +1,10 @@
-// R5 Vocal Integration — Demucs stem separation pipeline.
+// R5 Vocal Integration — stem separation pipeline.
 //
-// Runs `htdemucs` from the .venv-sf Python venv (the SongFormer venv —
-// demucs lives there already, so we don't need a second venv). The htdemucs
-// model produces four MP3 stems per track: vocals, drums, bass, other.
-//
-// Why htdemucs (not htdemucs_ft):
-//   The "fine-tuned" variant is *worse* on overall SDR (0.15 dB drop) and
-//   takes ~4× as long. Vocals are slightly better (0.19 dB) but the cost is
-//   not worth it for v1.
+// The four mixer stems come from Meta's Stem Fission (v1-Small), run on the
+// GPU by ../scripts/split_stems.py in its own venv (setup is in that file).
+// It replaced htdemucs in Dec 2026: clearly cleaner to the ear on three songs,
+// about twice as slow. The on-demand guitar stem below is still Demucs, because
+// Stem Fission leaves guitar in `other`.
 //
 // Output naming:
 //   <songId>_stem_vocals.mp3
@@ -27,6 +24,8 @@ import { prisma } from "./prisma";
 
 const PROJECT_ROOT = path.resolve(process.cwd(), "..");
 const DEMUCS_BIN = path.join(PROJECT_ROOT, ".venv-sf", "bin", "demucs");
+const SPLIT_PYTHON = path.join(PROJECT_ROOT, ".venv-stems", "bin", "python");
+const SPLIT_SCRIPT = path.join(PROJECT_ROOT, "scripts", "split_stems.py");
 
 export const STEM_NAMES = ["vocals", "drums", "bass", "other"] as const;
 export type StemName = (typeof STEM_NAMES)[number];
@@ -37,7 +36,7 @@ export function stemFilename(songId: string, stem: StemName): string {
 
 // --- guitar stem (on-demand, htdemucs_6s) ----------------------------------
 //
-// The default 4-source htdemucs buries guitar inside `other` alongside keys and
+// The four mixer stems bury guitar inside `other` alongside keys and
 // synths. htdemucs_6s adds dedicated guitar and piano sources; measured on a
 // real solo it yields ~2.6x more usable note detections than `other`, and the
 // pitch content actually centres on the song's key rather than the bass line.
@@ -121,12 +120,11 @@ export async function stemsExist(songId: string): Promise<boolean> {
 }
 
 /**
- * Run Demucs htdemucs on a song's normalized audio. On success, the 4 stems
+ * Split a song's normalized audio into the 4 stems. On success, the 4 stems
  * land in AUDIO_DIR and stemsState='ready'. On failure, stemsState='error'
  * and stemsErrorMessage is populated. Never throws — callers fire-and-forget.
  *
- * On a 4-minute track this takes ~3–6 min CPU-only on an M4 mini; htdemucs
- * is parallelised with `-j 4` worker threads (matches the deepening note).
+ * About 25 s per minute of music on an M4 mini.
  */
 export async function processStems(songId: string, audioPath: string): Promise<void> {
   try {
@@ -144,48 +142,22 @@ export async function processStems(songId: string, audioPath: string): Promise<v
       data: { stemsState: "processing", stemsErrorMessage: null },
     });
 
-    // Demucs writes to <outDir>/htdemucs/<source-basename>/{stem}.mp3 by
-    // default. We run it into a scratch directory then move stems into
-    // AUDIO_DIR under our id-prefixed names.
+    // Split into a scratch directory, then move the stems into AUDIO_DIR under
+    // our id-prefixed names.
     const scratch = path.join(AUDIO_DIR, `.stems-tmp-${songId}`);
     await rm(scratch, { recursive: true, force: true });
     await mkdir(scratch, { recursive: true });
 
     await new Promise<void>((resolve, reject) => {
-      execFile(
-        DEMUCS_BIN,
-        [
-          "-n", "htdemucs",
-          "-d", "cpu",
-          "-j", "4",
-          "--mp3",
-          "--mp3-bitrate", "192",
-          "-o", scratch,
-          audioPath,
-        ],
-        // CPU stem separation on a long song can take 5–10 min. Hard cap
-        // at 20 min so a hung process doesn't tie up the queue forever.
-        { timeout: 20 * 60 * 1000 },
-        (error, _stdout, stderr) => {
-          if (error) {
-            reject(new Error(`demucs failed: ${stderr || error.message}`));
-          } else {
-            resolve();
-          }
-        }
-      );
+      // Hard cap at 20 min so a hung process doesn't block the song forever.
+      execFile(SPLIT_PYTHON, [SPLIT_SCRIPT, audioPath, scratch], { timeout: 20 * 60 * 1000 }, (error, _stdout, stderr) => {
+        if (error) reject(new Error(`split_stems failed: ${(stderr || error.message).slice(-600)}`));
+        else resolve();
+      });
     });
 
-    // Demucs derives the inner directory name from the input file's basename
-    // (without extension). Our normalized files are `<id>.mp3` so the dir is
-    // `<scratch>/htdemucs/<id>/`.
-    const audioBase = path.basename(audioPath, path.extname(audioPath));
-    const innerDir = path.join(scratch, "htdemucs", audioBase);
-
     for (const stem of STEM_NAMES) {
-      const src = path.join(innerDir, `${stem}.mp3`);
-      const dst = path.join(AUDIO_DIR, stemFilename(songId, stem));
-      await rename(src, dst);
+      await rename(path.join(scratch, `${stem}.mp3`), path.join(AUDIO_DIR, stemFilename(songId, stem)));
     }
 
     await rm(scratch, { recursive: true, force: true });

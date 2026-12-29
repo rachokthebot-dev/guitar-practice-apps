@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 //
-// backfill-stems.mjs — Run Demucs across the song library.
+// backfill-stems.mjs — Split songs into stems across the library.
 //
 // Iterates Song rows where stemsState != 'ready' (and the normalized audio
-// exists on disk) and runs the same demucs invocation used by the runtime
-// pipeline at import time. Sequential by design — Demucs is already
-// CPU-saturating at -j 4.
+// exists on disk) and runs the same split_stems.py the runtime pipeline uses at
+// import time. Sequential by design — one split already fills the GPU.
 //
 // Flags:
-//   --dry-run         Print the queue and exit; no Demucs.
+//   --dry-run         Print the queue and exit; no splitting.
 //   --only=<songId>   Backfill a single song (overrides state filter).
 //   --include-errors  Also re-run songs with stemsState='error'.
+//   --redo            Replace the stems of songs that are already 'ready' (after a
+//                     model change). The old ones move to data/backups/stems-old;
+//                     songs found there are skipped, so it can be stopped and
+//                     resumed. Undo: move the files back.
 //
 // Safety:
 //   * File lock at /tmp/shreddy-backfill-stems.lock prevents two
@@ -29,7 +32,7 @@
 //   node apps/scripts/backfill-stems.mjs --only=<songId>
 
 import { execFile } from "child_process";
-import { mkdir, rename, rm, access, writeFile, unlink, readFile } from "fs/promises";
+import { mkdir, readdir, rename, rm, access, writeFile, unlink, readFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createClient } from "@libsql/client";
@@ -41,13 +44,16 @@ const AUDIO_DIR = path.join(APPS_DIR, "data", "audio");
 // resolved from the shreddy workspace). The apps/data/shreddy.db file is
 // vestigial from an earlier layout — do not use it.
 const DB_FILE = path.join(APPS_DIR, "shreddy", "dev.db");
-const DEMUCS_BIN = path.join(APPS_DIR, ".venv-sf", "bin", "demucs");
+const SPLIT_PYTHON = path.join(APPS_DIR, ".venv-stems", "bin", "python");
+const SPLIT_SCRIPT = path.join(__dirname, "split_stems.py");
+const OLD_STEMS = path.join(APPS_DIR, "data", "backups", "stems-old");
 const LOCK_FILE = "/tmp/shreddy-backfill-stems.lock";
 
 const STEM_NAMES = ["vocals", "drums", "bass", "other"];
 
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes("--dry-run");
+const REDO = args.includes("--redo");
 const INCLUDE_ERRORS = args.includes("--include-errors");
 const ONLY = args.find((a) => a.startsWith("--only="))?.slice("--only=".length);
 
@@ -92,26 +98,40 @@ async function stemsExist(songId) {
   return true;
 }
 
-function runDemucs(audioPath, scratchDir) {
+function splitStems(audioPath, outDir) {
   return new Promise((resolve, reject) => {
-    execFile(
-      DEMUCS_BIN,
-      [
-        "-n", "htdemucs",
-        "-d", "cpu",
-        "-j", "4",
-        "--mp3",
-        "--mp3-bitrate", "192",
-        "-o", scratchDir,
-        audioPath,
-      ],
-      { timeout: 30 * 60 * 1000 },
-      (error, _stdout, stderr) => {
-        if (error) reject(new Error(`demucs failed: ${stderr || error.message}`));
-        else resolve();
-      }
-    );
+    execFile(SPLIT_PYTHON, [SPLIT_SCRIPT, audioPath, outDir], { timeout: 30 * 60 * 1000 }, (error, _stdout, stderr) => {
+      if (error) reject(new Error(`split_stems failed: ${(stderr || error.message).slice(-600)}`));
+      else resolve();
+    });
   });
+}
+
+/** Swap in new stems for a song that already has them. The song stays usable: files only change at the end. */
+async function redoOne(song) {
+  const old = STEM_NAMES.map((s) => stemFilename(song.id, s));
+  const kept = await readdir(OLD_STEMS);
+  if (old.every((f) => kept.includes(f))) return console.log(`[have ${song.id}] ${song.title}`);
+  const scratch = path.join(AUDIO_DIR, `.stems-tmp-${song.id}`);
+  const t0 = Date.now();
+  try {
+    await mkdir(scratch, { recursive: true });
+    await splitStems(path.join(AUDIO_DIR, song.normalizedAudioPath), scratch);
+    for (const s of STEM_NAMES) await access(path.join(scratch, `${s}.mp3`));
+    for (const [i, s] of STEM_NAMES.entries()) {
+      if (!kept.includes(old[i])) await rename(path.join(AUDIO_DIR, old[i]), path.join(OLD_STEMS, old[i]));
+      await rename(path.join(scratch, `${s}.mp3`), path.join(AUDIO_DIR, old[i]));
+    }
+    // Pitch-shifted copies were made from the old stems; Shreddy makes them again when asked.
+    for (const f of await readdir(AUDIO_DIR)) {
+      if (STEM_NAMES.some((s) => f.startsWith(`${song.id}_stem_${s}_pitch_`))) await rename(path.join(AUDIO_DIR, f), path.join(OLD_STEMS, f));
+    }
+    console.log(`[redo ${song.id}] ${song.title} (${Math.round((Date.now() - t0) / 1000)} s)`);
+  } catch (err) {
+    console.error(`[fail ${song.id}] ${song.title}: ${err?.message || err}`);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
 }
 
 function nowIso() {
@@ -147,12 +167,10 @@ async function processOne(db, song) {
   await mkdir(scratch, { recursive: true });
 
   try {
-    await runDemucs(audioPath, scratch);
-    const audioBase = path.basename(audioPath, path.extname(audioPath));
-    const innerDir = path.join(scratch, "htdemucs", audioBase);
+    await splitStems(audioPath, scratch);
     for (const stem of STEM_NAMES) {
       await rename(
-        path.join(innerDir, `${stem}.mp3`),
+        path.join(scratch, `${stem}.mp3`),
         path.join(AUDIO_DIR, stemFilename(song.id, stem))
       );
     }
@@ -194,7 +212,13 @@ async function main() {
   try {
     let sql;
     let argsList = [];
-    if (ONLY) {
+    if (REDO) {
+      sql = `SELECT id, title, normalizedAudioPath, stemsState FROM Song
+             WHERE normalizedAudioPath IS NOT NULL AND stemsState='ready' ${ONLY ? "AND id=?" : ""}
+             ORDER BY createdAt DESC`;
+      argsList = ONLY ? [ONLY] : [];
+      await mkdir(OLD_STEMS, { recursive: true });
+    } else if (ONLY) {
       sql = `SELECT id, title, normalizedAudioPath, stemsState FROM Song WHERE id=?`;
       argsList = [ONLY];
     } else if (INCLUDE_ERRORS) {
@@ -228,7 +252,7 @@ async function main() {
 
     for (const song of songs) {
       if (interrupted) break;
-      await processOne(db, song);
+      await (REDO ? redoOne(song) : processOne(db, song));
     }
   } finally {
     await releaseLock();
