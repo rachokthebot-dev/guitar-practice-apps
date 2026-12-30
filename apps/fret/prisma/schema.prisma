@@ -35,3 +35,21 @@ model Reset {
   id String   @id @default(cuid())
   at DateTime @default(now())
 }
+
+/// One "In time" take: a pattern played along to a click.
+model TimingTake {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  pattern   String // id in lib/patterns.ts
+  bpm       Int
+  per       Int // notes per beat
+  notes     Int // asked for
+  played    Int
+  onTime    Int // within 30 ms of the click
+  wrong     Int // another note than asked
+  meanMs    Int // average; negative = early
+  spreadMs  Int
+  absolute  Boolean // measured against the heard click, not the player's own average
+
+  @@index([pattern, per])
+}

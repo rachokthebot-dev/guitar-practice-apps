@@ -2,6 +2,7 @@
 //   <DATA_DIR>/<slug>/meta.json        status + where it came from
 //   <DATA_DIR>/<slug>/input/NN.png     the screenshots, in order
 //   <DATA_DIR>/<slug>/lesson.json      the lesson (once ready)
+//   <DATA_DIR>/<slug>/takes.json      your checked takes, oldest first
 //   <DATA_DIR>/<slug>/job.log            what the job did
 
 import { mkdir, readFile, readdir, rename, writeFile } from "fs/promises";
@@ -107,4 +108,25 @@ export async function freeSlug(base: string): Promise<string> {
   const taken = new Set((await listMetas()).map((m) => m.slug));
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
+}
+
+/** One take of one lick, checked through the microphone. The recording itself isn't kept. */
+export interface LickTake {
+  at: string;
+  lick: number;
+  /** Share of full tempo. */
+  speed: number;
+  asked: number;
+  played: number;
+  onTime: number;
+  wrong: number;
+  meanMs: number;
+  spreadMs: number;
+}
+
+const takesFile = (slug: string) => path.join(lessonDir(slug), "takes.json");
+export const readTakes = async (slug: string) => (await readJson<LickTake[]>(takesFile(slug))) ?? [];
+export async function addTake(slug: string, t: LickTake) {
+  await writeJson(takesFile(slug), [...(await readTakes(slug)), t]);
+  return t;
 }

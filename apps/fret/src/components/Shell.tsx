@@ -1,11 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { ChartBarIcon, LightningIcon } from "@phosphor-icons/react";
+import { ChartBarIcon, LightningIcon, MetronomeIcon } from "@phosphor-icons/react";
 import { AppShell, SidebarItem } from "@music-apps/shared/app-shell";
 
 const ITEMS = [
   { href: "/", label: "Practice", icon: LightningIcon },
+  { href: "/timing", label: "In time", icon: MetronomeIcon },
   { href: "/stats", label: "Heatmap & stats", icon: ChartBarIcon },
 ];
 

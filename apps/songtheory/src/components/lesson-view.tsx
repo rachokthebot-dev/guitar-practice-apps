@@ -21,10 +21,11 @@ import {
 import { AppSwitcher } from "@music-apps/shared/app-switcher";
 import { type Lesson, type Lick, chordAt, lickFacts, paragraphs } from "@/lib/lesson";
 import { type LessonCard, songKey } from "@/lib/library";
-import type { Meta } from "@/lib/store";
+import type { LickTake, Meta } from "@/lib/store";
 import { type LickSync, type Sync, syncFits } from "@/lib/sync-types";
 import { CAGED, SCALE_LABEL, SHAPE_COLOR, type ScaleId, bestShape, parseChord, parseKey, shapeInstances } from "@/lib/theory";
 import { type Layers, Neck } from "./neck";
+import { LickCheck } from "./lick-check";
 import { TabStrip } from "./tab-strip";
 import { usePlayer } from "./use-player";
 
@@ -45,6 +46,10 @@ export function LessonView({ lesson, meta, parts = [] }: { lesson: Lesson; meta:
   const { sync, retry, nudge } = useSync(meta.slug, !!lesson.shreddy);
   const synced = sync?.status === "ready" && syncFits(sync, lesson.licks) ? sync : null;
   const [tabSound, setTabSound] = useState(false);
+  const [takes, setTakes] = useState<LickTake[]>([]);
+  useEffect(() => {
+    fetch(`/songtheory/api/lessons/${meta.slug}/takes`).then((r) => (r.ok ? r.json() : [])).then(setTakes).catch(() => {});
+  }, [meta.slug]);
   /** Which text the licks show: theory, or how to play it. */
   const [playIt, setPlayItRaw] = useState(false);
   // The licks above change height too, so keep the current one where it is on screen.
@@ -158,6 +163,7 @@ export function LessonView({ lesson, meta, parts = [] }: { lesson: Lesson; meta:
             full={full}
             unsure={!!synced && !synced.licks[i].ok}
             playIt={playIt}
+            check={<LickCheck slug={meta.slug} lesson={lesson} lick={l} index={i} takes={takes} onTake={(t) => setTakes((v) => [...v, t])} onStep={(s) => setStep(i, s)} onStart={player.stop} />}
             setPlayIt={(v) => setPlayIt(v, `lick-${i}`)}
             onPick={(s) => {
               player.stop();
@@ -449,6 +455,7 @@ function LickPart({
   full,
   unsure,
   playIt,
+  check,
   setPlayIt,
   onPick,
 }: {
@@ -461,10 +468,12 @@ function LickPart({
   full: boolean;
   unsure: boolean;
   playIt: boolean;
+  /** The microphone check, shown with the playing advice. */
+  check: React.ReactNode;
   setPlayIt: (p: boolean) => void;
   onPick: (s: number) => void;
 }) {
-  const text = playIt && lick.play ? lick.play : paragraphs(lick);
+  const text = playIt ? (lick.play ?? []) : paragraphs(lick);
   const facts = useMemo(() => lickFacts(lick, lesson.timeSig), [lick, lesson.timeSig]);
   const f = facts[step];
   const S = lick.steps[step];
@@ -497,9 +506,8 @@ function LickPart({
 
         {/* Reading column */}
         <div className="mt-6 lg:mt-2 space-y-4">
-          {lick.play && (
-            <Seg options={[["theory", "Theory"], ["play", "Play it"]]} value={playIt ? "play" : "theory"} onChange={(v) => setPlayIt(v === "play")} />
-          )}
+          <Seg options={[["theory", "Theory"], ["play", "Play it"]]} value={playIt ? "play" : "theory"} onChange={(v) => setPlayIt(v === "play")} />
+          {playIt && check}
           {text.map((p, pi) => (
             <div
               key={`${playIt}${pi}`}
@@ -521,7 +529,7 @@ function LickPart({
             <p className="text-xs font-bold uppercase tracking-wide text-sunset-ink mb-1">Takeaway</p>
             <p dangerouslySetInnerHTML={{ __html: safeTip(lick.tip) }} />
           </div>
-          <p className="text-sm text-muted-foreground px-1">{playIt ? "Numbers on the neck are fretting fingers, 1 to 4. They are a suggestion; the tab doesn't print them." : `Chords: ${lick.progSrc}.`}</p>
+          <p className="text-sm text-muted-foreground px-1">{playIt ? (!lick.fingers ? "" : "Numbers on the neck are fretting fingers, 1 to 4. They are a suggestion; the tab doesn't print them.") : `Chords: ${lick.progSrc}.`}</p>
           <div className="h-[20svh]" aria-hidden />
         </div>
       </div>

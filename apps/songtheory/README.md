@@ -20,9 +20,13 @@ One folder per song (`/songtheory/s/<artist-title>`), holding all its decoded pa
 
 The headless runs use `--setting-sources project --strict-mcp-config`, so your own hooks and MCP servers stay out of them.
 
+## Check my playing
+
+On the "Play it" side each lick can be played to a click and checked through the microphone: how early or late every note is, and whether it was the right one. The listening code is shared with Fret Sprint's "In time" page (`packages/shared/src/timing.ts`, `use-take.ts`, `take-card.tsx`); it measures the device's audio delay from the clicks it hears. Recordings stay in the page.
+
 ## Files
 
-Lessons are folders under `apps/data/songtheory/<slug>/` (`SONGTHEORY_DATA_DIR` to override): `meta.json`, `input/NN.png`, `lesson.json`, `sync.json`, `job.log`. No database.
+Lessons are folders under `apps/data/songtheory/<slug>/` (`SONGTHEORY_DATA_DIR` to override): `meta.json`, `input/NN.png`, `lesson.json`, `sync.json`, `takes.json`, `job.log`. No database.
 
 | Path | What |
 |---|---|
