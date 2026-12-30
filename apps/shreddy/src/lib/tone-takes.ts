@@ -212,7 +212,7 @@ export async function startTake(songId: string, sectionId: string, { pitch, leve
 
 /** Part of the record's guitar, separated from the mix (which takes a minute or more the first time for a song). */
 export async function guitarOf(song: Song, start: number, seconds: number, pitch: number) {
-  return readAudio([await ensureGuitarStem(song.id, path.join(AUDIO_DIR, path.basename(song.normalizedAudioPath!)))], start, seconds, pitch);
+  return readAudio([await ensureGuitarStem(song.id)], start, seconds, pitch);
 }
 
 /** The busiest part of a take and the same moment of the record's guitar. */

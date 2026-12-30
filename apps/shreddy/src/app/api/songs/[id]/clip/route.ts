@@ -5,9 +5,9 @@ import path from "path";
 import { prisma } from "@/lib/prisma";
 import { AUDIO_DIR } from "@/lib/paths";
 import { STEM_NAMES, type StemName } from "@/lib/stems-engine";
-import { stemFilename } from "@/lib/process-stems";
+import { hasGuitarSplit, stemFilename, type StemFile } from "@/lib/process-stems";
 
-// GET /api/songs/[id]/clip?start=…&end=…&stems=vocals,drums,bass,other&pitch=2
+// GET /api/songs/[id]/clip?start=…&end=…&stems=vocals,drums,bass,rest&pitch=2
 //
 // `start`/`end` (seconds) clip the audio to a section range (or the A-B loop
 // range — the caller decides what the range means).
@@ -15,7 +15,8 @@ import { stemFilename } from "@/lib/process-stems";
 // present, the clip is rendered from the chosen stems instead of the full
 // mix — used by the Share button to extract a "drums + bass only" backing
 // track, or any other partial mix the user assembles via the stems menu.
-// When all 4 stems are listed (or `stems` omitted), the existing fast path
+// Names are the mixer's; `rest` means everything but vocals, drums and bass when
+// the song has no separate guitar. When all are listed (or `stems` omitted), the existing fast path
 // streams the normalized full-mix file.
 // `pitch` (optional, semitones -12..12) shifts pitch via the same ffmpeg
 // filter chain as the live pitch render (asetrate/aresample/atempo), so the
@@ -59,6 +60,11 @@ export async function GET(
     : [];
   const useStemMix =
     requestedStems.length > 0 && requestedStems.length < STEM_NAMES.length;
+  // guitar + rest = other: use the one file when they aren't told apart.
+  const together = requestedStems.includes("rest") && (requestedStems.includes("guitar") || !(await hasGuitarSplit(id)));
+  const mixFiles: StemFile[] = together
+    ? [...requestedStems.filter((s) => s !== "guitar" && s !== "rest"), "other"]
+    : requestedStems;
 
   // Optional pitch shift in semitones. Reject out-of-range / non-integer /
   // zero so it can't reach ffmpeg as junk or push atempo out of range.
@@ -83,7 +89,7 @@ export async function GET(
       );
     }
     const stemFiles: string[] = [];
-    for (const s of requestedStems) {
+    for (const s of mixFiles) {
       const fname = stemFilename(id, s);
       const fpath = path.join(AUDIO_DIR, fname);
       try {

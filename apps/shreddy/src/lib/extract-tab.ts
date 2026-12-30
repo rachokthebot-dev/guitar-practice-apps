@@ -1,6 +1,6 @@
 // Solo → tablature extraction.
 //
-// Chains: guitar stem (htdemucs_6s, on-demand) → ffmpeg section cut →
+// Chains: guitar stem (taken from the `other` stem) → ffmpeg section cut →
 // scripts/extract_tab.py (Basic Pitch + DP fretting + beat-grid quantise).
 //
 // Runs in its own Python venv (.venv-tab) rather than .venv-sf: Basic Pitch
@@ -10,7 +10,7 @@
 import { execFile } from "child_process";
 import path from "path";
 import { access, mkdir, rm } from "fs/promises";
-import { AUDIO_DIR, TMP_DIR } from "./paths";
+import { TMP_DIR } from "./paths";
 import { prisma } from "./prisma";
 import { ensureGuitarStem } from "./process-stems";
 
@@ -88,10 +88,9 @@ export async function extractTabForSection(sectionId: string): Promise<TabResult
 
   const song = section.song;
   if (!song.normalizedAudioPath) throw new Error("Song has no normalized audio");
-  const songAudio = path.join(AUDIO_DIR, song.normalizedAudioPath);
 
   // 1. guitar stem for the whole song (cached across sections of the same song)
-  const stemPath = await ensureGuitarStem(song.id, songAudio);
+  const stemPath = await ensureGuitarStem(song.id);
 
   // 2. cut the section out of the stem, with padding trimmed back off
   const scratch = path.join(TMP_DIR, `tab-${sectionId}`);

@@ -15,6 +15,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   CircleNotchIcon,
+  GuitarIcon,
   HandsClappingIcon,
   MicrophoneIcon,
   MusicNotesIcon,
@@ -26,15 +27,19 @@ import { STEM_NAMES, type StemName } from "@/lib/stems-engine";
 
 interface StemMixerProps {
   state: "pending" | "processing" | "ready" | "error" | "unknown";
+  /** False = this song has no separate guitar yet, so it is part of "Other". */
+  hasGuitar: boolean;
   muted: Record<StemName, boolean>;
-  onMuteToggle: (stem: StemName) => void | Promise<void>;
+  /** Several at once, so a solo is one change of the mix. */
+  onMute: (changes: Partial<Record<StemName, boolean>>) => void | Promise<void>;
 }
 
 const PILL_META: Record<StemName, { label: string; Icon: typeof MicrophoneIcon }> = {
   vocals: { label: "Vocals", Icon: MicrophoneIcon },
   drums: { label: "Drums", Icon: HandsClappingIcon },
   bass: { label: "Bass", Icon: SpeakerHighIcon },
-  other: { label: "Other", Icon: MusicNotesIcon },
+  guitar: { label: "Guitar", Icon: GuitarIcon },
+  rest: { label: "Other", Icon: MusicNotesIcon },
 };
 
 function statusLabel(state: StemMixerProps["state"], muted: Record<StemName, boolean>): string {
@@ -48,7 +53,8 @@ function statusLabel(state: StemMixerProps["state"], muted: Record<StemName, boo
 
 const noopSubscribe = () => () => {};
 
-export function StemMixer({ state, muted, onMuteToggle }: StemMixerProps) {
+export function StemMixer({ state, hasGuitar, muted, onMute }: StemMixerProps) {
+  const names = STEM_NAMES.filter((s) => hasGuitar || s !== "guitar");
   const [open, setOpen] = useState(false);
   // The tray is portalled to <body>: the transport island it opens from has a
   // backdrop blur, which would otherwise become the tray's containing block.
@@ -66,18 +72,14 @@ export function StemMixer({ state, muted, onMuteToggle }: StemMixerProps) {
   const isReady = state === "ready";
   const isError = state === "error";
   const label = statusLabel(state, muted);
-  const anyMuted = STEM_NAMES.some((s) => muted[s]);
-  const soloed = STEM_NAMES.filter((s) => !muted[s]);
+  const anyMuted = names.some((s) => muted[s]);
+  const soloed = names.filter((s) => !muted[s]);
 
   // Solo = everything else muted. Soloing the stem that is already the only
-  // one playing un-solos, bringing the full mix back. Toggles run one after
-  // another because the first may have to activate the engine.
-  async function solo(stem: StemName) {
+  // one playing un-solos, bringing the full mix back.
+  function solo(stem: StemName) {
     const undo = soloed.length === 1 && soloed[0] === stem;
-    for (const s of STEM_NAMES) {
-      const want = undo ? false : s !== stem;
-      if (muted[s] !== want) await onMuteToggle(s);
-    }
+    void onMute(Object.fromEntries(names.map((s) => [s, !undo && s !== stem])));
   }
 
   return (
@@ -127,8 +129,8 @@ export function StemMixer({ state, muted, onMuteToggle }: StemMixerProps) {
             {isError ? "Stem separation failed for this song." : "Separating stems. They'll appear here when ready."}
           </p>
         )}
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {STEM_NAMES.map((stem) => {
+        <div className={`mt-4 grid grid-cols-2 gap-3 ${names.length === 5 ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
+          {names.map((stem) => {
             const { label, Icon } = PILL_META[stem];
             const isMuted = muted[stem];
             const isSolo = soloed.length === 1 && soloed[0] === stem;
@@ -143,22 +145,22 @@ export function StemMixer({ state, muted, onMuteToggle }: StemMixerProps) {
                 <span className={`text-base font-semibold ${isMuted ? "text-muted-foreground line-through" : ""}`}>
                   {label}
                 </span>
-                <div className="flex gap-2 w-full">
+                <div className={`flex gap-2 w-full ${names.length === 5 ? "sm:flex-col" : ""}`}>
                   <button
                     onClick={() => solo(stem)}
                     disabled={!isReady}
                     aria-pressed={isSolo}
-                    className={`flex-1 h-11 rounded-xl text-sm font-semibold border transition-all active:scale-95 disabled:opacity-40 ${
+                    className={`flex-1 min-h-11 rounded-xl text-sm font-semibold border transition-all active:scale-95 disabled:opacity-40 ${
                       isSolo ? "bg-loop text-loop-foreground border-loop" : "border-border bg-muted text-muted-foreground"
                     }`}
                   >
                     Solo
                   </button>
                   <button
-                    onClick={() => onMuteToggle(stem)}
+                    onClick={() => onMute({ [stem]: !isMuted })}
                     disabled={!isReady}
                     aria-pressed={isMuted}
-                    className={`flex-1 h-11 rounded-xl text-sm font-semibold border transition-all active:scale-95 disabled:opacity-40 ${
+                    className={`flex-1 min-h-11 rounded-xl text-sm font-semibold border transition-all active:scale-95 disabled:opacity-40 ${
                       isMuted ? "bg-destructive text-white border-destructive" : "border-border bg-muted text-muted-foreground"
                     }`}
                   >

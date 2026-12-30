@@ -3,15 +3,15 @@
 // The four mixer stems come from Meta's Stem Fission (v1-Small), run on the
 // GPU by ../scripts/split_stems.py in its own venv (setup is in that file).
 // It replaced htdemucs in Dec 2026: clearly cleaner to the ear on three songs,
-// about twice as slow. The on-demand guitar stem below is still Demucs, because
-// Stem Fission leaves guitar in `other`.
+// about twice as slow. Stem Fission leaves guitar in `other`; Demucs then takes
+// it out of there.
 //
 // Output naming:
 //   <songId>_stem_vocals.mp3
 //   <songId>_stem_drums.mp3
 //   <songId>_stem_bass.mp3
 //   <songId>_stem_other.mp3
-//   <songId>_stem_guitar.mp3   (on-demand only — see ensureGuitarStem below)
+//   <songId>_stem_guitar.mp3, <songId>_stem_rest.mp3   (together = other)
 //
 // Stored in AUDIO_DIR so the existing /api/media/<filename> route serves
 // them with range-request support (no new media route needed).
@@ -23,82 +23,59 @@ import { AUDIO_DIR } from "./paths";
 import { prisma } from "./prisma";
 
 const PROJECT_ROOT = path.resolve(process.cwd(), "..");
-const DEMUCS_BIN = path.join(PROJECT_ROOT, ".venv-sf", "bin", "demucs");
+const DEMUCS_PYTHON = path.join(PROJECT_ROOT, ".venv-sf", "bin", "python");
+const GUITAR_SCRIPT = path.join(PROJECT_ROOT, "scripts", "guitar_stem.py");
 const SPLIT_PYTHON = path.join(PROJECT_ROOT, ".venv-stems", "bin", "python");
 const SPLIT_SCRIPT = path.join(PROJECT_ROOT, "scripts", "split_stems.py");
 
 export const STEM_NAMES = ["vocals", "drums", "bass", "other"] as const;
 export type StemName = (typeof STEM_NAMES)[number];
 
-export function stemFilename(songId: string, stem: StemName): string {
+/** guitar + rest = other. */
+export type StemFile = StemName | "guitar" | "rest";
+
+export function stemFilename(songId: string, stem: StemFile): string {
   return `${songId}_stem_${stem}.mp3`;
 }
 
-// --- guitar stem (on-demand, htdemucs_6s) ----------------------------------
-//
-// The four mixer stems bury guitar inside `other` alongside keys and
-// synths. htdemucs_6s adds dedicated guitar and piano sources; measured on a
-// real solo it yields ~2.6x more usable note detections than `other`, and the
-// pitch content actually centres on the song's key rather than the bass line.
-//
-// It runs as a SECOND, on-demand pass rather than replacing the 4-stem run:
-// only songs you actually transcribe pay the extra separation, and existing
-// stems on disk stay valid. Its piano source is known to bleed badly, so we
-// keep only the guitar and discard the rest.
+const exists = (songId: string, stem: StemFile) => access(path.join(AUDIO_DIR, stemFilename(songId, stem))).then(() => true, () => false);
 
-export function guitarStemFilename(songId: string): string {
-  return `${songId}_stem_guitar.mp3`;
-}
+/** True when the song's guitar can be muted on its own. */
+export const hasGuitarSplit = async (songId: string) => (await exists(songId, "guitar")) && (await exists(songId, "rest"));
 
-export async function guitarStemExists(songId: string): Promise<boolean> {
-  return access(path.join(AUDIO_DIR, guitarStemFilename(songId)))
-    .then(() => true)
-    .catch(() => false);
-}
+// --- guitar stem (scripts/guitar_stem.py) -----------------------------------
+//
+// Demucs' 6-source model takes the guitar out of the `other` stem. Made after
+// the four stems of a new song, or on demand for songs that don't have it yet
+// (tab extraction, tone match, solo lessons). About 15 s per minute of music.
 
 /**
- * Ensure `<id>_stem_guitar.mp3` exists, running htdemucs_6s if needed.
- * Returns the absolute path. Idempotent; throws on separation failure so the
- * caller can surface a real error (unlike processStems, which is fire-and-forget).
+ * Ensure the song's guitar and rest stems exist. Returns the guitar's path.
+ * Idempotent; throws on failure so the caller can surface a real error (unlike
+ * processStems, which is fire-and-forget).
  */
-export function ensureGuitarStem(songId: string, audioPath: string): Promise<string> {
+export function ensureGuitarStem(songId: string): Promise<string> {
   // Callers for the same song share one run: they would overwrite each other's scratch folder.
   const g = globalThis as unknown as { guitarStems?: Map<string, Promise<string>> }, runs = (g.guitarStems ??= new Map());
-  const p = runs.get(songId) ?? separateGuitar(songId, audioPath).finally(() => runs.delete(songId));
+  const p = runs.get(songId) ?? separateGuitar(songId).finally(() => runs.delete(songId));
   runs.set(songId, p);
   return p;
 }
-async function separateGuitar(songId: string, audioPath: string): Promise<string> {
-  const dst = path.join(AUDIO_DIR, guitarStemFilename(songId));
-  if (await guitarStemExists(songId)) return dst;
-
+async function separateGuitar(songId: string): Promise<string> {
+  const dst = path.join(AUDIO_DIR, stemFilename(songId, "guitar"));
+  if (await hasGuitarSplit(songId)) return dst;
+  if (!(await exists(songId, "other"))) throw new Error("This song's stems aren't ready yet.");
   const scratch = path.join(AUDIO_DIR, `.guitar-tmp-${songId}`);
   await rm(scratch, { recursive: true, force: true });
-  await mkdir(scratch, { recursive: true });
-
   try {
     await new Promise<void>((resolve, reject) => {
-      execFile(
-        DEMUCS_BIN,
-        [
-          "-n", "htdemucs_6s",
-          "-d", "cpu",
-          "-j", "4",
-          "--mp3",
-          "--mp3-bitrate", "192",
-          "-o", scratch,
-          audioPath,
-        ],
-        { timeout: 20 * 60 * 1000 },
-        (error, _stdout, stderr) => {
-          if (error) reject(new Error(`demucs htdemucs_6s failed: ${stderr || error.message}`));
-          else resolve();
-        }
-      );
+      execFile(DEMUCS_PYTHON, [GUITAR_SCRIPT, path.join(AUDIO_DIR, stemFilename(songId, "other")), scratch], { timeout: 20 * 60 * 1000 }, (error, _stdout, stderr) => {
+        if (error) reject(new Error(`guitar_stem failed: ${(stderr || error.message).slice(-600)}`));
+        else resolve();
+      });
     });
-
-    const audioBase = path.basename(audioPath, path.extname(audioPath));
-    await rename(path.join(scratch, "htdemucs_6s", audioBase, "guitar.mp3"), dst);
+    await rename(path.join(scratch, "rest.mp3"), path.join(AUDIO_DIR, stemFilename(songId, "rest")));
+    await rename(path.join(scratch, "guitar.mp3"), dst);
     return dst;
   } finally {
     await rm(scratch, { recursive: true, force: true });
@@ -170,6 +147,8 @@ export async function processStems(songId: string, audioPath: string): Promise<v
         stemsCompletedAt: new Date(),
       },
     });
+    // The four stems are usable now; the separate guitar follows.
+    await ensureGuitarStem(songId).catch((e) => console.error(`[guitar stem ${songId}]`, e));
   } catch (err) {
     const message = err instanceof Error ? err.message : "Stem separation failed";
     console.error(`[stems ${songId}]`, message);

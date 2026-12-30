@@ -52,13 +52,15 @@ interface UseStemsEngineResult {
   /** Live engine handle once it's been activated. Null until the first
    *  activate() call. Calling code uses this for play/pause/seek/mute. */
   engine: StemsEngine | null;
+  /** This song's guitar can be muted on its own. */
+  hasGuitar: boolean;
   /** Per-stem mute state. Mirror of what's been pushed to the engine. */
   muted: Record<StemName, boolean>;
   /** Activate the engine — loads buffers and constructs sources lazily.
    *  Returns the engine on success, or null if stems aren't ready yet. */
   activate: () => Promise<StemsEngine | null>;
-  /** Mute setter — ramps gain and updates muted state. */
-  setMute: (stem: StemName, m: boolean) => void;
+  /** Mute setter — ramps gains and updates muted state. Fetches the separate guitar the first time it is needed. */
+  setMutes: (changes: Partial<Record<StemName, boolean>>) => Promise<void>;
   /** True while pitched stem renders are being fetched and decoded. */
   pitching: boolean;
 }
@@ -85,6 +87,10 @@ export function useStemsEngine({ songId, eager = false, pitch = 0 }: UseStemsEng
   // Which pitch the currently decoded buffers were rendered at. Starts
   // deliberately out of band so the first load always runs.
   const loadedPitchRef = useRef<number | null>(null);
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  /** The separate guitar and rest are (being) loaded. */
+  const splitRef = useRef<Promise<void> | null>(null);
 
   // Poll for stems readiness. Stops once state="ready" or "error".
   useEffect(() => {
@@ -120,6 +126,7 @@ export function useStemsEngine({ songId, eager = false, pitch = 0 }: UseStemsEng
     return () => {
       engineRef.current?.dispose();
       engineRef.current = null;
+      splitRef.current = null;
       setEngine(null);
     };
   }, [songId]);
@@ -127,7 +134,7 @@ export function useStemsEngine({ songId, eager = false, pitch = 0 }: UseStemsEng
   // Resolve the 4 URLs to decode for a given transpose. Pitch 0 is the
   // originals; anything else is a server render, which the route caches on
   // disk so repeat visits to the same semitone are immediate.
-  const stemUrlsFor = useCallback(async (semitones: number, signal?: AbortSignal): Promise<StemUrls | null> => {
+  const stemUrlsFor = useCallback(async (semitones: number, signal?: AbortSignal, split = !!splitRef.current): Promise<StemUrls | null> => {
     const s = statusRef.current;
     if (!s || s.state !== "ready" || !s.stems) return null;
     if (semitones === 0) return s.stems;
@@ -135,7 +142,7 @@ export function useStemsEngine({ songId, eager = false, pitch = 0 }: UseStemsEng
     const res = await fetch(`/shreddy/api/songs/${songId}/stems/pitch`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ semitones }),
+      body: JSON.stringify({ semitones, split }),
       signal,
     });
     if (!res.ok) throw new Error(`pitched stems ${res.status}`);
@@ -171,7 +178,7 @@ export function useStemsEngine({ songId, eager = false, pitch = 0 }: UseStemsEng
     setEngine(newEngine);
     return newEngine;
     // muted is intentionally read once at activation — runtime mute changes
-    // go through setMute() below, which calls engine.setMute() directly.
+    // go through setMutes() below, which calls engine.setMute() directly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stemUrlsFor]);
 
@@ -225,18 +232,36 @@ export function useStemsEngine({ songId, eager = false, pitch = 0 }: UseStemsEng
     };
   }, [pitch, engine, stemUrlsFor]);
 
-  const setMute = useCallback((stem: StemName, m: boolean) => {
-    setMutedState((prev) => (prev[stem] === m ? prev : { ...prev, [stem]: m }));
-    engineRef.current?.setMute(stem, m);
-  }, []);
+  const setMutes = useCallback(async (changes: Partial<Record<StemName, boolean>>) => {
+    const engine = engineRef.current, next = { ...mutedRef.current, ...changes };
+    if (engine && statusRef.current?.stems?.guitar && next.guitar !== next.rest && !splitRef.current) {
+      splitRef.current = (async () => {
+        const urls = await stemUrlsFor(loadedPitchRef.current ?? 0, undefined, true);
+        if (urls) await engine.split(urls);
+      })();
+      setPitching(true); // the same "getting the mix ready" state as a transpose
+    }
+    try {
+      await splitRef.current;
+    } catch {
+      splitRef.current = null;
+      return; // the mix stays as it was
+    } finally {
+      setPitching(false);
+    }
+    mutedRef.current = { ...mutedRef.current, ...changes };
+    setMutedState(mutedRef.current);
+    for (const s of STEM_NAMES) if (changes[s] !== undefined) engineRef.current?.setMute(s, changes[s]);
+  }, [stemUrlsFor]);
 
   return {
     ready: status?.state === "ready",
     state: status?.state ?? "unknown",
     engine,
+    hasGuitar: !!status?.stems?.guitar,
     muted,
     activate,
-    setMute,
+    setMutes,
     pitching,
   };
 }

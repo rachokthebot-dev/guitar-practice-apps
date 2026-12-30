@@ -468,8 +468,8 @@ export default function PracticePage({
       // Selected stems = the ones the user has NOT muted in the dropdown.
       // When all 4 are on (the default), this is the full song. When some
       // are muted, the clip route mixes only the audible ones.
-      const audibleStems = STEM_NAMES.filter((s) => !stems.muted[s]);
-      const partialStems = audibleStems.length < STEM_NAMES.length;
+      const audibleStems = STEM_NAMES.filter((s) => !stems.muted[s] && (stems.hasGuitar || s !== "guitar"));
+      const partialStems = Object.values(stems.muted).some(Boolean);
       // Clip range priority mirrors loop enforcement: A-B loop > section
       // selection > whole song.
       const range = abLoop
@@ -643,10 +643,9 @@ export default function PracticePage({
   // muted, so currentTime + transport logic stay intact. Pause-on-change
   // policy: any stem mute also pauses playback so the new mix takes effect
   // on the next play tap rather than mid-phrase.
-  const handleStemMuteToggle = useCallback(
-    async (stem: StemName) => {
+  const handleStemMute = useCallback(
+    async (changes: Partial<Record<StemName, boolean>>) => {
       pausePlayback();
-      const next = !stems.muted[stem];
       if (!stems.engine) {
         const engine = await stems.activate();
         if (!engine) return; // stems weren't ready yet
@@ -660,7 +659,7 @@ export default function PracticePage({
           }
         }
       }
-      stems.setMute(stem, next);
+      await stems.setMutes(changes);
     },
     [stems, tempo, pausePlayback]
   );
@@ -1415,8 +1414,9 @@ export default function PracticePage({
             <div className="w-px h-8 bg-foreground/10 mx-1 hidden sm:block" />
             <StemMixer
               state={stems.state}
+              hasGuitar={stems.hasGuitar}
               muted={stems.muted}
-              onMuteToggle={handleStemMuteToggle}
+              onMute={handleStemMute}
             />
             <div className="flex items-center gap-0.5">
               <button

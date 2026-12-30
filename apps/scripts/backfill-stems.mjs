@@ -14,6 +14,8 @@
 //                     model change). The old ones move to data/backups/stems-old;
 //                     songs found there are skipped, so it can be stopped and
 //                     resumed. Undo: move the files back.
+//   --guitar          Make the separate guitar and rest stems for songs without them.
+//                     An older guitar stem moves to data/backups/stems-old.
 //
 // Safety:
 //   * File lock at /tmp/shreddy-backfill-stems.lock prevents two
@@ -46,6 +48,8 @@ const AUDIO_DIR = path.join(APPS_DIR, "data", "audio");
 const DB_FILE = path.join(APPS_DIR, "shreddy", "dev.db");
 const SPLIT_PYTHON = path.join(APPS_DIR, ".venv-stems", "bin", "python");
 const SPLIT_SCRIPT = path.join(__dirname, "split_stems.py");
+const DEMUCS_PYTHON = path.join(APPS_DIR, ".venv-sf", "bin", "python");
+const GUITAR_SCRIPT = path.join(__dirname, "guitar_stem.py");
 const OLD_STEMS = path.join(APPS_DIR, "data", "backups", "stems-old");
 const LOCK_FILE = "/tmp/shreddy-backfill-stems.lock";
 
@@ -54,6 +58,7 @@ const STEM_NAMES = ["vocals", "drums", "bass", "other"];
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes("--dry-run");
 const REDO = args.includes("--redo");
+const GUITAR = args.includes("--guitar");
 const INCLUDE_ERRORS = args.includes("--include-errors");
 const ONLY = args.find((a) => a.startsWith("--only="))?.slice("--only=".length);
 
@@ -98,13 +103,34 @@ async function stemsExist(songId) {
   return true;
 }
 
-function splitStems(audioPath, outDir) {
+function runPython(python, script, ...rest) {
   return new Promise((resolve, reject) => {
-    execFile(SPLIT_PYTHON, [SPLIT_SCRIPT, audioPath, outDir], { timeout: 30 * 60 * 1000 }, (error, _stdout, stderr) => {
-      if (error) reject(new Error(`split_stems failed: ${(stderr || error.message).slice(-600)}`));
+    execFile(python, [script, ...rest], { timeout: 30 * 60 * 1000 }, (error, _stdout, stderr) => {
+      if (error) reject(new Error(`${path.basename(script)} failed: ${(stderr || error.message).slice(-600)}`));
       else resolve();
     });
   });
+}
+const splitStems = (audioPath, outDir) => runPython(SPLIT_PYTHON, SPLIT_SCRIPT, audioPath, outDir);
+
+async function guitarOne(song) {
+  const file = (s) => path.join(AUDIO_DIR, stemFilename(song.id, s));
+  const there = (f) => access(f).then(() => true, () => false);
+  if (await there(file("rest"))) return console.log(`[have ${song.id}] ${song.title}`);
+  const scratch = path.join(AUDIO_DIR, `.guitar-tmp-${song.id}`);
+  const t0 = Date.now();
+  try {
+    await runPython(DEMUCS_PYTHON, GUITAR_SCRIPT, file("other"), scratch);
+    const old = path.join(OLD_STEMS, stemFilename(song.id, "guitar"));
+    if ((await there(file("guitar"))) && !(await there(old))) await rename(file("guitar"), old);
+    await rename(path.join(scratch, "guitar.mp3"), file("guitar"));
+    await rename(path.join(scratch, "rest.mp3"), file("rest"));
+    console.log(`[guitar ${song.id}] ${song.title} (${Math.round((Date.now() - t0) / 1000)} s)`);
+  } catch (err) {
+    console.error(`[fail ${song.id}] ${song.title}: ${err?.message || err}`);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
 }
 
 /** Swap in new stems for a song that already has them. The song stays usable: files only change at the end. */
@@ -121,6 +147,11 @@ async function redoOne(song) {
     for (const [i, s] of STEM_NAMES.entries()) {
       if (!kept.includes(old[i])) await rename(path.join(AUDIO_DIR, old[i]), path.join(OLD_STEMS, old[i]));
       await rename(path.join(scratch, `${s}.mp3`), path.join(AUDIO_DIR, old[i]));
+    }
+    // The separate guitar came from the old `other`; --guitar makes it again.
+    for (const s of ["guitar", "rest"]) {
+      const f = stemFilename(song.id, s);
+      if (!kept.includes(f)) await rename(path.join(AUDIO_DIR, f), path.join(OLD_STEMS, f)).catch(() => {});
     }
     // Pitch-shifted copies were made from the old stems; Shreddy makes them again when asked.
     for (const f of await readdir(AUDIO_DIR)) {
@@ -212,7 +243,7 @@ async function main() {
   try {
     let sql;
     let argsList = [];
-    if (REDO) {
+    if (REDO || GUITAR) {
       sql = `SELECT id, title, normalizedAudioPath, stemsState FROM Song
              WHERE normalizedAudioPath IS NOT NULL AND stemsState='ready' ${ONLY ? "AND id=?" : ""}
              ORDER BY createdAt DESC`;
@@ -252,7 +283,7 @@ async function main() {
 
     for (const song of songs) {
       if (interrupted) break;
-      await (REDO ? redoOne(song) : processOne(db, song));
+      await (GUITAR ? guitarOne(song) : REDO ? redoOne(song) : processOne(db, song));
     }
   } finally {
     await releaseLock();

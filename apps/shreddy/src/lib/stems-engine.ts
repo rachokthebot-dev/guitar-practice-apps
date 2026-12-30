@@ -1,13 +1,16 @@
 // R5 Stems playback engine.
 //
-// Plays the 4 Demucs stems (vocals, drums, bass, other) through Web Audio
-// with per-stem mute via gain nodes. Sample-locked: all 4 BufferSourceNodes
+// Plays a song's stems through Web Audio with per-stem mute via gain nodes.
+// The mixer has five parts, but `other` (= guitar + rest) is what gets loaded
+// until guitar and rest are set differently; only then does split() swap in the
+// two separate files, so most sessions still hold 4 buffers, not 5.
+// Sample-locked: all BufferSourceNodes
 // are scheduled at the same ctx.currentTime + lookahead, so they stay
 // rigorously aligned across play/seek/tempo changes.
 //
 // Architecture (locked by the v1 deepening; see plan):
 //   * One shared AudioContext (module-singleton from lib/audio-context).
-//   * 4 persistent GainNodes — one per stem — connected to ctx.destination
+//   * Persistent GainNodes — one per file — connected to ctx.destination
 //     once at construction. We never reconnect them. Mute toggles ramp the
 //     gain over 20 ms via linearRampToValueAtTime (no direct .value writes
 //     — those click on iPad).
@@ -33,10 +36,15 @@
 
 import { getAudioContext } from "./audio-context";
 
-export const STEM_NAMES = ["vocals", "drums", "bass", "other"] as const;
+/** What the mixer shows. Songs without a guitar stem have no "guitar"; there `rest` is everything but vocals, drums and bass. */
+export const STEM_NAMES = ["vocals", "drums", "bass", "guitar", "rest"] as const;
 export type StemName = (typeof STEM_NAMES)[number];
 
-export type StemUrls = Record<StemName, string>;
+const FILES = ["vocals", "drums", "bass", "other", "guitar", "rest"] as const;
+type FileName = (typeof FILES)[number];
+
+/** guitar and rest come together, or not at all. */
+export type StemUrls = Record<"vocals" | "drums" | "bass" | "other", string> & Partial<Record<"guitar" | "rest", string>>;
 
 interface StemNode {
   buffer: AudioBuffer | null;
@@ -53,6 +61,8 @@ export interface StemsEngine {
   seek(offsetSeconds: number, playbackRate?: number): void;
   /** Live setter — playing sources reflect immediately. */
   setPlaybackRate(rate: number): void;
+  /** Swap `other` for the separate guitar and rest files. Needed before the two can differ. */
+  split(urls: StemUrls, signal?: AbortSignal): Promise<void>;
   /** Mute / un-mute a single stem with a 20ms gain ramp. */
   setMute(stem: StemName, muted: boolean): void;
   /** Wall-clock-ish play position in source seconds. */
@@ -67,14 +77,15 @@ export interface StemsEngine {
 export function createStemsEngine(): StemsEngine {
   const ctx = getAudioContext();
   // GainNodes are created once and stay connected.
-  const stems: Record<StemName, StemNode> = Object.fromEntries(
-    STEM_NAMES.map((name) => {
+  const stems: Record<FileName, StemNode> = Object.fromEntries(
+    FILES.map((name) => {
       const gain = ctx.createGain();
       gain.gain.value = 1;
       gain.connect(ctx.destination);
       return [name, { buffer: null, source: null, gain }];
     })
-  ) as Record<StemName, StemNode>;
+  ) as Record<FileName, StemNode>;
+  let isSplit = false;
 
   let playing = false;
   let playbackRate = 1.0;
@@ -84,10 +95,10 @@ export function createStemsEngine(): StemsEngine {
   let startCtxTime = 0;
   let startOffset = 0;
 
-  async function load(urls: StemUrls, signal?: AbortSignal): Promise<void> {
+  async function decode(names: readonly FileName[], urls: StemUrls, signal?: AbortSignal): Promise<void> {
     await Promise.all(
-      STEM_NAMES.map(async (name) => {
-        const res = await fetch(urls[name], { signal });
+      names.map(async (name) => {
+        const res = await fetch(urls[name]!, { signal });
         if (!res.ok) throw new Error(`stem ${name} fetch ${res.status}`);
         const ab = await res.arrayBuffer();
         // Some Safari builds reject decodeAudioData's Promise form; both
@@ -101,8 +112,29 @@ export function createStemsEngine(): StemsEngine {
     );
   }
 
+  const pair = ["guitar", "rest"] as const;
+
+  async function load(urls: StemUrls, signal?: AbortSignal): Promise<void> {
+    if (isSplit && !(urls.guitar && urls.rest)) {
+      isSplit = false;
+      for (const name of pair) stems[name].buffer = null;
+    }
+    await decode(["vocals", "drums", "bass", ...(isSplit ? pair : (["other"] as const))], urls, signal);
+  }
+
+  async function split(urls: StemUrls, signal?: AbortSignal): Promise<void> {
+    if (isSplit) return;
+    await decode(pair, urls, signal);
+    isSplit = true;
+    // Restart everything at one instant, so the new files are sample-locked too.
+    const at = getCurrentTime(), wasPlaying = playing;
+    stopSources();
+    stems.other.buffer = null;
+    if (wasPlaying) play(at);
+  }
+
   function stopSources(): void {
-    for (const name of STEM_NAMES) {
+    for (const name of FILES) {
       const node = stems[name];
       if (node.source) {
         try {
@@ -117,7 +149,7 @@ export function createStemsEngine(): StemsEngine {
   }
 
   function startSourcesAt(ctxTime: number, offset: number, rate: number): void {
-    for (const name of STEM_NAMES) {
+    for (const name of FILES) {
       const node = stems[name];
       const buf = node.buffer;
       if (!buf) continue;
@@ -182,7 +214,7 @@ export function createStemsEngine(): StemsEngine {
     startCtxTime = ctx.currentTime;
     startOffset = cur;
     if (playing) {
-      for (const name of STEM_NAMES) {
+      for (const name of FILES) {
         const src = stems[name].source;
         if (src) src.playbackRate.value = rate;
       }
@@ -190,7 +222,13 @@ export function createStemsEngine(): StemsEngine {
   }
 
   function setMute(stem: StemName, muted: boolean): void {
-    const node = stems[stem];
+    ramp(stem, muted);
+    // `other` only sounds while guitar and rest agree (or there is no guitar), so rest speaks for both.
+    if (stem === "rest") ramp("other", muted);
+  }
+
+  function ramp(name: FileName, muted: boolean): void {
+    const node = stems[name];
     const now = ctx.currentTime;
     const param = node.gain.gain;
     // Cancel any pending ramp before scheduling a new one — otherwise
@@ -211,7 +249,7 @@ export function createStemsEngine(): StemsEngine {
 
   function getDuration(): number {
     let max = 0;
-    for (const name of STEM_NAMES) {
+    for (const name of FILES) {
       const buf = stems[name].buffer;
       if (buf && buf.duration > max) max = buf.duration;
     }
@@ -220,7 +258,7 @@ export function createStemsEngine(): StemsEngine {
 
   function dispose(): void {
     stopSources();
-    for (const name of STEM_NAMES) {
+    for (const name of FILES) {
       const node = stems[name];
       node.gain.disconnect();
       node.buffer = null;
@@ -229,6 +267,7 @@ export function createStemsEngine(): StemsEngine {
 
   return {
     load,
+    split,
     play,
     pause,
     seek,

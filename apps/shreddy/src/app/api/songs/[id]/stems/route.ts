@@ -12,7 +12,7 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { stemFilename } from "@/lib/process-stems";
+import { hasGuitarSplit, stemFilename } from "@/lib/process-stems";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +44,10 @@ export async function GET(
       drums: `/shreddy/api/media/${stemFilename(id, "drums")}`,
       bass: `/shreddy/api/media/${stemFilename(id, "bass")}`,
       other: `/shreddy/api/media/${stemFilename(id, "other")}`,
+      ...((await hasGuitarSplit(id)) && {
+        guitar: `/shreddy/api/media/${stemFilename(id, "guitar")}`,
+        rest: `/shreddy/api/media/${stemFilename(id, "rest")}`,
+      }),
     };
   }
 

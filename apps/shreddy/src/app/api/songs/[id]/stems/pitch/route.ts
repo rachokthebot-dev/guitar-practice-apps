@@ -16,7 +16,7 @@ import { access } from "fs/promises";
 import path from "path";
 import { AUDIO_DIR } from "@/lib/paths";
 import { shiftPitch, validateSemitones } from "@music-apps/shared";
-import { stemFilename, STEM_NAMES, type StemName } from "@/lib/process-stems";
+import { hasGuitarSplit, stemFilename, STEM_NAMES, type StemFile } from "@/lib/process-stems";
 
 // Four ffmpeg renders, each roughly the length of the song. Cached after the
 // first request for a given semitone value, so only the cold path is slow.
@@ -27,7 +27,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { semitones } = await request.json().catch(() => ({ semitones: null }));
+  const { semitones, split } = await request.json().catch(() => ({ semitones: null }));
 
   if (!validateSemitones(semitones)) {
     return NextResponse.json(
@@ -36,7 +36,9 @@ export async function POST(
     );
   }
 
-  const sources = STEM_NAMES.map((stem) => ({
+  // The separate guitar costs two more renders, so only when the mix uses it.
+  const names: StemFile[] = split && (await hasGuitarSplit(id)) ? [...STEM_NAMES, "guitar", "rest"] : [...STEM_NAMES];
+  const sources = names.map((stem) => ({
     stem,
     file: path.join(AUDIO_DIR, stemFilename(id, stem)),
   }));
@@ -52,7 +54,7 @@ export async function POST(
   try {
     // Sequential, not parallel: four concurrent ffmpeg encodes of a full song
     // starve each other and the audio the user is already playing.
-    const stems = {} as Record<StemName, string>;
+    const stems = {} as Record<StemFile, string>;
     for (const { stem, file } of sources) {
       const filename = await shiftPitch(file, AUDIO_DIR, `${id}_stem_${stem}`, semitones);
       stems[stem] = `/shreddy/api/media/${filename}`;
